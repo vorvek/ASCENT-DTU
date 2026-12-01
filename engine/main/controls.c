@@ -455,7 +455,7 @@ static void dtu_move_init(void)
 			Dtu_fix_floor_push = Dtu_fix_look_return = Dtu_fix_fly_bob = Dtu_fix_turn_ramp = Dtu_fix_jump_exit =
 			Dtu_fix_jump_path = Dtu_fix_ladder = Dtu_fix_wall_slide = Dtu_fix_wall_overlap =
 			Dtu_fix_fall_sound = Dtu_fix_fall_land_player = Dtu_fix_feather_fall = Dtu_fix_jump_spell = Dtu_fix_climb_floor =
-			Dtu_fix_climb_weapon = Dtu_fix_climb_messages = 0;
+			Dtu_fix_climb_weapon = Dtu_fix_climb_messages = Dtu_fix_body_radius = 0;
 	// ASCENT: test option: the weapon stays in the hand at a climb (dtuthief.c)
 	if (FindArg("-noclimbputaway"))
 		Dtu_fix_climb_weapon = 0;

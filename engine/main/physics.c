@@ -1329,6 +1329,19 @@ int Dtu_fix_ladder = 1;			// a ladder: no velocity into the wall, the hold of it
 int Dtu_fix_wall_slide = 1;		// a wall takes away the velocity into it, with no bounce back
 int Dtu_fix_wall_overlap = 1;	// a body that starts inside the reach of a wall is moved out of it (no stuck player)
 
+// The radius of the move query of the player is body_radius[0] / 2 of model
+// 16 of the archive of the player (0x748D9, 0x748F4). That model is the
+// player with one of the weapons, and the weapon differs between the
+// archives: 9 archives have a model "w" there (rad 3.97, walls 4.97) and 2
+// a model "l" (rad 4.05, walls 5.05), the others 3.16 to 3.59 (human
+// hmcr_p.pof 3.59, walls 4.59). The levels have passages that are 10.0
+// wide. In YPINN the walls of segment 192 come to 4.85 of the axis of the
+// passage at the opening into 191 (5.0 * cos 14 degrees), so a body of
+// 4.97 stops there and cannot go up (the slab test of fvi, section 3 of
+// docs/re/physics.md), while it can come down. The correction: the move
+// radius is at most that of the human archives (D-199).
+int Dtu_fix_body_radius = 1;
+
 // The volume of the land_sound of a fall (D-178). 1.3 (0x6C9FF to 0x6CA1E)
 // takes 0x10000 / min(200 - fell, 1): 1.0 for a fall below 200, a division
 // by zero at 200 and a negative volume above it (the sound code refuses
@@ -2573,6 +2586,10 @@ static void dtu_player_body_stand(dtu_body *b)
 		else
 			b->move_rad2 = body->body_half_height[0];
 	}
+
+	// ASCENT: Dtu_fix_body_radius
+	if (Dtu_fix_body_radius && b->move_rad > DTU_FIX_BODY_RAD_MAX)
+		b->move_rad = DTU_FIX_BODY_RAD_MAX;
 }
 
 // -bodylog FILE: one line for each frame of the player with its body.
@@ -3154,6 +3171,28 @@ static int dtu_capsule_step(object *obj,dtu_body *body,dtu_capsule *c,fvi_info *
 		return 0;
 
 	feet = obj->pos.y - c->stand;
+
+	// The hit side is the riser of a step only when its top is not more than
+	// DTU_KNEE_HIGH above the feet. A lift does not take the body over a
+	// higher wall, and the move hits it again: in YPINN the wall of segment
+	// 192 beside the opening into the ramp of 191 (20.0 high) gave a lift
+	// onto the ramp in each try of the move, so the 8 tries of each frame
+	// ended with the player at the start and no slide along the wall.
+	{
+		segment *sp = &Segments[hit->hit_side_seg];
+		fix top = Vertices[sp->verts[Side_to_verts[hit->hit_side][0]]].y;
+		int i;
+
+		for (i=1;i<4;i++) {
+			fix y = Vertices[sp->verts[Side_to_verts[hit->hit_side][i]]].y;
+
+			if (y > top)
+				top = y;
+		}
+		if (top > feet + DTU_KNEE_HIGH)
+			return 0;
+	}
+
 	axis = *p1;
 	axis.y = obj->pos.y;
 	// The search starts in the segment of the player: the end of the query

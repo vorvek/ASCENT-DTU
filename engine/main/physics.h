@@ -177,6 +177,7 @@ void dtu_player_body(dtu_body *b);
 #define DTU_CROUCH_DROP			0x40000		// 4.0, Dtu_crouch: the center goes down this much at most
 #define DTU_CROUCH_TOP_MARGIN	0x10000		// 1.0, Dtu_crouch: the ceiling stops the center this much above the eye at least
 #define DTU_CROUCH_SPEED			0x8000			// 0.5, Dtu_crouch: the walk speed while the player crouches
+#define DTU_FIX_BODY_RAD_MAX		0x39800		// 3.59375, Dtu_fix_body_radius: the largest move radius of the player (model 16 of the human archives, hmcr_p.pof)
 
 // Dtu_player_state: the byte at 0x1AE of the object of the executable
 #define DTU_PS_INFRAVISION		0x08		// the key N turned infravision on (0x54632)
@@ -205,6 +206,7 @@ extern int Dtu_fix_fall_land_player;
 extern int Dtu_fix_feather_fall;
 extern int Dtu_fix_jump_spell;
 extern int Dtu_fix_climb_floor;
+extern int Dtu_fix_body_radius;
 // ASCENT: Dtu_crouch (dtuopts.h). The crouch key is down (controls.c), and
 // the player crouches (physics.c: down while the key is down, and while
 // the ceiling has no room for the standing body).

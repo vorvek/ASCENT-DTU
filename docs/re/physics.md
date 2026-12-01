@@ -167,6 +167,17 @@ the player: `hmcr_p.pof` for a human male cleric, `dmfs_p.pof` for a dwarf male
 fighter. **G** The use of a fixed model number looks like a rest of a test, but it is
 what the code does.
 
+**V** (the archives of `gamedata/unpacked`, `tools/model.py`, 2026-12-01) Model 16 is the
+player with one of the weapons, and which weapon differs between the archives, so the
+move radius `body_radius[0] / 2` differs too: 3.59 (the models "r", for example
+`hmcr_p.pof`, 9 archives), 3.50 to 3.57 (the models "s", "t", "c" and `smd_p.pof`),
+3.16 (`efmk_p.pof`), 3.97 (the model "w": EMF, FFC, FFF, FMC, FMF, HFT, KFC, KFF, KMC)
+and 4.05 (the model "l": DMT, FFT). The tool did not read model 16 of FFM. The walls stop the center at `rad + 1.0`: 4.97 and 5.05 for those 11
+archives, 4.59 for a human. A passage of 10.0 leaves 0.06 to a body of 4.97, and the
+narrowing of YPINN segment 192 stops it (section 13.3). `Dtu_fix_body_radius` (on,
+`-origphys` clears it): the move radius of the player is at most 3.59375 (0x39800, the
+value of `hmcr_p.pof`).
+
 **V** A player stands where the floor distance is 0: the center is
 `torso_half_height[frame] + body_radius[frame] / 4` above the floor (the floor side
 takes one half of the radius of the query, section 3). The saved game of the original
@@ -574,6 +585,7 @@ setting is 1 (corrected) by default. The option `-origphys` sets all to 0.
 | `Dtu_fix_ladder` | The climb ends below the top of a ladder (section 12), the climb thrust goes into the wall and the wall throws the player back on each frame | Section 13 |
 | `Dtu_fix_wall_slide` | 0.75 of the velocity into a wall comes back, on each frame while the player pushes, and the move of the frame is lost | The velocity into the wall is taken away, the velocity along it stays |
 | `Dtu_fix_wall_overlap` | (port) A body that starts inside the reach of a wall (rad + 1.0) hits it with each move and cannot move any more | The body is moved out of the reach of the wall along its normal (section 13) |
+| `Dtu_fix_body_radius` | (not a rule of the frame rate) The move radius is that of model 16 of the archive, up to 4.05 (walls 5.05) | At most 3.59375, the radius of the human archives (4.1, 13.3) |
 | `Dtu_fix_feather_fall` | Feather Fall (flag 0x80) stops the gravity of the player (4.3): the player stays at the height where a flight ends or where the floor ends | Feather Fall keeps the gravity. The limit of the velocity down (15.0) and the fall with no damage stay (bugs.md D27) |
 
 Not corrected: the 8 tries of the move loop for each frame.
@@ -946,7 +958,11 @@ floor_rad / 2`) to the head (`body_half_height[0]` above the center).
   before the bottom stands on the edge. On that wall hit, on the floor, the support at
   the end of the query (the same search) is taken: if it is more than 0.1 and at most 5.5
   above the feet, the player is lifted onto it and the move is tried again (the line
-  `CAPSTEP` of `-movelog`).
+  `CAPSTEP` of `-movelog`). Only when the top of the hit side (its highest vertex) is
+  5.5 or less above the feet (2026-12-01): a lift does not take the body over a higher
+  wall. Before that rule the wall of YPINN segment 192 beside the ramp of 191 (20.0 high)
+  gave a lift onto the ramp beyond it in each of the 8 tries of the move, the frame ended
+  at its start, and the player stopped there with no slide along the wall (section 13.3).
 - A player who stands on an edge with no floor under the axis (none, or one more than 1.0
   lower), where the bottom is steeper than 0.25, and who does not walk toward the edge,
   slides off it with 8.0 for each second. So the player does not stand in the air beside
@@ -1189,7 +1205,61 @@ up and the crouch key goes down, as Float up and Float down. The jump key no lon
 ends Levitate (0x546CC); the crouch key ends it when the feet are 3.0 or less above the
 floor, so a player who goes down with it lands.
 
-## 14. The fixed step (`Dtu_fixed_step`, port)
+### 13.3 The narrow passage of YPINN (2026-12-01)
+
+The report: a saved game of a user (half-elf female thief and mage, archive HFT, Boots
+of Speed) in YPINN segment 192 at (-59.43, -48.34 in the save, -94.33), the view along
+-x. The player came from HUB1 (segment 225) through the door of segment 193 and could
+not go up the passage 191 to 184 (to the door of 184). With Improved physics on and off.
+
+The geometry (`tools/lvl.py`, YPINN.LVL): segment 192 is 20.0 high (floor y -50) and
+narrows from 20.0 (x -55) to 10.0 (x -75) with the walls side 0 and side 2 at 14 degrees
+to the axis. At x -75 it opens into 191, a ramp of 26.6 degrees, 10.0 wide (z -100 to
+-90), up to 190 (floor -30). 190, 189, 188 and 187 are 10.0 wide. 186 is a ramp of 42.6
+degrees whose ceiling (y -10) is open into 185, then 184 (floor -10) and the door of 184.
+
+The rules of 1.3 (fvi, section 3, the same code in 0x3E7D9 and fvi.c
+`check_sphere_to_face`): a wall side stops the center at `rad + 1.0` from its plane when
+the point under the center is on the side or within `rad + 1.0` of one of its edges (a
+slab, not a round edge). At x -75 the planes of the sides 0 and 2 of 192 are 5.0 * cos 14
+= 4.85 from the axis, so a body whose walls are at 4.85 or more stops in 192 before the
+opening. The free places of the center (the walls of 192 alone, a grid of 0.005): for
+4.97 none with x below -74.5; for 4.85 a point at x -75; for 4.59 z -95.26 to -94.74 at x
+-75. The walk down from 190 passes for every body: a query that starts in 191 tests the
+sides of 192 only when the sphere reaches the opening. So with the body of the HFT archive
+(model 16 `hftw_p.pof`, walls at 4.97, section 4.1) 1.3 lets the player come down and not
+go up: a defect of 1.3 (the radius of a weapon model), not a design of the level. The run
+of the executable itself was not tested.
+
+Measured in the port (`-fixedfps 30`, 4 s forward):
+
+| Case | Before | After |
+|---|---|---|
+| The saved game, Improved physics on (walls 4.97) | stops at x -73.98 in 192, z -94.95 | reaches 187 |
+| The saved game, Improved physics off | stops at x -73.98 | reaches 187 |
+| The saved game, `-origphys` (the rules of 1.3) | stops in 192 | stops at x -73.10 (the bounce of the wall) |
+| The saved game from the axis (-62, -95), on, off, `-origphys` | stops at x -74.17, -74.20, -72.55 | on and off reach 189 |
+| Human (HMC, walls 4.59), on, off, `-origphys` | reaches 189 | the same |
+| Human with Boots of Speed, from (-59.43, -95.5), view -x, on | stops at x -74.88: a lift onto the ramp in each try | reaches 189 |
+| The same, `-origphys` and off | reaches 189 | the same |
+
+Two causes:
+
+- `Dtu_fix_body_radius` (section 4.1): the move radius is at most that of the human
+  archives (3.59375, walls 4.59). The body of 1.3 stays with `-origphys`.
+- A port bug of the capsule (`dtu_capsule_step`, 13.1): with Boots of Speed the query of
+  the move (1.2 times the move of a frame) ends on the ramp of 191 when the wall of 192
+  stops the body. The capsule took the ramp beyond the wall as a step, lifted the player
+  and tried again, 8 times in each frame (446 `CAPSTEP` lines in 4 s), and the frame
+  ended at its start. Now the hit side must be a step (its top 5.5 or less above the
+  feet). Without the Boots the speed was too low for it in these tests.
+
+The setting is read in each frame (`dtu_capsule_on()`, `dtu_solid_on()`, the tests of
+`Dtu_improved_physics` in physics.c), so a change in the menu acts at once. The save holds
+the position of the player only (its height is the same with and without the capsule:
+`floor_height + floor_rad / 2`); the body sizes come from the models in each frame.
+`tools/check_passage.py` walks the passage with the setting on, off, and changed during
+the game (the test command `improved=PJ` of `-chartest`), and with `-origphys`. (`Dtu_fixed_step`, port)
 
 New code, not in the executable: `engine/main/dtustep.c` and `GameLoop()` in `game.c`.
 
