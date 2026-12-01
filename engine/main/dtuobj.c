@@ -2049,6 +2049,8 @@ static void corpse_regen_frame(void)
 			continue;
 		if (obj->id >= N_robot_types || !(obj->dtu.m_88 & 0x01000000) || aip->CURRENT_STATE != DAIS_DEAD || DTU_ANIM_STATE(obj) != DAS_DIE)
 			continue;
+		if (!dtu_creature_troll(obj->id))		// only a troll gets up (creature_dies)
+			continue;
 		regen = Monster_ext[obj->id].regeneration;
 		max = Monster_info[obj->id].max_hit_points;
 		if (regen <= 0 || max <= 0)

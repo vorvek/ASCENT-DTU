@@ -821,6 +821,13 @@ void dtu_creature_vanish(object *obj);
 // 1 if the creature is active (+0x1CC == 2).
 int dtu_creature_is_active(object *obj);
 
+// ASCENT: 1 for a troll type: a table name with "troll" in it, any case
+// ("Troll", "armTroll", "illtroll"). Only a troll gets up again
+// (Dtu_fix_revive): Mirt and Halaster regenerate too, and a dead one stays
+// dead. The port tested the first five letters before 2026-12-01, so an
+// armored troll ("armTroll") never fell, and a restored level gave its
+// corpse the regeneration bit back and it got up (docs/audit/monsters.md).
+int dtu_creature_troll(int id);
 // ASCENT: Dtu_fix_revive. 1 if obj is the fallen body of a creature that
 // can get up again (dying or lying down, the regeneration bit kept).
 int dtu_creature_down(object *obj);

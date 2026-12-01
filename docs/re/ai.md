@@ -662,7 +662,9 @@ the bit is set: the test before 0x4EA50 runs before the clear.
 for a body with the bit (goal state 2, no corpse), which the same clear
 makes dead code. The port corrects this (`Dtu_fix_revive`, dtuobj.h,
 `corpse_regen_frame`): the bit stays unless fire or acid took it, and the
-corpse gets up with the values of step 10.
+corpse gets up with the values of step 10. Only a troll type ("Troll",
+"armTroll") gets up, and a dead creature of a restored level keeps the bit
+of the state file (docs/audit/monsters.md, "Dtu_fix_revive").
 
 ## How a creature moves
 
