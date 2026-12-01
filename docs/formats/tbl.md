@@ -410,6 +410,17 @@ The port prints a message for each and goes on. For `YPINN.BIN` with `HMC.BIN`:
 - The last line holds `g=1`.
 - 280 `$VCLIP` lines end with the word `rod_flag` without a value. Descent 1 wants
   `rod_flag=1`. The port takes the word alone as 1.
+- The first two `$DRESSING` lines ("a Light spell", "a Flaming sphere") have
+  `vclip=55`, and no table of the 35 levels or of the player characters has a
+  `$VCLIP` with `clip_num=55` (55 is only an `$ECLIP` and a `$WCLIP` number). No
+  object of a level file is scenery 0 or 1, and no code makes one, so nothing draws
+  it. (Verified with `tools/effectcheck.py --verbose`, 2026-12-01.)
+- Some `$DRESSING` lines with a model (`pof=portal1.pof` and others) hold the word
+  `%81.bbm`, which is not a bitmap of the archives. The port draws the model of
+  these lines (render type 1 of the level objects).
+- No `$VCLIP`, weapon, trap or trigger reference of the 35 levels points to a
+  vclip, bitmap, model or texture that is missing (`tools/effectcheck.py`). No
+  object of the level files has render type 2 or 7 (a vclip).
 
 Six tables are of an older dialect: `BASE`, `DEMO`, `MINES1`, `PRISON1`, `SPIDER` and
 `TRAIN1` have four `$PLAYER` lines (and 83 weapons, but for `BASE`). `MINES1`, `PRISON1` and `TRAIN1`

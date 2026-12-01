@@ -124,6 +124,12 @@ too.
     the game did not read the motion.
 - The messages of the data loaders (`dtu_log()`: tables, archives, music, movies, front
   end loads and saves of save games, level states). At most 3000 in one session.
+- An object or a model that draws bitmap 0 (a blue square with a red X, the bitmap of a
+  name that is not found): `Render: object N (type T, id I, render type R, seg S) draws
+  the sprite bitmap B (the red X)` (or `the rod`), one line for each type, id and render
+  type; `Render: model M (N textures) draws texture K as bitmap 0 (the red X)`, one line
+  for each model. `tools/effectcheck.py` lists the references of the data that do not
+  resolve.
 - `Error()`, `Warning()` and `Int3()` (at most 500 warnings), the messages of SDL, the
   OpenGL errors (`glGetError` every 5 seconds, at most 50), the shader errors.
 - With the test option `-setuplog`: one line for each creature setup by name at a level

@@ -786,6 +786,28 @@ Guess: the editor stored the radius of the model.
 | 7 vclip | type 5: 0x7C6AC. Type 18: 0x7C734. Other types: error "Unrecognized object type %d with render type VCLIP" |
 | 8 item | see below |
 
+Render type 7 (verified in the instructions, 2026-12-01):
+
+- 0x7C6AC, a weapon object: the vclip is the s16 at +0x1AC, or
+  `Weapon_info[id].weapon_vclip` (0x1E9D1C, the high word of 0x1E9D1A) when
+  that word is negative. The time is `lifeleft` (+0x84) `%` `play_time`
+  (Vclip +0x00, idiv), then `draw_vclip_object` (0x7C309) with lighted 0. The
+  frame follows the life of the object, as in Descent 1.
+- 0x7C734, scenery: the object keeps its own frame. +0x166 (frametime) goes
+  down by FrameTime (0x13CD2C); while it is below 0 it gets `frame_time`
+  (Vclip +0x08) and the frame byte +0x16A goes up by 1, and to 0 when it
+  reaches `num_frames` (Vclip +0x04, signed byte compare). A negative frame
+  byte becomes 0. Then 0x671D6 (`draw_object_blob`) with
+  `Vclip.frames[frame]` (Vclip +0x12, 142 bytes for each vclip at 0x397028).
+  A vclip with frame time 0 and a negative +0x166 would loop for ever; no
+  scenery of the 35 level files has render type 7 (tools/effectcheck.py).
+
+The port (dtuobj.c `dtu_draw_dressing_vclip`, `dtu_draw_missile_vclip`) does
+both. Up to 2026-12-01 it drew both with the frame `(GameTime / frame_time) %
+num_frames`: after the wrap of GameTime (bugs.md D32) the number was negative
+and the port drew a bitmap before the frames of the vclip, the red X of
+bitmap 0 (bugs.md P15).
+
 Render type 8 (0x67E2D):
 
 1. Assert `obj->bitmap_num != -1` (the s16 at 0x162).
