@@ -347,6 +347,7 @@ static char rcsid[] = "$Id: object.c 2.3 1995/06/15 12:30:51 john Exp $";
 #include "object.h"
 #include "physics.h"
 #include "gameseq.h"	// ASCENT: for DoPlayerDead()
+#include "dtufile.h"	// ASCENT: dtu_log()
 #include "slew.h"		
 #include "render.h"
 #include "wall.h"
@@ -484,11 +485,31 @@ void object_goto_next_viewer()
 }
 #endif
 
+// ASCENT: the log of an object that draws bitmap 0 (the bogus bitmap, a
+// red X) or a bitmap that is not valid: one line for each type, id and
+// render type, so that an effect with a texture that is not found shows in
+// the session log.
+void dtu_log_bogus_draw(object *obj, int bitmap, const char *what)
+{
+	extern ubyte bogus_data[64*64];
+	static unsigned char seen[16][256][16];
+	unsigned t = obj->type & 15, id = obj->id & 255, rt = obj->render_type & 15;
+
+	if (bitmap > 0 && GameBitmaps[bitmap].bm_data != bogus_data)
+		return;
+	if (seen[t][id][rt])
+		return;
+	seen[t][id][rt] = 1;
+	dtu_log("Render: object %d (type %d, id %d, render type %d, seg %d) draws %s bitmap %d (the red X)\n",
+		(int) (obj - Objects), obj->type, obj->id, obj->render_type, obj->segnum, what, bitmap);
+}
+
 //draw an object that has one bitmap & doesn't rotate
 void draw_object_blob(object *obj,bitmap_index bmi)
 {
 	grs_bitmap * bm = &GameBitmaps[bmi.index];
 	int tint = dtu_object_tint_begin(obj);		// ASCENT: Detect Magic (0x671E2, dtuobj.h)
+	dtu_log_bogus_draw(obj, bmi.index, "the sprite");
 	PIGGY_PAGE_IN( bmi );
 
 	if (bm->bm_w > bm->bm_h)
@@ -511,6 +532,7 @@ void draw_object_tmap_rod(object *obj,bitmap_index bitmapi,int lighted)
 	vms_vector delta,top_v,bot_v;
 	g3s_point top_p,bot_p;
 
+	dtu_log_bogus_draw(obj, bitmapi.index, "the rod");
 	PIGGY_PAGE_IN(bitmapi);
 
 	vm_vec_copy_scale(&delta,&obj->orient.uvec,obj->size);
@@ -931,10 +953,14 @@ void render_object(object *obj)
 
 		case RT_FIREBALL: draw_fireball(obj); break;
 
-		// ASCENT: scenery of the target game can be a vclip (0x7C734)
+		// ASCENT: scenery of the target game can be a vclip (0x7C734); a
+		// missile has its vclip in the object (0x7C6AC). 0x67C5A calls the
+		// one for type 5 or 18.
 		case RT_WEAPON_VCLIP:
-			if (obj->type == OBJ_DRESSING || Dtu_objects_enabled)		// a missile has its vclip in the object too
+			if (obj->type == OBJ_DRESSING)
 				dtu_draw_dressing_vclip(obj);
+			else if (Dtu_objects_enabled)
+				dtu_draw_missile_vclip(obj);
 			else
 				draw_weapon_vclip(obj);
 			break;

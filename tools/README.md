@@ -31,6 +31,7 @@ an input file unless you name it as the output.
 - `check_itemfix.py`: the item corrections of the port against the level tables.
 - `check_tblfix.py`: the table fixup of 1.3 (0x1A344) against the level tables and `tblfix.py`.
 - `lvlcheck.py`: compare the level loader of the port (`-checklevel`) with `lvl.py`.
+- `effectcheck.py`: list each effect reference of the levels that does not resolve (the vclips of the tables and their frames, the vclips, bitmaps and models of the weapon, scenery and spell lines, the weapons and side textures of the traps and triggers, the vclip objects of the level files). Each one would draw the red X of bitmap 0. `python -I tools/effectcheck.py [--verbose] [LEVEL ...]`.
 - `objcheck.py`: check the object records of the level files against the level tables (`docs/re/objects.md`).
 - `check_creature_setup.py`: compare the creature setup by name of the port (`-setuplog`) with the reference library of the decompilation.
 - `check_reach.py`: the swing and the target hint of the player reach each live creature of a level (default BONES), with the `-chartest` commands `goobjh` and `reach`. `--origcombat` gives the rules of 1.3, where no attack reaches a rat (`Dtu_fix_rat_hit`, `docs/re/combat.md`). It looks at each creature at its look pitch, level and fully up (`Dtu_fix_swing_pitch`); `--weapon N` sets the weapon in the hand; `--commit` tests a step back during the attack of a Zombie of BONES (`stepback`, `Dtu_fix_attack_commit`).

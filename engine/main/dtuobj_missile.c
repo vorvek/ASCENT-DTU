@@ -384,6 +384,15 @@ void dtu_missile_set_life(int objnum, fix life)
 		Missile_life[objnum] = life;
 }
 
+fix dtu_missile_lifeleft(object *obj)
+{
+	int n = obj-Objects;
+
+	if (obj->type == OBJ_WEAPON && Missile[n].signature == obj->signature)
+		return Missile_life[n];
+	return obj->lifeleft;
+}
+
 // ASCENT: the caster level of the spell of the missile (the Rod of
 // Kelemvor, dtugear.h), 0: that of the parent at the hit
 void dtu_missile_set_level(int objnum, int level)

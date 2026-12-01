@@ -1620,21 +1620,56 @@ void dtu_draw_item(object *obj)
 	draw_object_tmap_rod(obj,ObjBitmaps[ObjBitmapPtrs[slot]],1);
 }
 
-// Render type 7 of scenery (0x7C734, not read): the frames of the vclip
-// by the game time. (guess)
+// Render type 7 of scenery (0x7C734): the frame time of the object
+// (+0x166) goes down by FrameTime; each time it is below 0 it gets the
+// frame time of the vclip and the frame (+0x16A) goes to the next one, and
+// to 0 after the last one. A negative frame becomes 0. Then the frame is
+// drawn as a blob (0x671D6).
+// ASCENT: the port drew the frame (GameTime / frame_time) % num_frames.
+// After the wrap of GameTime (D32, bugs.md) that number is negative and
+// the port read a bitmap before the frames of the vclip: the red X of
+// bitmap 0 or another bitmap. The test of the frame time and of the frame
+// count is new: 1.3 loops for ever on a vclip with frame time 0.
 void dtu_draw_dressing_vclip(object *obj)
 {
 	int n = obj->rtype.vclip_info.vclip_num;
 	vclip *vc;
-	int frame;
 
 	if (n < 0 || n >= VCLIP_MAXNUM)
 		return;
 	vc = &Vclip[n];
 	if (vc->num_frames <= 0 || vc->frame_time <= 0)
 		return;
-	frame = (GameTime / vc->frame_time) % vc->num_frames;
-	draw_object_blob(obj,vc->frames[frame]);
+	obj->rtype.vclip_info.frametime -= FrameTime;
+	while (obj->rtype.vclip_info.frametime < 0) {
+		obj->rtype.vclip_info.frametime += vc->frame_time;
+		if (++obj->rtype.vclip_info.framenum >= vc->num_frames)
+			obj->rtype.vclip_info.framenum = 0;
+	}
+	if (obj->rtype.vclip_info.framenum < 0 || obj->rtype.vclip_info.framenum >= vc->num_frames)
+		obj->rtype.vclip_info.framenum = 0;
+	draw_object_blob(obj,vc->frames[obj->rtype.vclip_info.framenum]);
+}
+
+// Render type 7 of a weapon object (0x7C6AC): the vclip of the object
+// (1.3: the word at +0x1AC, else weapon_vclip of the weapon; the port keeps
+// it in vclip_info), at the time lifeleft % play_time, through
+// draw_vclip_object (0x7C309). The life of a missile of the port is in
+// dtuobj_missile.c.
+// ASCENT: the port drew a missile with dtu_draw_dressing_vclip() and the
+// game time (see there): the fragments of a bomb (the fire trap of the
+// Yawning Portal, weapon 25) were red X squares after the wrap of GameTime.
+void dtu_draw_missile_vclip(object *obj)
+{
+	int n = obj->rtype.vclip_info.vclip_num;
+	fix t;
+
+	if (n < 0 && obj->id < N_weapon_types)
+		n = Weapon_info[obj->id].weapon_vclip;
+	if (n < 0 || n >= VCLIP_MAXNUM || Vclip[n].num_frames <= 0 || Vclip[n].play_time <= 0)
+		return;
+	t = dtu_missile_lifeleft(obj) % Vclip[n].play_time;
+	draw_vclip_object(obj,t,0,n);
 }
 
 //------------------------------------------------------------------------
