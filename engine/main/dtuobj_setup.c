@@ -222,9 +222,11 @@ void setup_creature(object *obj)
 	// "regeneration" of the monster table is not 0).
 	// ASCENT: Dtu_fix_revive: a dead creature of a restored level keeps the
 	// bit of the state file. A body that fire, acid or weapons destroyed
-	// stays dead; a fallen body that can get up keeps it.
-	if (Monster_ext[obj->id].regeneration && !(Dtu_fix_revive && Level_setup_restore && obj->shields < F1_0
-		&& strnicmp(Monster_info[obj->id].name, "troll", 5) == 0))	// only a troll is a fallen body
+	// stays dead; a fallen body that can get up keeps it. Each dead type
+	// keeps the bit of the file: before 2026-12-01 only a type whose name
+	// starts with "troll" did, so a dead "armTroll" (and a dead Mirt or
+	// Halaster) got the bit back here and corpse_regen_frame stood it up.
+	if (Monster_ext[obj->id].regeneration && !(Dtu_fix_revive && Level_setup_restore && obj->shields < F1_0))
 		obj->dtu.m_88 |= 0x01000000;
 
 	// A creature with less than one hit point is loaded dead (0x4787A).

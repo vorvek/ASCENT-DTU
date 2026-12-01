@@ -723,7 +723,7 @@ static void creature_dies(object *obj,object *attacker,int weapon)
 	// Only a troll gets up: mirt and Halaster also regenerate hit points
 	// (their table lines and setup), and a dead one must stay dead.
 	int falls = Dtu_fix_revive && Monster_ext[obj->id].regeneration > 0 && (obj->dtu.m_88 & 0x01000000)
-		&& strnicmp(mi->name, "troll", 5) == 0;
+		&& dtu_creature_troll(obj->id);
 
 	if (falls) {
 		if (attacker && attacker->type == OBJ_PLAYER)
@@ -841,9 +841,21 @@ int dtu_creature_is_active(object *obj)
 // hit points that it regrew, and damage equal to its full hit points cuts
 // it apart for good (the game has no oil or torch for a fighter or a thief,
 // see docs/audit/monsters.md).
+int dtu_creature_troll(int id)
+{
+	const char *s;
+
+	if (id < 0 || id >= N_robot_types)
+		return 0;
+	for (s = Monster_info[id].name; *s; s++)
+		if (strnicmp(s, "troll", 5) == 0)
+			return 1;
+	return 0;
+}
+
 int dtu_creature_down(object *obj)
 {
-	if (!Dtu_fix_revive || obj == NULL || obj->type != OBJ_ROBOT || obj->id >= N_robot_types)
+	if (!Dtu_fix_revive || obj == NULL || obj->type != OBJ_ROBOT || obj->id >= N_robot_types || !dtu_creature_troll(obj->id))
 		return 0;
 	if (obj->flags & (OF_EXPLODING|OF_SHOULD_BE_DEAD))
 		return 0;

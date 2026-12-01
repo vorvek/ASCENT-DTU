@@ -76,6 +76,7 @@
 #include "dtudragon.h"
 #include "dtulich.h"
 #include "dtuobj_int.h"	// ASCENT: the shared declarations of the object files
+#include "effects.h"		// ASCENT: Dtu_fix_corpse_eclip, the eclips of a model
 #include "dtugear.h"		// ASCENT: the new gear
 
 //------------------------------------------------------------------------
@@ -196,6 +197,9 @@ int Dtu_fix_illithid_scroll = 1;
 // A dead creature that regenerates gets up again (dtuobj.h). The options
 // -origobj and -origrevive clear it.
 int Dtu_fix_revive = 1;
+// The eye of a dead beholder or spectator does not blink (dtuobj.h). The
+// options -origobj and -origcorpseeye clear it.
+int Dtu_fix_corpse_eclip = 1;
 
 // The weapon of the spellcaster of KOBOLDS also with a saved state, the hit
 // points of scenery at a restore, the texture of the spinning scenery of
@@ -1080,7 +1084,9 @@ void dtu_objects_init(void)
 			Dtu_fix_kobold_weapon = Dtu_fix_scenery_restore = Dtu_fix_bane_texture = Dtu_fix_partial_stack = Dtu_fix_revive =
 			Dtu_fix_break_spread = Dtu_fix_noise_walls = Dtu_fix_alert_last =
 			Dtu_fix_water_splash = Dtu_fix_model_mapper = Dtu_fix_rat_die = Dtu_fix_ogre_legs = Dtu_fix_npc_walk = Dtu_fix_npc_body =
-			Dtu_fix_lava = Dtu_fix_fall_active = Dtu_fix_fall_land = Dtu_fix_door_pair = 0;
+			Dtu_fix_lava = Dtu_fix_fall_active = Dtu_fix_fall_land = Dtu_fix_door_pair = Dtu_fix_corpse_eclip = 0;
+	if (FindArg("-origcorpseeye"))
+		Dtu_fix_corpse_eclip = 0;
 	if (FindArg("-origobj"))
 		Dtu_fix_caster_melee = Dtu_fix_caster_cast = Dtu_fix_caster_idle = Dtu_fix_monster_speed = Dtu_fix_chase_run = Dtu_fix_tall_body = Dtu_fix_far_chase = 0;
 	if (FindArg("-origdoorpair"))
@@ -1493,6 +1499,38 @@ static void mirror_images_draw(object *obj,vms_vector *draw_pos,int frame,int ne
 	}
 }
 
+// ASCENT: Dtu_fix_corpse_eclip. An animated texture of a model ("%N" in the
+// texture list of the table, an $ECLIP with obj_eclip=1) is one bitmap
+// slot of ObjBitmaps that do_special_effects (0x39A9D) changes each frame
+// for every object that uses it; the model draw of 1.3 (0x6746A) passes no
+// texture list of its own. So the eye of a dead beholder (beh_bk.pof, %23,
+// beh_be01.abm) or spectator (beh_sk.pof, %24, beh_sp01.abm) blinks on.
+// These are the only creature models with an eclip in the tables of all
+// levels. Both clips have six frames, frame 3 the shut eye (seen in the
+// bitmaps of BEHOLDER.EGG). Corrected: a dead creature (state DEAD, from
+// the blow that kills it) draws each eclip of its model in the middle frame
+// (num_frames / 2), the shut eye. Returns NULL when the model has none.
+static bitmap_index *dead_creature_textures(object *obj,polymodel *po)
+{
+	static bitmap_index list[MAX_POLYOBJ_TEXTURES];
+	int i, k, any = 0;
+
+	if (!Dtu_fix_corpse_eclip || obj->type != OBJ_ROBOT || obj->ctype.ai_info.CURRENT_STATE != DAIS_DEAD)
+		return NULL;
+	for (i=0;i<po->n_textures && i<MAX_POLYOBJ_TEXTURES;i++) {
+		int slot = ObjBitmapPtrs[po->first_texture+i];
+
+		list[i] = ObjBitmaps[slot];
+		for (k=0;k<MAX_EFFECTS;k++)
+			if (Effects[k].changing_object_texture == slot && Effects[k].vc.num_frames > 0) {
+				list[i] = Effects[k].vc.frames[Effects[k].vc.num_frames / 2];
+				any = 1;
+				break;
+			}
+	}
+	return any ? list : NULL;
+}
+
 void dtu_draw_polygon_object(object *obj, fix light, fix *glow, bitmap_index *alt_textures)
 {
 	polymodel *po = obj_model(obj);
@@ -1502,6 +1540,9 @@ void dtu_draw_polygon_object(object *obj, fix light, fix *glow, bitmap_index *al
 
 	if (po == NULL)
 		return;
+
+	if (alt_textures == NULL)
+		alt_textures = dead_creature_textures(obj,po);
 
 	// "The missile in the hand" (0x677EB to 0x67982): a submodel with the
 	// flag 0x10 is not drawn from the fire frame of an attack to its end.
@@ -2048,6 +2089,8 @@ static void corpse_regen_frame(void)
 		if (obj->type != OBJ_ROBOT || !(obj->flags & OF_DESTROYED) || (obj->flags & (OF_EXPLODING|OF_SHOULD_BE_DEAD)))
 			continue;
 		if (obj->id >= N_robot_types || !(obj->dtu.m_88 & 0x01000000) || aip->CURRENT_STATE != DAIS_DEAD || DTU_ANIM_STATE(obj) != DAS_DIE)
+			continue;
+		if (!dtu_creature_troll(obj->id))		// only a troll gets up (creature_dies)
 			continue;
 		regen = Monster_ext[obj->id].regeneration;
 		max = Monster_info[obj->id].max_hit_points;

@@ -265,6 +265,27 @@ its largest piece):
   destroyed troll stays dead. The swing hit on a body, the area spells and
   the save are in `check_creature_setup.py --abilities`.
 
+Which types get up: a type whose table name has "troll" in it, any case
+(`dtu_creature_troll`: "Troll", "armTroll"). Mirt and Halaster regenerate
+too but stay dead. Port bug corrected 2026-12-01 (found by the user in
+BEHOLDER): the test compared only the first five letters with "troll", so
+an armored troll ("armTroll") never fell, and the level restore gave each
+dead regenerating type that was not a "troll..." the regeneration bit
+back. A dead armored troll (killed with the Flame Tongue, whose fire had
+cleared the bit) then regrew in `corpse_regen_frame` and got up after each
+save and load or level change. The fire of the Flame Tongue was never the
+problem: 0x2B5D4 clears the bit on every hit with fire. Now the restore
+keeps the bit of the state file for each dead type, and the fall, the
+fallen body and the corpse regeneration test `dtu_creature_troll`. Tests
+(BEHOLDER, armTroll obj 50, `-chartest`): a Flame Tongue kill, a save and a
+load: "loaded dead", no revive in 3500 frames (the build before the fix:
+"loaded fallen ... regrown hp 0", then "gets up again with 54 hit points"
+at frame 2174); `kill=50` (no fire): the troll falls and gets up after
+57.5 s; the Flame Tongue (`hitbody`) and Fireball (`area=16.50`) on the
+fallen body destroy it with 975 experience. The level state of the save
+"En mision" of the user (SG2_25.LVL): the armored trolls 50, 51 and 141
+load dead and stay dead; the build before the fix stood all three up.
+
 Not changed: a missile (arrow, bolt, Melf's Acid Arrows, Burning Hands)
 does not hit a fallen body. Halaster (FLAME object 17, `regeneration` 1 from
 the level fixes) and Mirt of the inn would get up as well.

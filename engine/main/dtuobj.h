@@ -236,6 +236,16 @@ extern int Dtu_fix_guild_peace;
 // docs/audit/monsters.md, "Dtu_fix_revive".
 extern int Dtu_fix_revive;
 
+// The animated textures of a dead creature. Original: an eclip texture of
+// a model ("%N" in the table) is one shared bitmap slot that
+// do_special_effects (0x39A9D) steps for all objects, and the model draw
+// (0x6746A) passes no texture list, so the eye of a dead beholder,
+// Xabash or spectator (beh_be01.abm, beh_sp01.abm) blinks on. Corrected
+// (1, default): a dead creature draws each eclip of its model in the middle
+// frame, the shut eye (dtu_draw_polygon_object). -origobj and
+// -origcorpseeye clear it.
+extern int Dtu_fix_corpse_eclip;
+
 // The hatchling of DROW5 (object 83) at the level fixes (0xAD2A1).
 // Original: its shields come from the hit points of the type with the
 // object number as the index (past the monster table, a word that is 0),
@@ -821,6 +831,13 @@ void dtu_creature_vanish(object *obj);
 // 1 if the creature is active (+0x1CC == 2).
 int dtu_creature_is_active(object *obj);
 
+// ASCENT: 1 for a troll type: a table name with "troll" in it, any case
+// ("Troll", "armTroll", "illtroll"). Only a troll gets up again
+// (Dtu_fix_revive): Mirt and Halaster regenerate too, and a dead one stays
+// dead. The port tested the first five letters before 2026-12-01, so an
+// armored troll ("armTroll") never fell, and a restored level gave its
+// corpse the regeneration bit back and it got up (docs/audit/monsters.md).
+int dtu_creature_troll(int id);
 // ASCENT: Dtu_fix_revive. 1 if obj is the fallen body of a creature that
 // can get up again (dying or lying down, the regeneration bit kept).
 int dtu_creature_down(object *obj);
