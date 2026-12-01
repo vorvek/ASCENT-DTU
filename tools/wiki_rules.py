@@ -2631,8 +2631,9 @@ class Pages:
                 md_table(self.icon_head(["Item", "In the market", "Quantity", "Value"]), orows), "",
                 "A scroll is read by a character of its class: the Scroll of Dispel Magic by a mage. It frees "
                 "Daland and ends the protections of a spellcaster.", "",
-                "The setting also raises the values of the Amulets of Protection (the original game asks "
-                "1500 for each plus): " + ", ".join("%s %d" % (gd.item(15, i).name(), v)
+                "The setting also changes the values of the Amulets of Protection (the original game asks "
+                "1500 for each plus) and of the Cloaks of Protection (the original game asks 10000 for "
+                "each plus): " + ", ".join("%s %d" % (gd.item(15, i).name(), v)
                                                     for i, _, v in gd.g["armor_values"]) + ". The market "
                 "price follows the value and your Charisma.", ""]
         # the market by stage

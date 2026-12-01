@@ -252,7 +252,7 @@ names them, and `weight` is a table keyword for the mass of the physics.
 | 51 | Glim-Gauntlet | 0xAFB55, 0xB08A8 | worn_item_bits, worn_effects | same: Detect Magic |
 | 52 | Gauntlets of Ogre Power | 0xAFB55 | dtu_char_update | same: strength 18/00 |
 
-The setting "New gear" (`Dtu_new_gear`) gives the Amulets of Protection (28 to 32) the values 1500, 3500, 8000, 20000 and 45000 (1.3: 1500 for each plus, YPINN.BIN): `Gear_armor_values` of dtugear.c, a request of the user (2026-12-01). The market sells the +3 and the +4 (`Gear_market`); the price and the sale price follow the value.
+The setting "New gear" (`Dtu_new_gear`) gives the Amulets of Protection (28 to 32) the values 1500, 3500, 8000, 20000 and 45000 (1.3: 1500 for each plus, YPINN.BIN): `Gear_armor_values` of dtugear.c, a request of the user (2026-12-01). The same table gives the Cloaks of Protection (47 to 49) the values of the amulet of their plus, 1500, 3500 and 8000 (1.3: 10000, 20000 and 30000 from the table fixup 0x1B1B6), a request of the user (2026-12-02). The market sells the +3 and the +4 (`Gear_market`); the price and the sale price follow the value.
 
 ### weapon (type 5)
 

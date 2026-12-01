@@ -47,7 +47,7 @@ def read():
     armor_ac: the armor class of armor 53 and up (the table Gear_armor_ac)
     wands:    [(id, name of 1.3, new name, spell)]
     values:   [(id, name of 1.3, value)] of weapon lines
-    armor_values: [(id, name of 1.3, value)] of armor lines (the Amulets of Protection)
+    armor_values: [(id, name of 1.3, value)] of armor lines (the Amulets and Cloaks of Protection)
     market:   [(stage, quantity, class, number, count)]
     class_market: the same for the class gear (Class_market)
     removed:  [(stage, class, number)]

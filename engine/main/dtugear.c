@@ -117,6 +117,12 @@ static const struct { int id; const char *name13; int value; } Gear_armor_values
 	{ 30, "Amulet of Protection +3", 8000 },
 	{ 31, "Amulet of Protection +4", 20000 },
 	{ 32, "Amulet of Protection +5", 45000 },
+	// the Cloaks of Protection give the same bonus as an amulet of that plus,
+	// so they cost the same (1.3: 10000, 20000, 30000 from the table fixup
+	// 0x1B1B6; the user, 2026-12-02)
+	{ 47, "Cloak of Protection +1", 1500 },
+	{ 48, "Cloak of Protection +2", 3500 },
+	{ 49, "Cloak of Protection +3", 8000 },
 };
 #define N_GEAR_ARMOR_VALUES	((int) (sizeof(Gear_armor_values) / sizeof(Gear_armor_values[0])))
 

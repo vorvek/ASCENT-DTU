@@ -1619,7 +1619,10 @@ the Flame Tongue (71, 4500) become 4500 and 6000. The values of the Amulets of
 Protection (armor 28 to 32: 1500, 3000, 4500, 6000, 7500 in 1.3, checked in
 YPINN.BIN; the table fixup 0x1B1B6 does not change them) become 1500, 3500,
 8000, 20000 and 45000 (`Gear_armor_values`, a request of the user of
-2026-12-01: the market sells the +3 and the +4).
+2026-12-01: the market sells the +3 and the +4). The Cloaks of Protection
+(armor 47 to 49: 10000, 20000 and 30000 from the table fixup 0x1B1B6) get
+the values of the amulet of their plus, 1500, 3500 and 8000 (the same table,
+a request of the user of 2026-12-02).
 
 The Rod of Spellbreaking (Spanish "Vara Rompehechizos"; the Rod of Kelemvor
 until 2026-12-01) is a new weapon line at the end of the weapon table, after
