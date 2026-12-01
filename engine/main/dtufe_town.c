@@ -1185,8 +1185,8 @@ static int mk_name_room(int price)
 }
 
 // ASCENT: Dtu_market_row: a name wider than w loses letters at the end and
-// gets a "." (the translations are made to fit: fe_market_name_check; some
-// English names of 1.3 do not)
+// gets a "." (the names are made to fit, fe_market_name_check; the spell
+// names of a scroll do not)
 static void mk_fit_name(char *s, int size, int w)
 {
 	int tw, th, n = (int) strlen(s);
@@ -1206,6 +1206,36 @@ static void mk_fit_name(char *s, int size, int w)
 		if (tw <= w)
 			return;
 	}
+}
+
+// ASCENT: Dtu_market_row: the short names of the list for the English
+// names (of 1.3 and of the port) that do not fit a row. Only the list of the
+// market shows them: the description window of the market, the inventory,
+// the messages and the scripts keep the name. A translation is made to fit
+// in its catalog instead (docs/formats/lang.md). tools/wiki_rules.py reads
+// this table: keep one row on one line.
+static const struct { const char *name, *short_name; } Mk_short_names[] = {
+	{ "Short Sword of Quickness", "Sword of Quickness" },
+	{ "Girdle of Hill Giant Strength", "Hill Giant Girdle" },
+	{ "Potion of Hill Giant Strength", "Hill Giant Potion" },
+	{ "Poshun uv Hil Gient Inteljuns", "Poshun uv Gient Inteljuns" },
+	{ "Plate Mail of Fire Resistance", "Fireproof Plate Mail" },
+	{ "Short Bow of Lightning +3", "Bow of Lightning +3" },
+};
+#define MK_N_SHORT_NAMES	((int) (sizeof(Mk_short_names) / sizeof(Mk_short_names[0])))
+
+// The name of the list for the English name en, shown: the name of the
+// language (the English name when the catalog does not translate it)
+static const char *mk_list_name(const char *en, const char *shown)
+{
+	int i;
+
+	if (!Dtu_market_row || strcmp(shown, en))
+		return shown;
+	for (i = 0; i < MK_N_SHORT_NAMES; i++)
+		if (!strcmp(en, Mk_short_names[i].name))
+			return Mk_short_names[i].short_name;
+	return shown;
 }
 
 // 0x85E06: one line of the catalog
@@ -1232,7 +1262,7 @@ static void mk_draw_row(int row)
 	fe_string(Fe_font_m, x + MK_DESC_X, ty, FE_HUE_2, -1, buf);
 	w = mk_qty_width();
 	// ASCENT: the plural of the language for a quantity other than 1
-	snprintf(name, sizeof(name), "%s", e->qty == 1 ? e->name : dtu_tr_name_plural(e->name_en));
+	snprintf(name, sizeof(name), "%s", mk_list_name(e->name_en, e->qty == 1 ? e->name : dtu_tr_name_plural(e->name_en)));
 	if (Dtu_market_row)
 		mk_fit_name(name, sizeof(name), mk_name_room(price));
 	fe_string(Fe_font_m, x + MK_DESC_X + w + 5, ty, FE_HUE_3, -1, name);
@@ -1242,11 +1272,10 @@ static void mk_draw_row(int row)
 // scroll that the market can list (a value, not a plot item): its name and
 // plural must fit the row with the highest buy price, of charisma 3 (the
 // lowest of a character) and the double price of game flag 107. Prints one
-// line for each name that does not fit; returns their number in a
-// translation. Not counted (mk_fit_name cuts them): an English name (the
-// names of 1.3, also a name that the catalog does not translate) and a
-// spell (a scroll: the spell names of the Spanish Manual del Jugador, shown
-// in the spell lists too).
+// line for each name that does not fit (the short name of the list for an
+// English name, mk_list_name) and returns their number. Not counted
+// (mk_fit_name cuts them): a spell (a scroll: the spell names of 1.3 and of
+// the Spanish Manual del Jugador, shown in the spell lists too).
 int fe_market_name_check(grs_font *medium, grs_font *large)
 {
 	static const int types[4] = { OBJ_WEAPON, OBJ_ARMOR, OBJ_MISC, OBJ_SPELL };
@@ -1263,7 +1292,8 @@ int fe_market_name_check(grs_font *medium, grs_font *large)
 			types[t] == OBJ_MISC ? N_misc_types : N_spell_types;
 		for (i = 0; i < n; i++) {
 			item_info *it = mk_item(types[t], i);
-			char en[40], *form[2];
+			char en[40];
+			const char *form[2];
 			int price, room, cut;
 
 			if (!it || it->record < 0 || it->value < 1 || mk_plot_item(types[t], i))
@@ -1276,15 +1306,15 @@ int fe_market_name_check(grs_font *medium, grs_font *large)
 			if (!dtu_script_gflag(107))
 				price *= 2;
 			room = mk_name_room(price);
-			form[0] = dtu_tr_name(en);
-			form[1] = dtu_tr_name_plural(en);
+			form[0] = mk_list_name(en, dtu_tr_name(en));
+			form[1] = mk_list_name(en, dtu_tr_name_plural(en));
 			for (k = 0; k < 2; k++) {
 				if (k == 1 && !strcmp(form[0], form[1]))
 					break;
-				fe_string_size(Fe_font_m, form[k], &tw, &th);
+				fe_string_size(Fe_font_m, (char *) form[k], &tw, &th);
 				if (tw <= room)
 					continue;
-				cut = types[t] == OBJ_SPELL || !strcmp(form[k], en);
+				cut = types[t] == OBJ_SPELL;
 				printf("desc: market row %d.%d %s: \"%s\" is %d pixels, room %d (price %d)\n", types[t], i,
 					cut ? "cut" : "FAIL", form[k], tw, room, price);
 				if (!cut)
