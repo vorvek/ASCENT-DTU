@@ -239,6 +239,12 @@ extern int Dtu_fix_market_spell_line;
 // ASCENT: the Potions of Freedom of the first stock and of each reward
 // (dtufe_town.c). 0 with -origfe.
 extern int Dtu_market_freedom;
+// ASCENT: "*" for a large stock and the room of the names in the rows of
+// the catalog (dtufe_town.c). 0 with -origfe.
+extern int Dtu_market_row;
+// ASCENT: test aid (-chartest desc): the item names that do not fit a row
+// of the market with the fonts FNTEMFM_ and FNTEMFL_ (dtufe_town.c)
+int fe_market_name_check(grs_font *medium, grs_font *large);
 
 //------------------------------------------------------------------------
 // dtufe.c

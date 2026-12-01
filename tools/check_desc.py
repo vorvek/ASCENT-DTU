@@ -9,7 +9,10 @@ after the name, an empty line) and that each text fits the text box of the
 scroll. One run for each of the four forms: the high and the low
 resolution interface, English and Spanish. The inventory texts are measured
 with the game font of the run, the market texts with the small font of the
-front end in the high resolution box.
+front end in the high resolution box. Each translated item name (and its
+plural) must fit its row of the market list (FNTEMFM_, next to the highest
+buy price: "desc: market row N FAIL"; the run needs the catalog of the
+language, gamedata/lang, in a data directory).
 
     python tools/check_desc.py --exe build/engine/main/ascent.exe \\
         --datadir E:/UNDAMONTAN/DTU --datadir D:/dev/ASCENT/gamedata/cd/DTU \\
@@ -62,6 +65,10 @@ def check(out, name):
     for kind, num, res, rest in results:
         if res != "ok":
             bad.append("%s: %s %s%s" % (name, kind, num, rest))
+    # a translated item name that does not fit its row of the market
+    # (fe_market_name_check, engine/main/dtufe_town.c)
+    for num, rest in re.findall(r"^desc: market row ([0-9.]+) FAIL: (.*)$", out, re.M):
+        bad.append("%s: market row %s: %s" % (name, num, rest))
     items = sum(1 for r in results if r[0] == "item")
     spells = sum(1 for r in results if r[0] == "spell")
     market = sum(1 for r in results if r[0] == "market")

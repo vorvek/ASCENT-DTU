@@ -72,6 +72,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * The market uses your Charisma, not that of the last character you created (a fun bug from the original).
 * The rewards of Khelben add their goods to the market even before your first visit there; a saved game gets the goods of the rewards it missed.
 * Scrolls you cannot learn, and spare copies of spells you know, can be sold at the market, as in the original.
+* The market list shows "*" for a good with no limit (the original writes "many"), and the names start right after the quantity, so long names fit. -origfe gives the original list.
 
 **Quests and levels**
 
@@ -94,6 +95,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 **New gear** (the New gear setting, on by default)
 
 * Seven new magic items (Mirror Shield, Boots of Free Action, Gloves of the Archer, Cloak of Fire Resistance, Belt of Dwarvenkind, Ring of Regeneration, Plate Mail of Fire Resistance), five new wands, the Rod of Kelemvor (Dispel Magic for every class, charged again at each rest), and the magic items that 1.3 has rules for but never gives you, in the market of Waterdeep as the missions go on, in the dungeon and in a treasure.
+* The Amulets of Protection cost more as the plus goes up: 1500, 3500, 8000, 20000 and 45000 gold (the original asks 1500 for each plus).
 * Creatures leave more gold, and undead and intelligent creatures leave gems (Bloodstone, Pearl, Ruby, Diamond, Star Sapphire) that the market buys.
 * Bows and arrows: the bonuses to hit of the bow and the arrow add, and for the damage the larger of the two counts. The market sells Arrows +1, +2 and +3, Fire, Acid and Dispelling Arrows as the missions go on; each tier comes in a number and the one before it then has no limit. See [docs/re/combat.md](docs/re/combat.md), "Bows and arrows of the new gear".
 * Daland gives the Mace of Disruption for the altar of Kelemvor, a Flame Tongue waits in DROW2 for the troll fights, a Dagger of Venom waits behind a lock in DROW5, and the red dragon guards a treasure. See [docs/re/objects.md](docs/re/objects.md), "New gear".

@@ -107,6 +107,19 @@ static const struct { int id; const char *name13; int value; } Gear_values[] = {
 };
 #define N_GEAR_VALUES	((int) (sizeof(Gear_values) / sizeof(Gear_values[0])))
 
+// The values of the Amulets of Protection (armor 28 to 32, 1500 to 7500 in
+// 1.3: 1500 for each plus). The market sells the +3 and +4 (Gear_market),
+// and 4500 and 6000 were far too cheap for their armor class (the user,
+// 2026-12-01): each plus costs about 2.5 times the one before it.
+static const struct { int id; const char *name13; int value; } Gear_armor_values[] = {
+	{ 28, "Amulet of Protection +1", 1500 },
+	{ 29, "Amulet of Protection +2", 3500 },
+	{ 30, "Amulet of Protection +3", 8000 },
+	{ 31, "Amulet of Protection +4", 20000 },
+	{ 32, "Amulet of Protection +5", 45000 },
+};
+#define N_GEAR_ARMOR_VALUES	((int) (sizeof(Gear_armor_values) / sizeof(Gear_armor_values[0])))
+
 // The bows and arrows (dtugear.h): the to_hit_bonus of the Arrows +1 and +2
 // of 1.3 (they have damage_bonus only), the plus of the arrow
 static const struct { int id; const char *name13; int hit; } Gear_arrow_hits[] = {
@@ -587,6 +600,15 @@ void dtu_gear_tables(const dtu_tblfix_io *io, void (*parse)(char *text))
 			snprintf(buf, sizeof(buf), "%d", Gear_values[i].value);
 			put_text(io, DTU_TK_WEAPON, Gear_values[i].id, dtu_tblfix_set(io->text(DTU_TK_WEAPON, Gear_values[i].id), "value", buf));
 		}
+	for (i = 0; i < N_GEAR_ARMOR_VALUES; i++) {
+		int id = Gear_armor_values[i].id;
+		char *name = io->name(DTU_TK_ARMOR, id);
+
+		if (io->text(DTU_TK_ARMOR, id) && name && !strcmp(name, Gear_armor_values[i].name13)) {
+			snprintf(buf, sizeof(buf), "%d", Gear_armor_values[i].value);
+			put_text(io, DTU_TK_ARMOR, id, dtu_tblfix_set(io->text(DTU_TK_ARMOR, id), "value", buf));
+		}
+	}
 	// the bows and arrows (dtugear.h): the Arrows +1 and +2 get their plus to hit
 	for (i = 0; i < N_ARROW_HITS; i++)
 		if (Gear_arrow_hits[i].id < io->count(DTU_TK_WEAPON) && weapon_named(io, Gear_arrow_hits[i].id, Gear_arrow_hits[i].name13)) {

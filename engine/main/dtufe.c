@@ -2678,7 +2678,7 @@ static void fe_orig_options(void)
 	if (FindArg("-origfe"))
 		Dtu_fix_market_charges = Dtu_fix_market_buy_stock = Dtu_market_freedom = 0;
 	if (FindArg("-origfe"))
-		Dtu_fix_market_reward = Dtu_fix_market_spell_line = 0;
+		Dtu_fix_market_reward = Dtu_fix_market_spell_line = Dtu_market_row = 0;
 	if (FindArg("-origfe"))
 		Dtu_fix_start_spells = Dtu_fix_chargen_percentile = Dtu_fix_creation_luck = 0;
 }

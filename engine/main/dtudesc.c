@@ -1382,6 +1382,22 @@ int dtu_desc_log_all(int L)
 			extra++;
 		}
 	printf("desc: %d texts of numbers of all kinds\n", extra);
+	// ASCENT: the item names in the rows of the market (Dtu_market_row)
+	if (Dtu_market_row) {
+		grs_font *m = Fe_font_m, *l = Fe_font_l, *own_m = NULL, *own_l = NULL;
+
+		if (!m && dtu_find_file("FNTEMFM_.FNT", path, sizeof(path)))
+			m = own_m = gr_init_font(path);
+		if (!l && dtu_find_file("FNTEMFL_.FNT", path, sizeof(path)))
+			l = own_l = gr_init_font(path);
+		c = fe_market_name_check(m, l);
+		printf("desc: market rows: %d names do not fit\n", c);
+		fail += c;
+		if (own_m)
+			gr_close_font(own_m);
+		if (own_l)
+			gr_close_font(own_l);
+	}
 	// ASCENT: the kinds and the conditions of the spell lines against the
 	// sentences (dtu_spell_rule_check; the problems go to the -objlog file)
 	c = dtu_spell_rule_check();

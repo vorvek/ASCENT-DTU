@@ -409,15 +409,15 @@ tr: No mejora la CA con una armadura mágica.
 
 id: port.only_the_highest_magic_protection_bonus_
 en: Only the highest magic protection bonus counts. A Cloak of Protection +1 does not improve a +2 armor and does not add to a Ring or Amulet of Protection.
-tr: Solo cuenta el mayor bono de protección mágica. Una Capa de protección +1 no mejora una armadura +2 ni se suma a un Anillo o a un Amuleto de protección.
+tr: Solo cuenta el mayor bono de protección mágica. Una Capa de protección +1 no mejora una armadura +2 ni se suma a un Anillo o a un Amuleto protector.
 
 id: port.only_the_highest_magic_protection_bonus__2
 en: Only the highest magic protection bonus counts. A Ring of Protection +1 does not improve a +2 armor and does not add to a Cloak or Amulet of Protection.
-tr: Solo cuenta el mayor bono de protección mágica. Un Anillo de protección +1 no mejora una armadura +2 ni se suma a una Capa o a un Amuleto de protección.
+tr: Solo cuenta el mayor bono de protección mágica. Un Anillo de protección +1 no mejora una armadura +2 ni se suma a una Capa o a un Amuleto protector.
 
 id: port.only_the_highest_magic_protection_bonus__3
 en: Only the highest magic protection bonus counts. An Amulet of Protection +1 does not improve a +2 armor and does not add to a Ring or Cloak of Protection.
-tr: Solo cuenta el mayor bono de protección mágica. Un Amuleto de protección +1 no mejora una armadura +2 ni se suma a un Anillo o a una Capa de protección.
+tr: Solo cuenta el mayor bono de protección mágica. Un Amuleto protector +1 no mejora una armadura +2 ni se suma a un Anillo o a una Capa de protección.
 
 id: port.saving_throws_d_better_of_several_protec
 en: Saving throws: %d better. Of several protection items only the best one counts.
@@ -2658,9 +2658,9 @@ plural: Escudos espejo
 
 id: tbl.fix.boots_of_free_action
 en: Boots of Free Action
-tr: Botas de Libertad de Acción
+tr: Botas de Lib. de Acción
 gender: f
-plural: Botas de Libertad de Acción
+plural: Botas de Lib. de Acción
 
 id: tbl.fix.gloves_of_the_archer
 en: Gloves of the Archer
@@ -2670,9 +2670,9 @@ plural: Guantes del arquero
 
 id: tbl.fix.cloak_of_fire_resistance
 en: Cloak of Fire Resistance
-tr: Capa de resistencia al fuego
+tr: Capa ignífuga
 gender: f
-plural: Capas de resistencia al fuego
+plural: Capas ignífugas
 
 id: tbl.fix.belt_of_dwarvenkind
 en: Belt of Dwarvenkind
@@ -2688,9 +2688,9 @@ plural: Anillos de regeneración
 
 id: tbl.fix.plate_mail_of_fire_resistance
 en: Plate Mail of Fire Resistance
-tr: Armadura de placas de resistencia al fuego
+tr: Armadura ignífuga
 gender: f
-plural: Armaduras de placas de resistencia al fuego
+plural: Armaduras ignífugas
 
 id: tbl.fix.bloodstone
 en: Bloodstone
@@ -2724,9 +2724,9 @@ plural: Varitas de Ralentizar
 
 id: tbl.fix.wand_of_hold_undead
 en: Wand of Hold Undead
-tr: Varita de Inmovilizar Muerto Viviente
+tr: Varita de Inmov. MV
 gender: f
-plural: Varitas de Inmovilizar Muerto Viviente
+plural: Varitas de Inmov. MV
 
 id: tbl.fix.rod_of_minute_meteors
 en: Rod of Minute Meteors
@@ -3479,6 +3479,6 @@ plural: Flechas disipadoras
 
 id: tbl.fix.short_bow_of_lightning_3
 en: Short Bow of Lightning +3
-tr: Arco corto del relámpago +3
+tr: Arco del relámpago +3
 gender: m
-plural: Arcos cortos del relámpago +3
+plural: Arcos del relámpago +3

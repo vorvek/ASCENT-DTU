@@ -46,7 +46,8 @@ def read():
     lines:    the new table lines, as text ("$ARMOR name=... ")
     armor_ac: the armor class of armor 53 and up (the table Gear_armor_ac)
     wands:    [(id, name of 1.3, new name, spell)]
-    values:   [(id, name of 1.3, value)]
+    values:   [(id, name of 1.3, value)] of weapon lines
+    armor_values: [(id, name of 1.3, value)] of armor lines (the Amulets of Protection)
     market:   [(stage, quantity, class, number, count)]
     class_market: the same for the class gear (Class_market)
     removed:  [(stage, class, number)]
@@ -73,6 +74,8 @@ def read():
                         _block(c, "Gear_daggers[2]"))]
     g["values"] = [(int(a), b, int(v)) for a, b, v in
                    re.findall(r'\{\s*(\d+),\s*"([^"]*)",\s*(\d+)\s*\}', _block(c, "Gear_values[]"))]
+    g["armor_values"] = [(int(a), b, int(v)) for a, b, v in
+                         re.findall(r'\{\s*(\d+),\s*"([^"]*)",\s*(\d+)\s*\}', _block(c, "Gear_armor_values[]"))]
 
     def num(tok):
         tok = tok.strip()
@@ -139,7 +142,7 @@ def read():
                              | set(p for p, _, _, _ in g["class_sales"]))
     g["class_missions"] = sorted(set(int(x) for x in re.findall(r"\b(?:t_mission|reply_if|if_mission_not|set_if_mission)"
                                                                 r"\(e,\s*(\d+)", k)))
-    for k2 in ("lines", "armor_ac", "wands", "values", "market", "dragon", "no_gold", "class_lines", "class_sales", "arrows",
+    for k2 in ("lines", "armor_ac", "wands", "values", "armor_values", "market", "dragon", "no_gold", "class_lines", "class_sales", "arrows",
                "arrow_hits"):
         if not g[k2]:
             raise SystemExit("gear_tables: no rows for %s in dtugear.c or dtuclassgear.c" % k2)
