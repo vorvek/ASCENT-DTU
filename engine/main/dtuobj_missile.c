@@ -376,7 +376,7 @@ void dtu_missile_set_life(int objnum, fix life)
 }
 
 // ASCENT: the caster level of the spell of the missile (the Rod of
-// Kelemvor, dtugear.h), 0: that of the parent at the hit
+// Spellbreaking, dtugear.h), 0: that of the parent at the hit
 void dtu_missile_set_level(int objnum, int level)
 {
 	if (objnum >= 0 && objnum < MAX_OBJECTS && Missile[objnum].signature == Objects[objnum].signature)

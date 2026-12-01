@@ -1595,19 +1595,23 @@ Rod of Dispel Magic (13): `PC_spell`, the mage class, value 3000, 6
 charges. The table values of the Mace of Disruption (70, 17500 in 1.3) and
 the Flame Tongue (71, 4500) become 4500 and 6000.
 
-The Rod of Kelemvor (Spanish "Vara de Kelemvor") is a new weapon line at the
-end of the weapon table, after the Dagger of Venom (90 in the build of
-2026-11-27; the code finds it by its name, `dtu_gear_rod_weapon`): a copy of
-the Rod of Dispel Magic (67) with `uses=1`, value 50, `all_use` and no
-`mage_use`. The two names differ on purpose: the Rod of Dispel Magic (mage
-only, 6 charges, used up, sold at stage 7) and the Rod of Kelemvor (all
-classes, one charge for each rest, never used up, not sold).
+The Rod of Spellbreaking (Spanish "Vara Rompehechizos"; the Rod of Kelemvor
+until 2026-12-01) is a new weapon line at the end of the weapon table, after
+the Dagger of Venom (90 in the build of 2026-11-27; the code finds it by its
+name, `dtu_gear_rod_weapon`): a copy of the Rod of Dispel Magic (67) with
+`uses=1`, value 50, `all_use` and no `mage_use`. The two names differ on
+purpose: the Rod of Dispel Magic (mage only, 6 charges, used up, sold at
+stage 7) and the Rod of Spellbreaking (all classes, one charge for each
+rest, never used up, not sold).
 
-### The Rod of Kelemvor
+### The Rod of Spellbreaking
 
 A decision of the user of 2026-11-27: a rod of dispelling that any class
-can use, so that a fighter or a thief can free Daland of MYRKUL and take
+can use, so that a fighter or a thief can end a spell on a creature and take
 away the contingency of the lich of CLAN3 without a scroll in a hot key box.
+On 2026-12-01 the user moved it out of MYRKUL and asked for a new name: since
+`Dtu_fix_script_daland` (docs/re/quests.md, section 5) Daland talks while he
+is held, so the rod is no longer the key to his quest.
 
 - Each use casts Dispel Magic (13) at caster level 12 (`DTU_GEAR_ROD_LEVEL`;
   `dtu_gear_rod_fire` in the wand path of `dtu_spell_fire`, the level goes
@@ -1624,25 +1628,38 @@ away the contingency of the lich of CLAN3 without a scroll in a hot key box.
   (`DTU_GEAR_FLAG_ROD_SPENT`, saved with the game); a rest that fills the
   spell slots (`dtu_char_rest`, the rest places) clears it. A level start
   does not. The item keeps the count 1, so a drop, a pick up, a sale or a
-  save do not charge it. With no charge the use shows "The Rod of Kelemvor
-  has no power left. A rest will renew it." and casts nothing.
-- The place: MYRKUL, the floor of the hidden crypts at the feet of Daland
-  (109.5, 19, 579, segment 326, 11 units in front of him; he faces the way
-  in from segment 17), `dtu_gear_place_rod` (dtuobj_setup.c), once in a game
-  (global flag 249, `DTU_GEAR_FLAG_ROD`). His own rod, out of his reach:
-  each player who finds him finds the means to free him, by any way through
-  the temple. The other place that was looked at, the altar of Kelemvor of
-  the living quarters (object 23, segment 308, message 11), is as far from
-  the start as the crypts and a player can miss it.
+  save do not charge it. With no charge the use shows "The Rod of
+  Spellbreaking has no power left. A rest will renew it." and casts nothing.
+- The place: PRISON (line 10 of DTU.MSN, mission 10, on the way from HUB2
+  to MINE, before MYRKUL and CLAN3), the tool of the jailers against the
+  spells of a captive. PRISON has nine cells behind locked doors (walls of
+  type 2 with the flags 0x18 and `keys` 1 on the side 4 of the segments 565,
+  347, 392, 389, 558, 559, 271, 561 and 564; level file), each with a
+  creature in it. The DTU triggers 44 to 52 open them with MISC 59
+  (PRISON.TIG), which the orc of object 67 (segment 726, the guard room)
+  carries (`contains` 16/59/1 of the level file); a thief can pick the
+  locks (`keys` 1 is KEY_NONE, `dtu_thief_open_locks`). The rod lies at the
+  back of the cell of segment 580 (door 392 side 4, x 220 to 240, z 67.5 to
+  87.5, floor at y -10) at 223, -5, 77.5, behind its inmate, the Guardian
+  Skeleton object 33 (gskelsci, 72 hit points, 650 experience; message 12
+  "This cell contains a skeleton.", trigger 28, segment 359). The cell is on
+  the lower floor of the cells east of x 200, where the triggers 20 to 22
+  show the sign "Mens Cells, Cell Block A" (message 9). `dtu_gear_place_rod` (dtuobj_setup.c), once in a
+  game (global flag 249, `DTU_GEAR_FLAG_ROD`).
+- Old games: until 2026-12-01 the rod lay at the feet of Daland in MYRKUL
+  (segment 326) and set the same flag 249. A game that placed it there
+  keeps it there (the saved state of MYRKUL has the object) and gets no
+  second rod in PRISON. A rod in the inventory stays valid: the item is
+  the weapon number of the line, and the name is the name of the line.
 - The rest places on the way: MYRKUL, CLAN1 and CLAN2 have none (segments
   with the special value 2 or 6); HUB3 has segment 96; CLAN3 has segment 273
   (center 75, 12.5, 405), 17 segments from the start and on the way to the
-  lich (segment 443, 29 segments from the start). So the rod is found
-  charged, frees Daland, and is charged again at the rest of HUB3 or of
-  CLAN3 before the lich.
-- With the rod in the inventory the talk to the held Daland says "Some magic
-  seems to hold Daland completely paralyzed. Perhaps your Rod of Kelemvor
-  can dispel it." (without it: "... Perhaps it can be dispelled.").
+  lich (segment 443, 29 segments from the start). So the rod is charged
+  again at the rest of HUB3 or of CLAN3 before the lich.
+- With the rod in the inventory the talk to the held Daland, with
+  `-origscript` (he cannot talk while held), says "Some magic seems to hold
+  Daland completely paralyzed. Perhaps your Rod of Spellbreaking can dispel
+  it." (without it: "... Perhaps it can be dispelled.").
 - A trap spell takes the template of the last weapon line of the table
   (`dtu_hook_trap_spawn_object`); the rod line, like the Spiritual Hammer line, is
   skipped there.
@@ -1741,8 +1758,9 @@ dead caster) is not turned. From behind the shield turns nothing. Tests:
   Kelemvor (trigger 31, segment 460), `dtu_gear_script_give`. In 1.3 the
   level fix 0xAD129 holds Daland with no end, and a held creature cannot
   talk (0xABBE5 tests +0x89 bit 0x40: "tries to speak, but nothing
-  happens"); a Dispel Magic of the player frees him but makes him hostile.
-  That is a defect of the quest group, not of the new gear.
+  happens"); in the port a Dispel Magic of the player made him hostile.
+  `Dtu_fix_dispel_peace` keeps him peaceful, and `Dtu_fix_script_daland`
+  lets him talk while he is held (docs/re/quests.md, section 5).
 - The Flame Tongue of the dungeon: DROW2, the cell of segment 167 (-172.5,
   -60, 435), the dead end of the cell block farthest from its entry
   (`dtu_gear_place_flame_tongue`, dtuobj_setup.c). The cell block (18 cells

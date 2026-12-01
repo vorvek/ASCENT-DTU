@@ -62,7 +62,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * Any damage wakes a sleeping character, not only a melee hit. While asleep, the view is black with "zzz" and the character cannot move, look around or act.
 * Lightning Bolt goes on through each creature on its line and comes back from walls, as in AD&D 2nd edition; in 1.3 the first body ends it.
 * Stone Skin uses up a hit only when the attack roll hits, and every attack on a held target hits, as in AD&D 2nd edition.
-* Dispel Magic is no attack: a creature at peace stays at peace, so Daland of the Temple of Myrkul can be freed for his quest.
+* Dispel Magic is no attack: a creature at peace stays at peace.
 
 **Items**
 
@@ -77,6 +77,8 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 * The guildleader's cache in the thieves' guild opens.
 * Devlin's reward for the goblins works, and scripted pauses in conversations can be skipped.
+* Daland of the Temple of Myrkul talks while his curse holds him and greets you first, so his quest works without a Dispel Magic.
+* The captain of the guard of Xabash says "Use the key I gave you" only after he has given you his key.
 * Some cutting room floor items found throughout the original code; a few messages, mostly. Also, a *healing ladder*.
 * The Shadow Thieves no longer attack you if you are a member of the guild.
 * The lone mind flayer of the Drow Stronghold hides the Scroll of the Illithids and drops it when it dies.
@@ -93,7 +95,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 **New gear** (the New gear setting, on by default)
 
-* Seven new magic items (Mirror Shield, Boots of Free Action, Gloves of the Archer, Cloak of Fire Resistance, Belt of Dwarvenkind, Ring of Regeneration, Plate Mail of Fire Resistance), five new wands, the Rod of Kelemvor (Dispel Magic for every class, charged again at each rest), and the magic items that 1.3 has rules for but never gives you, in the market of Waterdeep as the missions go on, in the dungeon and in a treasure.
+* Seven new magic items (Mirror Shield, Boots of Free Action, Gloves of the Archer, Cloak of Fire Resistance, Belt of Dwarvenkind, Ring of Regeneration, Plate Mail of Fire Resistance), five new wands, the Rod of Spellbreaking (Dispel Magic for every class, charged again at each rest, in a locked cell of PRISON), and the magic items that 1.3 has rules for but never gives you, in the market of Waterdeep as the missions go on, in the dungeon and in a treasure.
 * Creatures leave more gold, and undead and intelligent creatures leave gems (Bloodstone, Pearl, Ruby, Diamond, Star Sapphire) that the market buys.
 * Bows and arrows: the bonuses to hit of the bow and the arrow add, and for the damage the larger of the two counts. The market sells Arrows +1, +2 and +3, Fire, Acid and Dispelling Arrows as the missions go on; each tier comes in a number and the one before it then has no limit. See [docs/re/combat.md](docs/re/combat.md), "Bows and arrows of the new gear".
 * Daland gives the Mace of Disruption for the altar of Kelemvor, a Flame Tongue waits in DROW2 for the troll fights, a Dagger of Venom waits behind a lock in DROW5, and the red dragon guards a treasure. See [docs/re/objects.md](docs/re/objects.md), "New gear".

@@ -41,6 +41,18 @@ extern int Dtu_fix_script_devlin;
 // (MINE, scripts 110 and 111) one way (1.3 has Parrantine and Parrentine
 // too). -origscript clears it.
 extern int Dtu_fix_script_names;
+// 1 (default): Daland of MYRKUL (script 160), held with no end by the level
+// fix 0xAD129, talks while he is held, and his first talk is the greeting
+// (the script tests talks == 1). The data ends the hold after the
+// consecration of the altar of Kelemvor (ANIM 2 of the blessing). 1.3: he
+// cannot talk until a Dispel Magic, and the first talk after it is "You
+// did not have time for my needs". -origscript clears it.
+extern int Dtu_fix_script_daland;
+// 1 (default): BEHOLDER script 255 (the captain of the guard, object 109):
+// "Where's Xabash?" gets a line of the port while he has not given his key
+// (flags 4 and 5 clear); 1.3 says "Use the key I gave you" on every path.
+// -origscript clears it.
+extern int Dtu_fix_script_guard_key;
 
 // 1: each statement and each event of the scripts is printed to stdout
 // (option -scriptlog).

@@ -810,6 +810,12 @@ FIXES = [
      "creature from close range hits it; in 1.3 it misses."),
     ("Dtu_fix_prison_items", "-origprison", "In the prison of the Shadow Thieves every item that you do "
      "not wear goes to the thieves; 1.3 loses every second item and copies the next one."),
+    ("Dtu_fix_script_daland", "-origscript", "Daland of the Temple of Myrkul talks while the curse holds "
+     "him, and greets you the first time; in 1.3 the curse also silences him until a Dispel Magic, and "
+     "his first words after it are the ones for a player who refused him."),
+    ("Dtu_fix_script_guard_key", "-origscript", "In the caves of Xabash the captain of the guard answers "
+     "\"Where's Xabash?\" with \"Use the key I gave you\" only when he gave you his key; in 1.3 he says it "
+     "on every path."),
     ("Dtu_fix_market_charisma", "none", "The market uses the Charisma of your character; 1.3 uses the "
      "Charisma of the character made last in the same run of the program."),
     ("Dtu_fix_market_sell_count", "none", "A sale adds the number sold to the stock of the market; 1.3 "
@@ -1156,7 +1162,7 @@ class Pages:
             "notices you, keeps its distance and casts each round; it brings the new spells Mirror Image, "
             "Minor Globe of Invulnerability and Spiritual Hammer ([[Monster-Behavior]], "
             "[[Wizard Spells|Wizard-Spells]], [[Priest Spells|Priest-Spells]]).",
-            "- New gear: new magic items, wands, the Rod of Kelemvor, more gold and gems, and magic items "
+            "- New gear: new magic items, wands, the Rod of Spellbreaking, more gold and gems, and magic items "
             "of the original game in the market ([[New-Gear]]).",
             "- Gear for single class mages and thieves: offers for a character with one class, a mage or "
             "a thief ([[New-Gear]]).",
@@ -2395,9 +2401,10 @@ class Pages:
         script, potion, mace = gd.g["daland"]
         breath_avg = dd["DR_BREATH_DICE"] * (dd["DR_BREATH_SIDES"] + 1) / 2 + dd["DR_BREATH_BONUS"]
         out = ["# Encounters (ASCENT-DTU)", "",
-               "> **Spoiler warning.** This page tells how two fights of the middle of the game go. Each "
-               "section starts with a short summary; the details are hidden under a second warning.", "",
-               "Both encounters are new in ASCENT-DTU. Each is a setting of the group \"Restored and new "
+               "> **Spoiler warning.** This page tells how two fights of the middle of the game go, how the "
+               "quest of Daland goes, and where the Rod of Spellbreaking lies. Each section starts with a short "
+               "summary; the details are hidden under a second warning.", "",
+               "The two encounters are new in ASCENT-DTU. Each is a setting of the group \"Restored and new "
                "content\" of the Improvements menu, on by default, and takes effect at the next load of its "
                "level.", "",
                "## The dragon Tamaramagil", "",
@@ -2505,21 +2512,36 @@ class Pages:
                "- The altar is there once in a game, and not if the lich is dead already.",
                "",
                "</details>", "",
-               "## The %s and Daland" % rname, "",
-               "Setting: \"New gear\" for the rod. In %s, Daland stands in hidden "
-               "crypts, held by a curse that also keeps him from talking." % LEVEL_NAMES[16], "",
-               "<details><summary>Show how to free him (spoilers)</summary>", "",
-               "- The %s lies at his feet. Every class can use it: each use casts %s at caster level %d. It "
-               "has one charge, and a rest at a rest place charges it again; it is never used up. The market "
-               "does not sell it." % (rname, self.spell_name(rspell), rlevel),
-               "- Use it on him (or any Dispel Magic: the spell, a scroll, a wand or rod of it). He stays "
-               "your friend, because your Dispel Magic is no attack, and he can talk. With the rod in your "
-               "pack, the talk to the held Daland hints at it.",
+               "## Daland", "",
+               "In %s, Daland, a priest of Kelemvor, stands in hidden crypts, transfixed by a curse. In the "
+               "original game the curse also kept him from talking, so his quest needed a Dispel Magic first, "
+               "and his first words after it were the ones for a player who had refused him. ASCENT lets him "
+               "talk while he is transfixed, and his first words are his greeting (the option -origscript "
+               "gives the old rules)." % LEVEL_NAMES[16], "",
+               "<details><summary>Show his quest (spoilers)</summary>", "",
                "- Hear his tale and take his flask of Dragon's Blood, pour it on the altar of Kelemvor in the "
-               "living quarters of the temple, then talk to him again. He gives the %s and a %s." % (
-                   gd.item(5, mace).name(), self.O[potion].name()),
+               "living quarters of the temple, then talk to him again. His god frees him, and he gives a %s "
+               "(and the %s with the setting \"New gear\")." % (self.O[potion].name(), gd.item(5, mace).name()),
+               "- Refuse his tale, and the next time he says that you had no time for him, and he has none "
+               "for you.",
+               "- Dispel Magic still ends the curse; he stays your friend, because your Dispel Magic is no "
+               "attack.",
+               "",
+               "</details>", "",
+               "## The %s" % rname, "",
+               "Setting: \"New gear\". A rod of the jailers of %s, made to break the spells of a captive." % (
+                   GEAR_LEVEL_TEXT.get(rlvl, "the orc prison")), "",
+               "<details><summary>Show where it is (spoilers)</summary>", "",
+               "- It lies at the back of the cell of the skeleton, on the lower floor of the cell block of the "
+               "men. The orc guard of the guard room carries the key of the cells; a thief can pick the lock. "
+               "The skeleton is a Guardian Skeleton of 72 hit points, and the open door sets it free.",
+               "- Every class can use it: each use casts %s at caster level %d. It has one charge, and a rest at "
+               "a rest place charges it again; it is never used up. The market does not sell it."
+               % (self.spell_name(rspell), rlevel),
                "- Later, the rest place of %s or the one of %s charges the rod again before the lich, and "
                "its Dispel Magic ends his protections." % (LEVEL_NAMES[15], LEVEL_NAMES[19]),
+               "- In a game that started with an older build of ASCENT, the rod may lie at the feet of Daland "
+               "instead. Each game has one.",
                "",
                "</details>", "",
                pages_note(), ""]
@@ -2568,15 +2590,15 @@ class Pages:
                 "Five wands of the game files that had no spell now cast one. They work as the other "
                 "[[Wands]].", "",
                 md_table(self.icon_head(["Wand", "Spell", "Charges", "F/T/M/C", "Value", "Where"]), wrows), ""]
-        # the Rod of Kelemvor
+        # the Rod of Spellbreaking
         rname, rspell, rlevel, rvalue, rlvl = gd.g["rod"]
         out += ["## The %s" % rname, "",
                 "A rod that every class can use. Each use casts %s at caster level %d. It has one charge: a rest "
                 "at a rest place charges it again, and it is never used up. Value %d; the market does not sell "
-                "it. It lies at the feet of Daland in the hidden crypts of %s: use it on him to free him. Its "
-                "Dispel Magic also ends the protections of a spellcaster. Not the same item as the Rod of Dispel "
-                "Magic above (a mage only, its charges are used up)."
-                % (self.S[rspell].name(), rlevel, rvalue, GEAR_LEVEL_TEXT.get(rlvl, "the temple")), ""]
+                "it. It lies in a locked cell of %s, behind a Guardian Skeleton ([[Encounters]]). Its Dispel "
+                "Magic ends the protections of a spellcaster. Not the same item as the Rod of Dispel Magic "
+                "above (a mage only, its charges are used up)."
+                % (self.S[rspell].name(), rlevel, rvalue, GEAR_LEVEL_TEXT.get(rlvl, "the orc prison")), ""]
         # the items of 1.3
         script, potion, mace = gd.g["daland"]
         lvl, ft, _ = gd.g["flame"]
@@ -2585,12 +2607,9 @@ class Pages:
         removed = ["the %s %s" % (gd.item(c, i).name(), GEAR_STAGES[s]) for s, c, i in gd.g["removed"]]
         out += ["## Items of the original game", "",
                 "- %s: Daland of %s gives it with the %s when the altar of Kelemvor is consecrated. "
-                "Value %d with the setting. How: Daland stands in hidden crypts, held by a curse that also "
-                "keeps him from talking. Cast Dispel Magic on him (the spell, a scroll, or a wand or rod "
-                "of it; the Rod of Kelemvor at his feet works for every class): he stays your friend and "
-                "can talk. The tombs of Mulhorand have a scroll of the "
-                "spell for a mage. Hear his tale and take his flask of Dragon's Blood, pour it on the altar "
-                "of Kelemvor in the living quarters of the temple, then talk to him again."
+                "Value %d with the setting. How: Daland stands in hidden crypts, transfixed by a curse. "
+                "Hear his tale and take his flask of Dragon's Blood, pour it on the altar of Kelemvor in the "
+                "living quarters of the temple, then talk to him again ([[Encounters]])."
                 % (mrow.name(), GEAR_LEVEL_TEXT.get(16, "the temple"), self.O[potion].name(), gd.value(5, mace)),
                 "- %s: one lies in %s, in a prison cell of the troll wing, at the far end of the "
                 "corridors from their entry. Its fire stops the regeneration of a troll. Value %d with the "
@@ -2856,8 +2875,10 @@ class Pages:
                 "- [[Encounters]], the lich: `Dtu_lich_phylactery`, `engine/main/dtulich.c`; his list and "
                 "`Caster_limits` (`lich3`) of `dtucaster.h`; the test fights of `tools/caster_balance.py lich` "
                 "(docs/re/ai.md, \"The lich and the holds, measured\"); docs/re/lich.md.",
-                "- [[Encounters]], the Rod of Kelemvor: `dtu_gear_rod_*` of `engine/main/dtugear.c`, "
-                "`dtu_gear_place_rod` of `dtuobj_setup.c`; docs/re/objects.md, \"The Rod of Kelemvor\".",
+                "- [[Encounters]], the Rod of Spellbreaking: `dtu_gear_rod_*` of `engine/main/dtugear.c`, "
+                "`dtu_gear_place_rod` of `dtuobj_setup.c`; docs/re/objects.md, \"The Rod of Spellbreaking\".",
+                "- [[Encounters]], Daland: `Dtu_fix_script_daland` of `engine/main/dtuscript.c` (the silence "
+                "test 0xABF24, the talk counter of 0xABFC4, ANIM 2 at 0x0F4 of script 160); docs/re/quests.md.",
                 "- The class gear on [[New-Gear]]: the table of the tool is checked against the sales, the "
                 "prices and the missions of the blocks of `engine/main/dtuclassgear.c` and the lines "
                 "`Class_lines`, `Class_arrow`, `Class_market` of `dtugear.c` (`tools/gear_tables.py`); "
@@ -2908,8 +2929,8 @@ class Pages:
                 "- The market: `Gear_market` (stage, quantity, class, number, count), `Gear_market_removed`; "
                 "the stages are the rewards 0x879A7 of the missions (docs/re/scripts.md, section 8).",
                 "- The Mace of Disruption: script %d gives misc %d (`dtu_gear_script_give`, from the GIVE "
-                "statement 0xA8F77 of `dtuscript.c`). Daland is held by the level fix 0xAD129 and cannot "
-                "talk while held (0xABBE5)." % (script, potion),
+                "statement 0xA8F77 of `dtuscript.c`). Daland is held by the level fix 0xAD129; in 1.3 he "
+                "cannot talk while held (0xABBE5), in ASCENT he can (`Dtu_fix_script_daland`)." % (script, potion),
                 "- The Flame Tongue: `dtu_gear_place_flame_tongue` (`dtuobj_setup.c`), level %d of DTU.MSN at "
                 "%.1f %.1f %.1f, once in a game (global flag 0x%X)." % (lvl, pos[0], pos[1], pos[2],
                                                                          gd.d["DTU_GEAR_FLAG_FLAME"]),
@@ -3144,6 +3165,7 @@ GEAR_STAGES = {
 # them (the level name of tools/lvl.py on the unpacked .LVL files, checked
 # 2026-11-27)
 LEVEL_NAMES = {
+    10: "the Orc Prison",
     11: "the Dwarven Mine",
     13: "the Tomb of Ankh-Kephra",
     14: "the Pyramid",
@@ -3157,6 +3179,7 @@ LEVEL_NAMES = {
 
 # The places in game terms (the levels of the code tables)
 GEAR_LEVEL_TEXT = {
+    10: LEVEL_NAMES[10] + " (mission 10, on the way to the mine)",
     16: LEVEL_NAMES[16],
     21: LEVEL_NAMES[21] + " (the second drow level)",
     27: LEVEL_NAMES[27],

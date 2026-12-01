@@ -329,13 +329,13 @@ static int weapon_named(const dtu_tblfix_io *io, int id, const char *name)
 
 static void class_tables(const dtu_tblfix_io *io, void (*parse)(char *text));
 
-// The weapon line of the Rod of Kelemvor in the tables of the level, -1:
+// The weapon line of the Rod of Spellbreaking in the tables of the level, -1:
 // none (dtugear.h)
 static int Rod_weapon = -1;
 // The weapon line of the Venom Arrows of the class gear, -1: none
 static int Arrow_weapon = -1;
 
-// The Rod of Kelemvor: a new line at the end of the weapon table, a copy of
+// The Rod of Spellbreaking: a new line at the end of the weapon table, a copy of
 // the Rod of Dispel Magic (the last wand, after its writes) with its name,
 // its value, one charge and all classes. As the Dagger of Venom: the line
 // goes through the reader of the tables, then the decoded fields of the
@@ -629,7 +629,7 @@ static void class_tables(const dtu_tblfix_io *io, void (*parse)(char *text))
 	if (!dtu_class_gear_on() || !weapon_named(io, Class_arrow.from, Class_arrow.from13))
 		return;
 	// the Venom Arrows: a new line at the end of the weapon table (as the
-	// Dagger of Venom and the Rod of Kelemvor), its number the next free one,
+	// Dagger of Venom and the Rod of Spellbreaking), its number the next free one,
 	// then the decoded fields, the text and the name
 	id = io->count(DTU_TK_WEAPON);
 	snprintf(buf, sizeof(buf), "\"%s\"", Class_arrow.name);
@@ -867,7 +867,7 @@ int dtu_gear_mirror(object *missile, object *player, int spell, int weapon, obje
 }
 
 //------------------------------------------------------------------------
-// The Rod of Kelemvor (dtugear.h). The charge is a global flag of the player
+// The Rod of Spellbreaking (dtugear.h). The charge is a global flag of the player
 // record, so a save keeps it and a drop and a pick up do not charge it.
 
 int dtu_gear_rod_weapon(void)
@@ -890,8 +890,8 @@ int dtu_gear_rod_fire(int weapon)
 	if (!dtu_gear_rod(weapon))
 		return -1;
 	if (!dtu_gear_rod_charged()) {
-		HUD_init_message(LN("The Rod of Kelemvor has no power left. A rest will renew it."));
-		dtu_obj_log("new gear: the Rod of Kelemvor has no charge");
+		HUD_init_message(LN("The Rod of Spellbreaking has no power left. A rest will renew it."));
+		dtu_obj_log("new gear: the Rod of Spellbreaking has no charge");
 		return 0;
 	}
 	return DTU_GEAR_ROD_LEVEL;
@@ -900,7 +900,7 @@ int dtu_gear_rod_fire(int weapon)
 void dtu_gear_rod_spend(void)
 {
 	dtu_script_set_gflag(DTU_GEAR_FLAG_ROD_SPENT, 1);
-	dtu_obj_log("new gear: the Rod of Kelemvor casts Dispel Magic at level %d, no charge until a rest", DTU_GEAR_ROD_LEVEL);
+	dtu_obj_log("new gear: the Rod of Spellbreaking casts Dispel Magic at level %d, no charge until a rest", DTU_GEAR_ROD_LEVEL);
 }
 
 void dtu_gear_rod_rest(void)
@@ -908,9 +908,9 @@ void dtu_gear_rod_rest(void)
 	if (!dtu_script_gflag(DTU_GEAR_FLAG_ROD_SPENT))
 		return;
 	dtu_script_set_gflag(DTU_GEAR_FLAG_ROD_SPENT, 0);
-	dtu_obj_log("new gear: the rest charges the Rod of Kelemvor again");
+	dtu_obj_log("new gear: the rest charges the Rod of Spellbreaking again");
 	if (dtu_gear_rod_carried())
-		HUD_init_message(LN("The Rod of Kelemvor is charged again."));
+		HUD_init_message(LN("The Rod of Spellbreaking is charged again."));
 }
 
 static int rod_entry(void)

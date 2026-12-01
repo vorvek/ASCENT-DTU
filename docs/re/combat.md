@@ -2182,7 +2182,7 @@ The rule of the user of 2026-11-27 (`Dtu_new_gear`, dtugear.h):
   way: a Crossbow +3 with Bolts +2 does +5 to hit and +3 damage (1.3: +5).
 - Magic: each arrow but the plain Arrow has the word `magic`; the plus it
   counts as (`dtu_gear_arrow_plus`) is shown in the description window only.
-- New lines (weapon 91 to 94, after the Rod of Kelemvor; the Venom Arrows of
+- New lines (weapon 91 to 94, after the Rod of Spellbreaking; the Venom Arrows of
   the class gear 95; the Spiritual Hammer 96; `MAX_WEAPON_TYPES` 104): Arrows
   +3 (+3/+3, a copy of the Arrows +2), Fire Arrows (1d6 and 1d6 fire:
   `fire_damage_dice`, so the fire resistances and immunity of 0x2B327 apply and

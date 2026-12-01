@@ -26,8 +26,10 @@ import sys
 import tempfile
 
 ONES = ",".join(["1"] * 60)        # -dlgauto: the first reply, 60 times
-# MYRKUL, Daland: the first talk ("You did not have time"), then "Sure", "And...", "How terrible!", "I think I can do that." (label 13 gives misc 74)
-DALAND_DLG = "1,1,2,1,2," + ",".join(["1"] * 20)
+# MYRKUL, Daland (Dtu_fix_script_daland): the greeting, then "Sure", "And...", "How terrible!", "I think I can do that." (label 13 gives misc 74)
+DALAND_DLG = "1,2,1,2," + ",".join(["1"] * 20)
+# 1.3 (-origscript): the first talk after the Dispel Magic is "You did not have time"
+DALAND_DLG_ORIG = "1,1,2,1,2," + ",".join(["1"] * 20)
 # MYRKUL: the load of the level stops twice at the Int3 of fix_object_segs
 # (object.c): an object of the level file has no segment. Not a case of the
 # Daland tests; it happens in main too.
@@ -393,6 +395,26 @@ TESTS = [
       [r"quest: mflags \[ 8 \]"], frames=90),
     T("beholder_flag9", "BEHOLDER", "20:killscript=254,40:goseg=472,60:quest",
       [r"quest: mflags \[ 9 \]"], frames=90),
+    # BEHOLDER script 255, the captain of the guard (object 109): "Where's
+    # Xabash?" (label 18, offset 3180) says "Use the key I gave you" on
+    # every path. Dtu_fix_script_guard_key: while he has not given his key
+    # (flags 4 and 5 clear) the answer is the line of the port. A guild
+    # member (global flag 67): "I'm here to take over for you." (label 4),
+    # then "Wait! It's your friend!" (label 7, goto 19), "Where's Xabash?".
+    T("beholder_guard_key_text", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
+      [r"reply 1 -> label 4\b", r"reply 1 -> label 12\b", r"the text of the port for gab\.255\.3180",
+       r"dlg: speech \"He's in his bath chamber, just beyond that door\. And the key to that door stays with me\.\""],
+      [r"Use the key I gave you", r"give class 16 id 27"], frames=300, extra=["-noattack"]),
+    # He gives the key at label 22 (flag 4): global flag 35 shows "How many
+    # lives has that monster ruined?" (label 6, reply 4 to label 17), then
+    # labels 20 and 22. The next talk keeps the line of 1.3.
+    T("beholder_guard_key_given", "BEHOLDER", "1:gflag=35,20:talkscript=255,150:talkscript=255",
+      [r"reply 4 -> label 11\b", r"reply 1 -> label 16\b", r"give class 16 id 27 ",
+       r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
+      [r"the text of the port for gab\.255\.3180"], frames=300, dlg="3,4,1,1,1,1,1,1,1,1", extra=["-noattack"]),
+    T("beholder_guard_key_orig", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
+      [r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
+      [r"the text of the port for gab\.255\.3180"], frames=300, extra=["-noattack", "-origscript"]),
     # IBBALAR: command 19 at segment 0: no scenery named "Spectator Stone".
     T("ibbalar_flag19_stone", "IBBALAR", "40:goseg=0,60:quest", [r"quest: mflags \[ \]"], frames=90),
     # FLAME: command 17 at segments 2 and 519.
@@ -831,22 +853,42 @@ TESTS = [
     # consecrates the altar of Kelemvor; Daland (object 3, script 160) then
     # gives the Potion of Extra-Healing (misc 75), 600 experience, and with
     # the setting the Mace of Disruption (weapon 70). -nonewgear: no mace.
-    # The level fix 0xAD129 holds Daland with no end, and a held creature
-    # cannot talk (0xABBE5 tests +0x89 bit 0x40): the talk shows the hint of
-    # Dispel Magic, a Dispel Magic of the player (area=13.3, the spell of the
-    # player at Daland) ends the Hold and leaves him peaceful
-    # (Dtu_fix_dispel_peace). The first talk after it: "You did not have
-    # time"; the second gives the quest and misc 74 (talks counts from 0).
-    T("myrkul_daland_mace", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,14:area=13.3,20:talk=3,150:talk=3,300:goseg=460,"
-      "330:goobj=3.20,332:face=3,334:talk=3,680:dump",
-      [r"obj 3: held with no end, the hint of Dispel Magic", r"effect Hold Person of obj 3 daland ends",
-       r"run script 160 of obj 3", r"give class 16 id 75", r"You receive 600 xp",
+    # The level fix 0xAD129 holds Daland with no end, and in 1.3 a held
+    # creature cannot talk (0xABBE5 tests +0x89 bit 0x40).
+    # Dtu_fix_script_daland: he talks while he is held, and his first talk is
+    # the greeting (the script tests talks == 1); the second talk before the
+    # consecration says "I cannot help you further"; the talk after it
+    # gives the blessing, and its ANIM 2 (0x0F4 of the 1.3 record) ends the
+    # hold (fx bits 0x4000, then 0). He stays peaceful.
+    T("myrkul_daland_mace", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,150:talk=3,300:goseg=460,"
+      "330:goobj=3.20,332:face=3,333:fxobj=3,334:talk=3,340:fxobj=3,680:dump",
+      [r"obj 3: held with no end, talks \(Dtu_fix_script_daland\)",
+       r"the first talk of script 160 counts 1", r"Hail, wanderer of these fell halls",
+       r"give class 16 id 74 ", r"I cannot help you further", r"f333 +fx: obj 3 bits 0x00004000",
+       r"give class 16 id 75", r"You receive 600 xp", r"f340 +fx: obj 3 bits 0x00000000",
        r"entry \d+: type 5 id 70 'Mace of Disruption'", r"new gear: script 160 gives weapon 70"],
-      [r"obj 3 daland: woken, hostile 1", r"obj 3: status 3EA"],
+      [r"obj 3 daland: woken, hostile 1", r"obj 3: status 3EA", r"You did not have time", r"tries to speak"],
       frames=700, dlg=DALAND_DLG, extra=["-noattack", "-objlog", "myrkul_daland_obj.log"], known=MYRKUL_INT3),
-    T("myrkul_daland_no_mace", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,14:area=13.3,20:talk=3,150:talk=3,300:goseg=460,"
+    T("myrkul_daland_no_mace", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,150:talk=3,300:goseg=460,"
       "330:goobj=3.20,332:face=3,334:talk=3,680:dump",
       [r"give class 16 id 75"], [r"type 5 id 70 "], frames=700, dlg=DALAND_DLG, extra=["-noattack", "-nonewgear"], known=MYRKUL_INT3),
+    # "I don't have time." and "I said no!" (label 7): the next talk is
+    # "You did not have time for my needs", the line for a player who
+    # refused him
+    T("myrkul_daland_refused", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,100:talk=3",
+      [r"Hail, wanderer of these fell halls", r"So I am forsaken",
+       r"Hail, wanderer[\s\S]*You did not have time for my needs"],
+      [r"give class 16 id 74 "], frames=200, dlg="2,1,1,1,1,1", extra=["-noattack"], known=MYRKUL_INT3),
+    # -origscript (1.3): the talk to the held Daland shows the hint of Dispel
+    # Magic (Dtu_fix_dispel_peace) and runs no script; a Dispel Magic of the
+    # player (area=13.3) ends the hold, and the first talk after it is "You
+    # did not have time", the second the greeting
+    T("myrkul_daland_origscript", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,14:area=13.3,20:talk=3,150:talk=3",
+      [r"obj 3: held with no end, the hint of Dispel Magic", r"effect Hold Person of obj 3 daland ends",
+       r"You did not have time for my needs[\s\S]*Hail, wanderer of these fell halls"],
+      [r"Dtu_fix_script_daland", r"obj 3 daland: woken, hostile 1"],
+      frames=300, dlg=DALAND_DLG_ORIG, extra=["-noattack", "-origscript", "-objlog", "myrkul_daland_origscript_obj.log"],
+      known=MYRKUL_INT3),
 
     # ASCENT: the phylactery of the lich of CLAN3 (Dtu_lich_phylactery,
     # engine/main/dtulich.c, docs/re/lich.md). The altar of Velsharoon is
@@ -904,17 +946,17 @@ TESTS = [
     T("lich_dispel_scroll_thief", "CLAN3", "1:class=3," + LICH_FIGHT + ",40:give=17.55.1,42:sethot=3.17.55,44:presshot=3,50:fire,80:fxobj=10",
       [LICH_FULL, r"the player casts 'Dispel Magic' \(55\)", r"'Dispel Magic' \(55\) level \d+ on obj 10 Lich3", r"f80 +fx: obj 10 bits 0x00000000"],
       frames=90, extra=["-objlog", "lich_scroll_thief_obj.log"]),
-    # The Rod of Kelemvor (dtugear.h) of a fighter, with no charge (flag 250,
-    # spent on Daland): the rest place of CLAN3 (segment 273, before the
+    # The Rod of Spellbreaking (dtugear.h) of a fighter, with no charge (flag
+    # 250, spent before): the rest place of CLAN3 (segment 273, before the
     # lich) charges it again, and its Dispel Magic takes the contingency of
     # the lich away
-    T("lich_kelemvor_rod", "CLAN3", "1:rod=2,1:gflag=250,2:rod=0,3:gorest,3:rest,4:rod=0," + LICH_FIGHT +
+    T("lich_spellbreaking_rod", "CLAN3", "1:rod=2,1:gflag=250,2:rod=0,3:gorest,3:rest,4:rod=0," + LICH_FIGHT +
       ",40:rod=1,50:fire,52:rod=0,80:fxobj=10",
       [r"\s2 new gear: rod test 0: weapon \d+, entry \d+, charged 0", r"rest place in segment 273",
-       r"the rest charges the Rod of Kelemvor again", r"\s4 new gear: rod test 0: weapon \d+, entry \d+, charged 1", LICH_FULL,
+       r"the rest charges the Rod of Spellbreaking again", r"\s4 new gear: rod test 0: weapon \d+, entry \d+, charged 1", LICH_FULL,
        r"casts 'Dispel Magic' \(13\) at level 12, source 2", r"'Dispel Magic' \(13\) level 12 on obj 10 Lich3",
        r"\s52 new gear: rod test 0: weapon \d+, entry \d+, charged 0", r"f80 +fx: obj 10 bits 0x00000000"],
-      frames=90, extra=["-objlog", "lich_kelemvor_rod_obj.log"]),
+      frames=90, extra=["-objlog", "lich_spellbreaking_rod_obj.log"]),
     # The texts: Barander (CLAN1 object 141, script 170) tells of the
     # phylactery in his answer to "How can he be stopped?" (label 12; the
     # replies 4, 1, 1 after his greeting); CLAN3 message 1 (trigger 0, seg
@@ -937,30 +979,31 @@ TESTS = [
       [r"obj 3 daland: woken, hostile 1", r"obj 3: status 3EA"],
       frames=200, extra=["-noattack", "-objlog", "myrkul_daland_rod_obj.log", "-testmove", "wait:30,attack:1,wait:100"],
       known=MYRKUL_INT3),
-    # The Rod of Kelemvor of the new gear (dtugear.h): it lies at the feet of
-    # Daland in segment 326. A fighter (the default character) walks over it,
-    # talks to Daland (the hint names the rod), fires it at him (Dispel Magic
-    # at level 12): the Hold ends and he talks. The rod has no charge then
-    # ("rod=0" logs the state, "rod=1" puts it into the hand), a save and a
-    # load keep it so (global flags 249 placed, 250 spent), and no second
-    # rod is placed. MYRKUL has no rest place (the rest is in the CLAN3 test).
-    T("myrkul_daland_kelemvor_rod", "MYRKUL",
-      "20:talk=3,40:rod=1,42:aim=3,44:fire,100:talk=3,102:talk=3,140:rod=0,142:fire,150:save=3,170:load=3,200:rod=0,202:quest",
-      [r"new gear: the Rod of Kelemvor \(weapon \d+\) is obj \d+ in segment 326",
-       r"pickup: obj \d+ type 5 id \d+ 'Rod of Kelemvor'", r"held with no end, the hint of Dispel Magic \(the Rod of Kelemvor\)",
-       r"casts 'Dispel Magic' \(13\) at level 12, source 2", r"effect Hold Person of obj 3 daland ends",
-       r"Hail, wanderer of these fell halls", r"\s140 new gear: rod test 0: weapon \d+, entry \d+, charged 0",
-       r"Rod of Kelemvor has no charge", r"\s200 new gear: rod test 0: weapon \d+, entry \d+, charged 0, placed 1",
-       r"f202 +quest: level 16 .* gflags \[ (\d+ )*249 250 \]"],
-      [r"obj 3 daland: woken, hostile 1", r"obj 3: status 3EA", r"(?s)is obj \d+ in segment 326.*is obj \d+ in segment 326",
-       r"\s200 new gear: rod test 0: weapon \d+, entry -1"],
-      frames=210, extra=["-noattack", "-objlog", "myrkul_kelemvor_rod_obj.log", "-testpos", "109.5,26,562,0,0",
-                         "-testmove", "wait:5,forward:20,wait:200"], known=MYRKUL_INT3),
-    # -origcombat (Dtu_fix_dispel_peace 0): the Dispel Magic makes him
-    # hostile, and he does not talk
+    # The Rod of Spellbreaking of the new gear (dtugear.h): it lies in the
+    # cell of segment 580 of PRISON behind the Guardian Skeleton object 33.
+    # A fighter (the default character) kills it, steps into the cell and
+    # takes the rod, fires it (Dispel Magic at level 12). The rod has no
+    # charge then ("rod=0" logs the state, "rod=1" puts it into the hand), a
+    # save and a load keep it so (global flags 249 placed, 250 spent), and no
+    # second rod is placed. PRISON has no rest place (the rest is in the
+    # CLAN3 test). MYRKUL has no rod now.
+    T("prison_spellbreaking_rod", "PRISON",
+      "5:kill=33,10:goseg=580,40:rod=1,42:aim=34,44:fire,100:rod=0,102:fire,110:save=3,130:load=3,160:rod=0,162:quest",
+      [r"new gear: the Rod of Spellbreaking \(weapon \d+\) is obj \d+ in segment 580 at 223\.00 -5\.00 77\.50",
+       r"pickup: obj \d+ type 5 id \d+ 'Rod of Spellbreaking'",
+       r"casts 'Dispel Magic' \(13\) at level 12, source 2", r"\s100 new gear: rod test 0: weapon \d+, entry \d+, charged 0",
+       r"Rod of Spellbreaking has no charge", r"\s160 new gear: rod test 0: weapon \d+, entry \d+, charged 0, placed 1",
+       r"f162 +quest: level 10 .* gflags \[ (\d+ )*249 250 \]"],
+      [r"(?s)is obj \d+ in segment 580.*is obj \d+ in segment 580", r"\s160 new gear: rod test 0: weapon \d+, entry -1"],
+      frames=170, extra=["-noattack", "-objlog", "prison_spellbreaking_rod_obj.log"]),
+    T("myrkul_no_rod", "MYRKUL", "5:rod=0",
+      [r"\s5 new gear: rod test 0: weapon \d+, entry -1, charged 1, placed 0"], [r"new gear: the Rod of Spellbreaking \(weapon"],
+      frames=10, extra=["-noattack", "-objlog", "myrkul_no_rod_obj.log"], known=MYRKUL_INT3),
+    # -origcombat -origscript (Dtu_fix_dispel_peace 0, Dtu_fix_script_daland
+    # 0): the Dispel Magic makes him hostile, and he does not talk
     T("myrkul_daland_orig", "MYRKUL", "8:goobj=3.20,10:face=3,12:talk=3,14:area=13.3,20:talk=3",
       [r"obj 3: status 3EA"], [r"held with no end, the hint", r"run script 160"],
-      frames=60, dlg=DALAND_DLG, extra=["-noattack", "-origcombat"], known=MYRKUL_INT3),
+      frames=60, dlg=DALAND_DLG_ORIG, extra=["-noattack", "-origcombat", "-origscript"], known=MYRKUL_INT3),
 
     # The class gear (Dtu_class_gear, engine/main/dtuclassgear.c). YPINN:
     # Aleena Paladinstar (script 4) and a single class mage at mission 10

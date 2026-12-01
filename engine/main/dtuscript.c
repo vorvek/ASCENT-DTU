@@ -168,6 +168,42 @@ int Dtu_fix_script_devlin = 1;
 // text. 0 (-origscript): the text of 1.3.
 int Dtu_fix_script_names = 1;
 
+// ASCENT: Daland of MYRKUL (object 3, script 160). The level fix 0xAD129
+// holds him with no end (+0x89 bit 0x40 with the timer 0x3FFFFFFF), and the
+// same bit silences a creature (0xABF24: "%s tries to speak, but nothing
+// happens."), so in 1.3 he cannot talk until a Dispel Magic ends the hold.
+// His script says the opposite: he read a cursed scroll and "became
+// transfixed to this spot. I cannot move." (label 5), and only the
+// consecration of the altar of Kelemvor can free him (label 11). The 1.3
+// record (4406 bytes; the CD record has 4405) has "ANIM 2" at 0x0F4, before
+// the blessing after the consecration: statement B5 gives control type AI
+// and clears the bit (0xA9E2B), so the data frees him there. The script also
+// greets on "IF talks == 1" (00005), while the talk counter of a first talk
+// is 0 (0xABFC4 raises it after the run), so in 1.3 his first words are the
+// line for a player who refused him: "You did not have time for my needs.
+// I do not have time for yours." 1 (default): a creature of script 160
+// held with no end talks, and at its first talk the counter counts 1, so
+// the greeting comes first and "You did not have time" only after a talk
+// in which the player did not take his quest. A Dispel Magic still ends
+// the hold as in 1.3. 0 (-origscript): the rules of 1.3.
+int Dtu_fix_script_daland = 1;
+#define DALAND_SCRIPT	160
+
+// ASCENT: BEHOLDER script 255, the captain of the guard (object 109, the
+// level fix 0xAD1B4 gives him the script and his key, MISC 27). He gives
+// the key at label 1 (he surrenders after the death of Xabash, flag 5) or
+// label 22 (he turns against Xabash, flag 4). Label 19 offers "Where's
+// Xabash?" on every path, and its answer (label 18, offset 3180) is "He's
+// in his bath chamber, just beyond that door. Use the key I gave you to
+// open it.", also when he gave nothing. Any Gold Key (MISC 27; MINE,
+// MULHOR2 and CLAN3 have one) opens that door (trigger 48), so a player
+// with a Gold Key of another level reads that the guard gave it. 1
+// (default): while flags 4 and 5 are clear the answer is a line of the port
+// (guard_key_text). 0 (-origscript): the text of 1.3.
+int Dtu_fix_script_guard_key = 1;
+#define GUARD_SCRIPT		255
+#define GUARD_KEY_TEXT	3180
+
 // The anger byte (ai_local +0x00) and 0xA9418 are in dtuobj.c.
 ubyte *dtu_script_anger(object *obj);
 void dtu_script_make_hostile(object *obj);
@@ -284,6 +320,8 @@ void dtu_script_init(void)
 		Dtu_fix_script_new_char = Dtu_fix_script_abilities = Dtu_fix_script_area_seg = Dtu_fix_mirt_points = 0;
 	if (FindArg("-origscript"))
 		Dtu_fix_script_run_mode = Dtu_fix_script_wait = Dtu_fix_script_devlin = Dtu_fix_script_names = 0;
+	if (FindArg("-origscript"))
+		Dtu_fix_script_daland = Dtu_fix_script_guard_key = 0;
 	// 0xA6467: "gabe.rlh", the fourth letter is the language. The port
 	// has the English text.
 	Gab_rlh = dtu_load_file("GABE.RLH", &Gab_rlh_size);
@@ -888,6 +926,14 @@ static int obj_dead(int n)
 	return 0;
 }
 
+// ASCENT: Dtu_fix_script_daland: o runs script id 160 (Daland) and is held
+// with no end (the level fix 0xAD129)
+static int daland_held(object *o, int id)
+{
+	return Dtu_fix_script_daland && id == DALAND_SCRIPT && o->type == OBJ_ROBOT &&
+		(o->dtu.m_88 & DTU_FX_HOLD) && o->dtu.m_c0[0] == DTU_FX_NO_END;
+}
+
 static const char *Kill_why;		// ASCENT: the cause of the kill for the session log
 
 // 0xA6ACB: kill an object. For a creature it sets the hit points to hp
@@ -1221,6 +1267,19 @@ static const char *fix_names(const char *s, char *buf, int size)
 	return buf;
 }
 
+// ASCENT: Dtu_fix_script_guard_key: the answer of the captain of the guard
+// of BEHOLDER to "Where's Xabash?" while he has not given his key
+static const char *guard_key_text(sc_run *r, int offset, const char *en)
+{
+	object *o = run_obj(r);
+
+	if (!Dtu_fix_script_guard_key || (r->id & SB_SCRIPT) != GUARD_SCRIPT || offset != GUARD_KEY_TEXT || !o ||
+			strncmp(en, "He's in his bath chamber, just beyond that door. Use the key I gave you", 70) ||
+			(o->dtu.m_1b0 & (SB_FLAG(4) | SB_FLAG(5))))
+		return NULL;
+	return LN("He's in his bath chamber, just beyond that door. And the key to that door stays with me.");
+}
+
 // 0xA77BE: a text operand, one string chosen at random
 static void text(sc_run *r, char *out)
 {
@@ -1247,6 +1306,8 @@ static void text(sc_run *r, char *out)
 		const char *dr = dtu_dragon_script_text(r->id & SB_SCRIPT, k);	// ASCENT: dtudragon.c
 		if (!dr)
 			dr = dtu_lich_script_text(r->id & SB_SCRIPT, k, en);		// ASCENT: dtulich.c
+		if (!dr)
+			dr = guard_key_text(r, k, en);			// ASCENT: Dtu_fix_script_guard_key
 		snprintf(id, sizeof(id), "gab.%d.%d", r->id & SB_SCRIPT, k);
 		if (dr) {		// a text of the port: the port catalog
 			slog("the text of the port for gab.%d.%d", r->id & SB_SCRIPT, k);
@@ -2562,19 +2623,23 @@ static int start_run(object *obj, int id, int mode, int temp)
 	if (obj->type == OBJ_ROBOT)
 		DTU_ANIM_STATE(obj) = DAS_STAND;					// 0xABF1B
 
-	// 0xABF24: silenced (bit 0x40 of the byte +0x89)
-	if (obj->dtu.m_88 & 0x4000) {
+	// 0xABF24: silenced (bit 0x40 of the byte +0x89). ASCENT:
+	// Dtu_fix_script_daland: Daland, held with no end, is transfixed, not
+	// silenced.
+	if ((obj->dtu.m_88 & 0x4000) && daland_held(obj, id))
+		slog("obj %d: held with no end, talks (Dtu_fix_script_daland)", objnum);
+	else if (obj->dtu.m_88 & 0x4000) {
 		HUD_init_message("%s tries to speak, but nothing happens.", dtu_object_display_name(obj));
 		// ASCENT: Dtu_fix_dispel_peace (dtuspell.h): a hold with no end (the
 		// level fix 0xAD129, Daland of MYRKUL) points to Dispel Magic
 		if (Dtu_fix_dispel_peace && obj->dtu.m_c0[0] == DTU_FX_NO_END) {
 			char *hint = LN("Some magic seems to hold %s completely paralyzed. Perhaps it can be dispelled.");
 
-			// the Rod of Kelemvor of the new gear (dtugear.h) in the inventory
+			// the Rod of Spellbreaking of the new gear (dtugear.h) in the inventory
 			if (dtu_gear_rod_carried())
-				hint = LN("Some magic seems to hold %s completely paralyzed. Perhaps your Rod of Kelemvor can dispel it.");
+				hint = LN("Some magic seems to hold %s completely paralyzed. Perhaps your Rod of Spellbreaking can dispel it.");
 			HUD_init_message(hint, dtu_object_display_name(obj));
-			slog("obj %d: held with no end, the hint of Dispel Magic%s", objnum, dtu_gear_rod_carried() ? " (the Rod of Kelemvor)" : "");
+			slog("obj %d: held with no end, the hint of Dispel Magic%s", objnum, dtu_gear_rod_carried() ? " (the Rod of Spellbreaking)" : "");
 		}
 		return 0;
 	}
@@ -2583,6 +2648,12 @@ static int start_run(object *obj, int id, int mode, int temp)
 		 (Dtu_char.pa.class1 == DTU_CLASS_THIEF || Dtu_char.pa.class2 == DTU_CLASS_THIEF) &&
 		 !sc_strcmpi(dtu_object_name(obj), Text_string[905], -1))
 		thief_points();
+	// ASCENT: Dtu_fix_script_daland: script 160 greets on "talks == 1", so
+	// his first talk counts 1
+	if (Dtu_fix_script_daland && id == DALAND_SCRIPT && mode == DTU_RUN_TALK && !(obj->dtu.m_1b0 & SB_TALKS)) {
+		obj->dtu.m_1b0 += 1u << SB_TALKS_SHIFT;
+		slog("obj %d: the first talk of script %d counts 1 (Dtu_fix_script_daland)", objnum, id);
+	}
 
 	obj->dtu.m_1b0 |= SB_FLAG(0);
 	r->after_flag0 = 0;

@@ -2532,8 +2532,8 @@ en: Some magic seems to hold %s completely paralyzed. Perhaps it can be dispelle
 tr: Parece que alguna magia mantiene a %s completamente paralizado. Quizá se pueda disipar.
 
 id: port.some_magic_seems_to_hold_s_completely_pa_2
-en: Some magic seems to hold %s completely paralyzed. Perhaps your Rod of Kelemvor can dispel it.
-tr: Parece que alguna magia mantiene a %s completamente paralizado. Quizá tu Vara de Kelemvor pueda disiparla.
+en: Some magic seems to hold %s completely paralyzed. Perhaps your Rod of Spellbreaking can dispel it.
+tr: Parece que alguna magia mantiene a %s completamente paralizado. Quizá tu Vara Rompehechizos pueda disiparla.
 
 id: port.your_cloak_of_displacement_fools_s_the_b
 en: Your Cloak of Displacement fools %s: the blow misses.
@@ -2543,13 +2543,17 @@ id: port.your_cloak_of_displacement_shimmers_agai
 en: Your Cloak of Displacement shimmers again.
 tr: Tu Capa de Desplazamiento vuelve a titilar.
 
-id: port.the_rod_of_kelemvor_has_no_power_left_a_
-en: The Rod of Kelemvor has no power left. A rest will renew it.
-tr: A la Vara de Kelemvor no le queda poder. Un descanso lo renovará.
+id: port.the_rod_of_spellbreaking_has_no_power_lef
+en: The Rod of Spellbreaking has no power left. A rest will renew it.
+tr: A la Vara Rompehechizos no le queda poder. Un descanso lo renovará.
 
-id: port.the_rod_of_kelemvor_is_charged_again
-en: The Rod of Kelemvor is charged again.
-tr: La Vara de Kelemvor vuelve a estar cargada.
+id: port.the_rod_of_spellbreaking_is_charged_again
+en: The Rod of Spellbreaking is charged again.
+tr: La Vara Rompehechizos vuelve a estar cargada.
+
+id: port.he_s_in_his_bath_chamber_just_beyond_th
+en: He's in his bath chamber, just beyond that door. And the key to that door stays with me.
+tr: Está en su cámara de baño, justo al otro lado de esa puerta. Y la llave de esa puerta se queda conmigo.
 
 id: port.the_attack
 en: the attack
@@ -2740,11 +2744,11 @@ tr: Vara de Disipar Magia
 gender: f
 plural: Varas de Disipar Magia
 
-id: tbl.fix.rod_of_kelemvor
-en: Rod of Kelemvor
-tr: Vara de Kelemvor
+id: tbl.fix.rod_of_spellbreaking
+en: Rod of Spellbreaking
+tr: Vara Rompehechizos
 gender: f
-plural: Varas de Kelemvor
+plural: Varas Rompehechizos
 
 id: tbl.fix.cloak_of_lathander
 en: Cloak of Lathander
