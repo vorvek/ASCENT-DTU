@@ -1593,7 +1593,11 @@ and 67, with `enemy_spell=-1` and no spell) become the Wand of Sleep (46),
 Wand of Slow (47), Wand of Hold Undead (23), Rod of Minute Meteors (37) and
 Rod of Dispel Magic (13): `PC_spell`, the mage class, value 3000, 6
 charges. The table values of the Mace of Disruption (70, 17500 in 1.3) and
-the Flame Tongue (71, 4500) become 4500 and 6000.
+the Flame Tongue (71, 4500) become 4500 and 6000. The values of the Amulets of
+Protection (armor 28 to 32: 1500, 3000, 4500, 6000, 7500 in 1.3, checked in
+YPINN.BIN; the table fixup 0x1B1B6 does not change them) become 1500, 3500,
+8000, 20000 and 45000 (`Gear_armor_values`, a request of the user of
+2026-12-01: the market sells the +3 and the +4).
 
 The Rod of Kelemvor (Spanish "Vara de Kelemvor") is a new weapon line at the
 end of the weapon table, after the Dagger of Venom (90 in the build of

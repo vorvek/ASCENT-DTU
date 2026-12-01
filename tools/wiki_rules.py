@@ -823,6 +823,9 @@ FIXES = [
      "of a reward before the first visit, and the port had no reward goods before 2026-11-27 (D-149)."),
     ("Dtu_fix_market_spell_line", "-origfe", "A bought scroll that goes into a spell book gets no sale line; "
      "in 1.3 that line sells for no gold (D-194)."),
+    ("Dtu_market_row", "-origfe", "The list of the market shows \"*\" for a stock of 100 or more or with "
+     "no limit, and the names start right after the quantity, so long names fit; a name that still reaches "
+     "the price is cut. 1.3 writes the word \"many\" and starts the names after its width."),
     ("(port correction)", "none", "The market buys the scrolls of the item list, as 1.3 does (0x8770C); the "
      "port did not offer them before 2026-11-27."),
     ("(port correction)", "none", "Typed names (the character, a saved game) follow the keyboard layout of "
@@ -2608,7 +2611,11 @@ class Pages:
                 "sells them, weaker ones first. Their rules are on the other pages.", "",
                 md_table(self.icon_head(["Item", "In the market", "Quantity", "Value"]), orows), "",
                 "A scroll is read by a character of its class: the Scroll of Dispel Magic by a mage. It frees "
-                "Daland and ends the protections of a spellcaster.", ""]
+                "Daland and ends the protections of a spellcaster.", "",
+                "The setting also raises the values of the Amulets of Protection (the original game asks "
+                "1500 for each plus): " + ", ".join("%s %d" % (gd.item(15, i).name(), v)
+                                                    for i, _, v in gd.g["armor_values"]) + ". The market "
+                "price follows the value and your Charisma.", ""]
         # the market by stage
         srows = []
         for s in sorted(set(row[0] for row in gd.g["market"] + gd.g["class_market"])):
@@ -2619,7 +2626,8 @@ class Pages:
             srows.append([GEAR_STAGES[s], ", ".join(goods)])
         out += ["## The market of Waterdeep", "",
                 "Each reward of Khelben adds goods to the market. The setting adds these to the goods of "
-                "the original game. \"Many\": the market has no limit of that good from then on.", "",
+                "the original game. \"Many\": the market has no limit of that good from then on (the list of the "
+                "market shows \"*\" for it).", "",
                 md_table(["When", "New goods"], srows), ""]
         out += self.bows_and_arrows()
         # gold and gems
@@ -2904,7 +2912,8 @@ class Pages:
                 "`dtu_gear_mirror` (called from `missile_hit_object`, `dtuobj_missile.c`)."
                 % (gd.d["DTU_GEAR_FIRST_ARMOR"], gd.d["DTU_GEAR_FIRST_MISC"]),
                 "- The wands: `Gear_wands` (the lines 63 to 67 of 1.3 have `enemy_spell=-1` and no `PC_spell`); "
-                "the values of the Mace of Disruption and the Flame Tongue: `Gear_values`.",
+                "the values of the Mace of Disruption and the Flame Tongue: `Gear_values`; the values of the "
+                "Amulets of Protection: `Gear_armor_values`.",
                 "- The market: `Gear_market` (stage, quantity, class, number, count), `Gear_market_removed`; "
                 "the stages are the rewards 0x879A7 of the missions (docs/re/scripts.md, section 8).",
                 "- The Mace of Disruption: script %d gives misc %d (`dtu_gear_script_give`, from the GIVE "
@@ -3235,6 +3244,7 @@ class GearData:
             line = re.sub(r"\bvalue=\d+", "value=3000", line)
             self.wands[i] = (Record(line + " pc_spell=%d" % spell), spell)
         self.values = {i: v for i, _, v in g["values"]}
+        self.armor_values = {i: v for i, _, v in g["armor_values"]}
         # the Frost Brand: the line it copies, with its name and value
         fid, _, src, src13, fname, fvalue = g["frost"]
         r = tab["$WEAPON"][src]
@@ -3333,6 +3343,8 @@ class GearData:
     def value(self, cls, i):
         if cls == 5 and i in self.values:
             return self.values[i]
+        if cls == 15 and i in self.armor_values:
+            return self.armor_values[i]
         return self.item(cls, i).num("value", 0)
 
     def stages_of(self, cls, i):
