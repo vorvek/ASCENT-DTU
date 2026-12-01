@@ -752,6 +752,29 @@ Settings (globals in dtuscript.c):
   in a copy of the string, after the lookup of the translation (the
   catalog keeps the English text of 1.3, so the ids still match).
   `-origscript` clears it.
+- `Dtu_fix_script_daland` (1): Daland of MYRKUL (script 160), held with no
+  end by the level fix 0xAD129, talks: the silence test 0xABF24 is skipped
+  for a creature of script 160 whose Hold timer is 0x3FFFFFFF. At his first
+  talk his counter counts 1 (`start_run`), because the script greets on
+  `IF talks == 1` (00005) and 0xABFC4 raises the counter only after the
+  run. His quest then reads as the data says: the greeting, the quest, and
+  after the consecration the blessing, whose `ANIM 2` (0x0F4) clears the
+  hold (statement B5, 0xA9E2B). Tests: questtest `myrkul_daland_mace`,
+  `myrkul_daland_refused`, `myrkul_daland_origscript`. `-origscript`
+  clears it.
+- `Dtu_fix_script_guard_key` (1): BEHOLDER script 255 (the captain of the
+  guard, object 109), label 18 (string at offset 3180): while flags 4 and 5
+  of the captain are clear (he gave no key) the answer to "Where's Xabash?"
+  is a text of the port (`guard_key_text`) in place of "Use the key I gave
+  you to open it." Tests: questtest `beholder_guard_key_text`,
+  `beholder_guard_key_given`, `beholder_guard_key_orig`. `-origscript`
+  clears it.
+
+The records of the CD (gamedata/cd/DTU/GABE.RLH) and of the 1.3 install
+differ (`tools/script.py dis`, 2026-12-01): script 160 has 4405 bytes on
+the CD and 4406 in 1.3 (the `ANIM 2` at 0x0F4), and script 255 is not in
+the CD file. The quest tests pass the 1.3 install as the first data
+directory, so they run the records of 1.3.
 
 Since 2026-11-22 (../audit/quests.md): `EB` casts the area spell around the
 object, `9F` sets the level (0x8BA3A), D4 to D7 play and stop linked sounds,

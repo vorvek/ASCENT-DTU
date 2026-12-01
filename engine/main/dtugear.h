@@ -102,23 +102,23 @@ extern int Dtu_gear_loaded;
 // The scripts use flags up to 128, the port up to 0xA0.
 #define DTU_GEAR_FLAG_FLAME		0xF0
 #define DTU_GEAR_FLAG_VENOM		251			// the Dagger of Venom of DROW5 is placed (248 is DTU_LICH_GF_PLACED)
-#define DTU_GEAR_FLAG_ROD		249			// the Rod of Kelemvor of MYRKUL is placed
-#define DTU_GEAR_FLAG_ROD_SPENT	250			// the Rod of Kelemvor has no charge until the next rest
+#define DTU_GEAR_FLAG_ROD		249			// the Rod of Spellbreaking is placed (PRISON; MYRKUL before 2026-12-01)
+#define DTU_GEAR_FLAG_ROD_SPENT	250			// the Rod of Spellbreaking has no charge until the next rest
 
-// The Rod of Kelemvor, a decision of the user of 2026-11-27: a rod of
-// dispelling that each class can use (all_use), so that a fighter or a
-// thief can free Daland of MYRKUL (Dtu_fix_dispel_peace) and take away the
-// contingency of the lich of CLAN3. A new weapon line at the end of the
+// The Rod of Spellbreaking, a decision of the user of 2026-11-27 (the Rod of
+// Kelemvor until 2026-12-01): a rod of dispelling that each class can use
+// (all_use), so that a fighter or a thief can end a spell on a creature
+// and take away the contingency of the lich of CLAN3. A new weapon line at the end of the
 // table (found by its name, DTU_GEAR_ROD_NAME), a copy of the Rod of Dispel
 // Magic (67) with one charge: each use casts Dispel Magic (13) at caster
 // level DTU_GEAR_ROD_LEVEL. It is never used up: a use spends the charge
 // (global flag DTU_GEAR_FLAG_ROD_SPENT of the player record, saved with
 // the game), and a rest that fills the spell slots (dtu_char_rest) charges
-// it again. A level start does not. One lies at the feet of Daland
+// it again. A level start does not. One lies in a locked cell of PRISON
 // (dtu_gear_place_rod). Its value is small (DTU_GEAR_ROD_VALUE), so it is
 // no source of gold, and the market does not sell it. The Rod of Dispel
 // Magic (67, mage only, 6 charges, used up) stays.
-#define DTU_GEAR_ROD_NAME		"Rod of Kelemvor"
+#define DTU_GEAR_ROD_NAME		"Rod of Spellbreaking"
 #define DTU_GEAR_ROD_SPELL		13
 #define DTU_GEAR_ROD_LEVEL		12
 #define DTU_GEAR_ROD_VALUE		50
@@ -137,7 +137,7 @@ extern int Dtu_gear_loaded;
 // - Magic: the game knows only "magic" or not (the word magic of the line,
 //   0x29D9D). Each arrow but the plain Arrow has it; the plus that it counts
 //   as (dtu_gear_arrow_plus) is for the description window only.
-// The four new arrow lines come after the Rod of Kelemvor (90), the Venom
+// The four new arrow lines come after the Rod of Spellbreaking (90), the Venom
 // Arrows of the class gear after them, then the Spiritual Hammer.
 #define DTU_GEAR_ARROWS3		91		// Arrows +3: +3 to hit, +3 damage
 #define DTU_GEAR_ARROW_FIRE		92		// Fire Arrows: 1d6 and 1d6 fire
@@ -365,7 +365,7 @@ void dtu_gear_place_venom(int has_state, int restore);
 // the read of a saved level state.
 void dtu_gear_place_flame_tongue(int has_state, int restore);
 
-// The Rod of Kelemvor (DTU_GEAR_ROD_NAME above). The weapon line of the rod
+// The Rod of Spellbreaking (DTU_GEAR_ROD_NAME above). The weapon line of the rod
 // in the tables of the level, -1: none.
 int dtu_gear_rod_weapon(void);
 // 1 if weapon is the rod
@@ -381,7 +381,7 @@ void dtu_gear_rod_spend(void);
 void dtu_gear_rod_rest(void);
 // 1 if the rod is in the inventory
 int dtu_gear_rod_carried(void);
-// dtuobj.c, the setup of a level: the rod of MYRKUL, once in a game
+// dtuobj.c, the setup of a level: the rod of PRISON, once in a game
 // (DTU_GEAR_FLAG_ROD), as the Flame Tongue (dtuobj_setup.c)
 void dtu_gear_place_rod(int has_state, int restore);
 // test command rod=N (dtuchar.c): 0 logs the state, 1 puts the rod of the

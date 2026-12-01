@@ -48,7 +48,7 @@
 #include "dtuspell.h"
 #include "dtuxp.h"		// ASCENT: the cause of a kill in the session log
 #include "dtuhold.h"		// ASCENT: Dtu_fix_player_hold
-#include "dtugear.h"		// ASCENT: the Rod of Kelemvor of the new gear
+#include "dtugear.h"		// ASCENT: the Rod of Spellbreaking of the new gear
 #include "dtudisp.h"		// ASCENT: the message box (box_line)
 #include "dtulog.h"		// ASCENT: the session log of the casts at the player
 
@@ -123,7 +123,7 @@ int Dtu_spell_slots_left[2][9];
 
 static fix Cast_timer = DTU_FX_NO_END;	// 0x153EBC
 static int Cast_spell = -1;
-static int Cast_fixed_level = 0;		// ASCENT: the caster level of the Rod of Kelemvor (dtugear.h), 0: none
+static int Cast_fixed_level = 0;		// ASCENT: the caster level of the Rod of Spellbreaking (dtugear.h), 0: none
 static fix Cast_loaded = DTU_FX_NO_END;	// ASCENT: the cast of a loaded save, for the level start
 static int Hand_ref = -2;				// Dtu_char.current.n when the spell was taken in the hand
 static int Screen_sel = 0;
@@ -4580,7 +4580,7 @@ static void player_missiles(int spell,int template_w,int L,int homing)
 		vm_vec_copy_scale(&Objects[objnum].mtype.phys_info.velocity,&d,speed);
 		dtu_missile_set_life(objnum,spell_missile_life(spell,L));
 		if (Cast_fixed_level > 0)
-			dtu_missile_set_level(objnum,Cast_fixed_level);		// ASCENT: the Rod of Kelemvor (dtugear.h)
+			dtu_missile_set_level(objnum,Cast_fixed_level);		// ASCENT: the Rod of Spellbreaking (dtugear.h)
 		track_missile(objnum,spell,L,target);
 		dtu_spell_log("spell: missile obj %d of '%s', speed %.0f, life %.2f, target %d",objnum,spell_name(spell),f2fl(speed),
 			f2fl(spell_missile_life(spell,L)),target);
@@ -4681,7 +4681,7 @@ int dtu_spell_fire(void)
 		return 1;
 	}
 
-	// ASCENT: the Rod of Kelemvor of the new gear (dtugear.h): its one charge
+	// ASCENT: the Rod of Spellbreaking of the new gear (dtugear.h): its one charge
 	// at a fixed caster level, and it is never used up
 	if (source == 2) {
 		int fixed = dtu_gear_rod_fire(Dtu_inventory[Dtu_char.current.n].id);

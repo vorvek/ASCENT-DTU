@@ -823,7 +823,7 @@ void dtu_missile_set_life(int objnum, fix life);
 // The life that is left (object +0x84 of 1.3), lifeleft for an object that
 // is not a missile of dtuobj_missile.c
 fix dtu_missile_lifeleft(object *obj);
-// ASCENT: the caster level of the spell of a missile (the Rod of Kelemvor,
+// ASCENT: the caster level of the spell of a missile (the Rod of Spellbreaking,
 // dtugear.h). 0, the default: the level of the parent at the hit.
 void dtu_missile_set_level(int objnum, int level);
 // The light of a weapon object (0x577FE: Weapon_info.lightcast, which

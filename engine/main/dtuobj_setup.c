@@ -814,17 +814,20 @@ void dtu_gear_place_venom(int has_state, int restore)
 		f2fl(Objects[n].pos.x),f2fl(Objects[n].pos.y),f2fl(Objects[n].pos.z));
 }
 
-// ASCENT, the new gear: the Rod of Kelemvor of MYRKUL (dtugear.h). Daland,
-// a priest of Kelemvor (object 3, segment 276), stands held in the hidden
-// crypts (trigger 24 of segment 17, message 18: "There is a lone person
-// standing here, still as a statue... or a corpse!"), and he faces the way
-// in from segment 17. The rod lies on the floor at his feet, 11 units in
-// front of him in segment 326: his own rod, out of his reach. So each
-// player who finds him finds the means to free him, whatever the way
-// through the temple. Once in a game (global flag DTU_GEAR_FLAG_ROD), as
-// the Flame Tongue above.
-#define ROD_LEVEL		16			// MYRKUL (Dtu_script_level, the line of DTU.MSN)
-static const vms_vector Rod_pos = { 109 * F1_0 + F1_0 / 2, 24 * F1_0, 579 * F1_0 };		// segment 326, floor at y 19
+// ASCENT, the new gear: the Rod of Spellbreaking of PRISON (dtugear.h), the
+// tool of the jailers against the spells of a captive. PRISON (mission 10,
+// before MYRKUL and CLAN3) has nine cells behind locked doors (the side 4
+// walls of the segments 565, 347, 392, 389, 558, 559, 271, 561 and 564),
+// each with a creature in it. The DTU triggers 44 to 52 open them with
+// MISC 59, which the orc guard object 67 (segment 726) carries; a thief
+// can pick the locks. The rod lies at the back of the cell of segment 580
+// (door 392 side 4, x 220 to 240, floor at y -10), behind its inmate, the
+// Guardian Skeleton object 33 (gskelsci, 72 hit points). Once in a game (global flag
+// DTU_GEAR_FLAG_ROD), as the Flame Tongue above. Until 2026-12-01 the rod
+// lay at the feet of Daland in MYRKUL (segment 326) and set the same flag:
+// a game that placed it there keeps that rod and gets no second one.
+#define ROD_LEVEL		10			// PRISON (Dtu_script_level, the line of DTU.MSN)
+static const vms_vector Rod_pos = { 223 * F1_0, -5 * F1_0, 77 * F1_0 + F1_0 / 2 };		// segment 580, floor at y -10
 
 void dtu_gear_place_rod(int has_state, int restore)
 {
@@ -839,14 +842,14 @@ void dtu_gear_place_rod(int has_state, int restore)
 		return;
 	seg = find_point_seg(&pos,-1);
 	if (seg < 0) {
-		dtu_obj_log("new gear: no segment at the place of the Rod of Kelemvor");
+		dtu_obj_log("new gear: no segment at the place of the Rod of Spellbreaking");
 		return;
 	}
 	n = dtu_create_item(OBJ_WEAPON,w,1,seg,&pos);
 	if (n < 0)
 		return;
 	dtu_script_set_gflag(DTU_GEAR_FLAG_ROD,1);
-	dtu_obj_log("new gear: the Rod of Kelemvor (weapon %d) is obj %d in segment %d at %.2f %.2f %.2f",w,n,seg,
+	dtu_obj_log("new gear: the Rod of Spellbreaking (weapon %d) is obj %d in segment %d at %.2f %.2f %.2f",w,n,seg,
 		f2fl(Objects[n].pos.x),f2fl(Objects[n].pos.y),f2fl(Objects[n].pos.z));
 }
 

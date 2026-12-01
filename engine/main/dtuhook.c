@@ -782,7 +782,7 @@ void dtu_hook_trap_spawn_object(int item_num, int segnum, int side, vms_vector *
 	{
 		// ASCENT: the last line of the table of 1.3 (89 lines in the mission
 		// tables: line 88), not a line that the port adds after it (the
-		// Dagger of Venom and the Rod of Kelemvor of dtugear.h, the weapon of
+		// Dagger of Venom and the Rod of Spellbreaking of dtugear.h, the weapon of
 		// Spiritual Hammer of dtuspell.h)
 		int last = N_weapon_types-1;
 

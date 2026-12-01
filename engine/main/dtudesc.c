@@ -48,7 +48,7 @@
 #include "dtudesc.h"
 #include "dtugear.h"		// ASCENT: the Pearls of Power of the class gear
 #include "dtuhold.h"		// ASCENT: the Potion of Freedom and a hold
-#include "dtugear.h"		// ASCENT: the Rod of Kelemvor
+#include "dtugear.h"		// ASCENT: the Rod of Spellbreaking
 
 #define TEXT_MAX	2048
 
@@ -484,7 +484,7 @@ static void weapon_text(int id, dtu_item_data *d, int count, int r)
 	fix wait;
 
 	if (pc_spell >= 0 && !d->melee && dtu_gear_rod(id)) {
-		// ASCENT: the Rod of Kelemvor of the new gear (dtugear.h): one charge
+		// ASCENT: the Rod of Spellbreaking of the new gear (dtugear.h): one charge
 		// for each rest, a fixed caster level, never used up
 		line(LT("Charges: %d of 1"), dtu_gear_rod_charged());
 		if (d->class_mask & 0xff)
