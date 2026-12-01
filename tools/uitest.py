@@ -935,6 +935,40 @@ def market_price(t, name, extra):
 MKLIST = (35, 37, 330, 328)
 
 
+def test_market_row(t):
+    """Dtu_market_row: a stock with no limit shows "*" and the name starts
+    after the quantity column, in Spanish ("muchos" in 1.3, -origfe). The
+    long name of the row stops before the price: the price column is the
+    same with and without the setting."""
+    shots = {}
+    for tag, extra in (("new", []), ("orig", ["-origfe"])):
+        name = "mk_row_" + tag
+        user = os.path.join(t.tmp, name, "user")
+        os.makedirs(user, exist_ok=True)
+        with open(os.path.join(user, "GELDOR.DAT"), "wb") as f:
+            # the Amulet of Protection +4 with no limit (armor 31) and one
+            # Plate Mail of Fire Resistance (armor 59, a long name)
+            f.write(struct.pack("<iBBi", -1, 15, 31, -1) + struct.pack("<iBBi", 1, 15, 59, -1))
+        s, _ = t.run(name, ["wait 60", "key a", "wait 5", "move 600 450", "wait 3", "shot list"],
+                     extra=["-testmarket", "-testmarketcha", "15", "-language", "es"] + extra, level="")
+        shots[tag] = s["list"]
+    if t.args.shots:
+        os.makedirs(t.args.shots, exist_ok=True)
+        for tag, img in shots.items():
+            save_png(img, os.path.join(t.args.shots, "market_row_%s.png" % tag))
+    rows = (35 + 37, 37, 240, 69)          # the quantities and the names of the two rows
+    assert differ(region(shots["new"], *rows), region(shots["orig"], *rows)) > 0.01, "the rows did not change"
+
+    def green(img):
+        """The pixels of the name color (green, hue 3) from 4 pixels before
+        the price of the first row (22400 at Charisma 15) to its end."""
+        px = region(img, 35 + 272, 37, 58, 32)
+        return sum(1 for i in range(0, len(px), 3) if px[i + 1] > 160 and px[i] < 100 and px[i + 2] < 100)
+    # 1.3 draws "Amuletos protectores +4" over the price; the new row stops before it
+    assert green(shots["orig"]) > 0, "the long name of 1.3 did not reach the price (test stock)"
+    assert green(shots["new"]) == 0, "the name reaches the price (%d pixels)" % green(shots["new"])
+
+
 def test_market_wheel(t):
     """The mouse wheel over the catalog of the market moves the list by one
     line for each step, as one press of the arrow (0x84B6D, 0x84B8A)."""

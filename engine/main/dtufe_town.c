@@ -430,6 +430,7 @@ void fe_blackstaff(void)
 #define MK_DESC_X			37			// the quantity and the name (0x85C77)
 #define MK_PRICE_X		282		// the price (0x85C7A)
 #define MK_HEADER_W		339		// the width of the text of the quantity window (0x84EEA)
+#define MK_NAME_GAP		6			// ASCENT: Dtu_market_row, pixels between the name and the price
 #define MK_MAX				160		// entries of one list
 #define MK_PLAYER_ITEMS	127		// MAX_PLR_STUFF
 
@@ -520,6 +521,13 @@ int Dtu_fix_market_reward = 1;
 // a sale line for it anyway (0x876ED), and its sale gives no gold (0xB6E01
 // finds no item) but puts the scroll into the stock. 1 (default): no line.
 int Dtu_fix_market_spell_line = 1;
+
+// ASCENT: the rows of the catalog. 0 (-origfe, the executable): a stock of
+// 100 or more shows "many" (TEX[701], in Spanish "muchos" or "muchas") and
+// the name starts after the width of that word. 1 (default): "*", the name
+// starts after the widest quantity ("*" or two digits), and a name that
+// reaches the price is cut (mk_fit_name).
+int Dtu_market_row = 1;
 
 // The tables at 0x13F2DD (the player sells) and 0x13F32D (the player
 // buys): percent of the value for charisma 0 to 19.
@@ -1145,28 +1153,149 @@ static void mk_reflow(char *s, grs_font *font, int width)
 	}
 }
 
+// ASCENT: Dtu_market_row: the width of the quantity column, the widest of
+// "*" and two digits (a stock of 100 or more shows "*")
+static int mk_qty_width(void)
+{
+	char s[2] = "0";
+	int w, h, best;
+
+	if (!Dtu_market_row)
+		return mk_many_width();
+	fe_string_size(Fe_font_m, "*", &best, &h);
+	for (s[0] = '0'; s[0] <= '9'; s[0]++) {
+		fe_string_size(Fe_font_m, s, &w, &h);
+		if (2 * w > best)
+			best = 2 * w;
+	}
+	return best;
+}
+
+// ASCENT: Dtu_market_row: the room of the name of a row with this price,
+// from the start of the name to MK_NAME_GAP pixels before the price (the
+// price is centered in its column, 0x85E06)
+static int mk_name_room(int price)
+{
+	char buf[16];
+	int pw, ph;
+
+	sprintf(buf, "%d", price);
+	fe_string_size(Fe_font_l, buf, &pw, &ph);
+	return MK_PRICE_X + (MK_ROW_W - MK_PRICE_X - pw) / 2 - MK_NAME_GAP - (MK_DESC_X + mk_qty_width() + 5);
+}
+
+// ASCENT: Dtu_market_row: a name wider than w loses letters at the end and
+// gets a "." (the translations are made to fit: fe_market_name_check; some
+// English names of 1.3 do not)
+static void mk_fit_name(char *s, int size, int w)
+{
+	int tw, th, n = (int) strlen(s);
+
+	fe_string_size(Fe_font_m, s, &tw, &th);
+	if (tw <= w)
+		return;
+	while (n > 1) {
+		n--;
+		while (n > 1 && s[n - 1] == ' ')
+			n--;
+		if (n + 2 > size)
+			continue;
+		s[n] = '.';
+		s[n + 1] = 0;
+		fe_string_size(Fe_font_m, s, &tw, &th);
+		if (tw <= w)
+			return;
+	}
+}
+
 // 0x85E06: one line of the catalog
 static void mk_draw_row(int row)
 {
 	mk_entry *e = mk_shown(row);
-	int x = MK_ROW_X, y = MK_ROW_Y + row * MK_ROW_STEP, w, ty;
-	char buf[64];
+	int x = MK_ROW_X, y = MK_ROW_Y + row * MK_ROW_STEP, w, ty, price;
+	char buf[64], name[64];
 
 	if (!e)
 		return;
 	mk_draw_icon(e->icon, x, y);
-	sprintf(buf, "%d", Mk_sell ? e->sell_price : e->buy_price);
+	price = Mk_sell ? e->sell_price : e->buy_price;
+	sprintf(buf, "%d", price);
 	mk_text_in(Fe_font_l, x + MK_PRICE_X, y, MK_ROW_W - MK_PRICE_X, MK_ROW_H, FE_HUE_7, buf);
-	if (e->qty >= 100 || e->qty < 0) {
+	if (Dtu_market_row && (e->qty >= 100 || e->qty < 0))
+		strcpy(buf, "*");		// ASCENT: Dtu_market_row
+	else if (e->qty >= 100 || e->qty < 0) {
 		snprintf(buf, sizeof(buf), "%s", fe_text(701));		// "many"
 		dtu_lang_item_text(buf, sizeof(buf), e->name_en, -1);	// ASCENT: the gender of the name
 	} else
 		sprintf(buf, "%d", e->qty);
 	ty = y + (MK_ROW_H - Fe_font_m->ft_h) / 2;
 	fe_string(Fe_font_m, x + MK_DESC_X, ty, FE_HUE_2, -1, buf);
-	w = mk_many_width();
+	w = mk_qty_width();
 	// ASCENT: the plural of the language for a quantity other than 1
-	fe_string(Fe_font_m, x + MK_DESC_X + w + 5, ty, FE_HUE_3, -1, e->qty == 1 ? e->name : dtu_tr_name_plural(e->name_en));
+	snprintf(name, sizeof(name), "%s", e->qty == 1 ? e->name : dtu_tr_name_plural(e->name_en));
+	if (Dtu_market_row)
+		mk_fit_name(name, sizeof(name), mk_name_room(price));
+	fe_string(Fe_font_m, x + MK_DESC_X + w + 5, ty, FE_HUE_3, -1, name);
+}
+
+// ASCENT: test aid (-chartest desc, tools/check_desc.py). Each item and
+// scroll that the market can list (a value, not a plot item): its name and
+// plural must fit the row with the highest buy price, of charisma 3 (the
+// lowest of a character) and the double price of game flag 107. Prints one
+// line for each name that does not fit; returns their number in a
+// translation. Not counted (mk_fit_name cuts them): an English name (the
+// names of 1.3, also a name that the catalog does not translate) and a
+// spell (a scroll: the spell names of the Spanish Manual del Jugador, shown
+// in the spell lists too).
+int fe_market_name_check(grs_font *medium, grs_font *large)
+{
+	static const int types[4] = { OBJ_WEAPON, OBJ_ARMOR, OBJ_MISC, OBJ_SPELL };
+	grs_font *m = Fe_font_m, *l = Fe_font_l;
+	int t, i, k, n, fail = 0, cha = Mk_charisma, tw, th;
+
+	if (!medium || !large)
+		return 0;
+	Fe_font_m = medium;
+	Fe_font_l = large;
+	Mk_charisma = 3;
+	for (t = 0; t < 4; t++) {
+		n = types[t] == OBJ_WEAPON ? N_weapon_types : types[t] == OBJ_ARMOR ? N_armor_types :
+			types[t] == OBJ_MISC ? N_misc_types : N_spell_types;
+		for (i = 0; i < n; i++) {
+			item_info *it = mk_item(types[t], i);
+			char en[40], *form[2];
+			int price, room, cut;
+
+			if (!it || it->record < 0 || it->value < 1 || mk_plot_item(types[t], i))
+				continue;
+			snprintf(en, sizeof(en), "%s", it->name);
+			if (!en[0] && types[t] == OBJ_WEAPON)
+				bm_tbl_get(it->record, "weapon_name", en, sizeof(en));
+			snprintf(en, sizeof(en), "%s", dtu_item_shown_name(types[t], i, en));
+			price = mk_price(types[t], i, -1, 0);
+			if (!dtu_script_gflag(107))
+				price *= 2;
+			room = mk_name_room(price);
+			form[0] = dtu_tr_name(en);
+			form[1] = dtu_tr_name_plural(en);
+			for (k = 0; k < 2; k++) {
+				if (k == 1 && !strcmp(form[0], form[1]))
+					break;
+				fe_string_size(Fe_font_m, form[k], &tw, &th);
+				if (tw <= room)
+					continue;
+				cut = types[t] == OBJ_SPELL || !strcmp(form[k], en);
+				printf("desc: market row %d.%d %s: \"%s\" is %d pixels, room %d (price %d)\n", types[t], i,
+					cut ? "cut" : "FAIL", form[k], tw, room, price);
+				if (!cut)
+					fail++;
+			}
+		}
+	}
+	Fe_font_m = m;
+	Fe_font_l = l;
+	Mk_charisma = cha;
+	return fail;
 }
 
 // The selected buttons of the two radio groups (ferbtn.c, 0x13EC48 and
