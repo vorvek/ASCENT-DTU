@@ -444,6 +444,8 @@ extern int Dtu_fix_water_splash;
 // 1 for a splash of dtu_water_splash(): it casts no light (lighting.c)
 int dtu_is_water_splash(object *obj);
 void dtu_draw_dressing_vclip(object *obj);
+// Render type 7 of a weapon object, a missile (0x7C6AC)
+void dtu_draw_missile_vclip(object *obj);
 
 // Collision handlers (collide.c of the executable). Each returns 1 if it
 // handled the pair.
@@ -808,6 +810,9 @@ void dtu_break_dressing(object *d, object *by, int explode);
 int dtu_missile_spell(object *obj);
 // The life of a missile (Weapon_info+0xA8 that 0x56FF6 writes).
 void dtu_missile_set_life(int objnum, fix life);
+// The life that is left (object +0x84 of 1.3), lifeleft for an object that
+// is not a missile of dtuobj_missile.c
+fix dtu_missile_lifeleft(object *obj);
 // ASCENT: the caster level of the spell of a missile (the Rod of Kelemvor,
 // dtugear.h). 0, the default: the level of the parent at the hit.
 void dtu_missile_set_level(int objnum, int level);

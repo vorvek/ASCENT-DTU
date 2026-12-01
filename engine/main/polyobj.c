@@ -593,6 +593,23 @@ bitmap_index texture_list_index[MAX_POLYOBJ_TEXTURES];
 
 int Simple_model_threshhold_scale=5;		//switch when this times radius far away
 
+// ASCENT: a model with a texture that is bitmap 0 (the red X): one line in
+// the session log for each model
+static void log_bogus_textures(polymodel *po, int model_num)
+{
+	static ubyte logged[MAX_POLYGON_MODELS];
+	int i, n = po->dtu_textures_used > po->n_textures ? po->dtu_textures_used : po->n_textures;
+
+	if (model_num < 0 || model_num >= MAX_POLYGON_MODELS || logged[model_num])
+		return;
+	for (i=0;i<n && i<MAX_POLYOBJ_TEXTURES;i++)
+		if (texture_list_index[i].index == 0) {
+			logged[model_num] = 1;
+			dtu_log("Render: model %d (%d textures) draws texture %d as bitmap 0 (the red X)\n", model_num, po->n_textures, i);
+			return;
+		}
+}
+
 
 //draw a polygon model
 
@@ -639,6 +656,7 @@ void draw_polygon_model(vms_vector *pos,vms_matrix *orient,vms_angvec *anim_angl
 		texture_list_index[i].index = 0;
 		texture_list[i] = &GameBitmaps[0];
 	}
+	log_bogus_textures(po, model_num);
 
 #ifdef PIGGY_USE_PAGING
 	// Make sure the textures for this object are paged in...
@@ -1397,6 +1415,7 @@ void draw_polygon_model_frame_lerp(vms_vector *pos,vms_matrix *orient,int model_
 		texture_list_index[i].index = 0;
 		texture_list[i] = &GameBitmaps[0];
 	}
+	log_bogus_textures(po, model_num);
 
 #ifdef PIGGY_USE_PAGING
 	for (i=0;i<po->n_textures;i++)
