@@ -26,6 +26,9 @@ void dtulog_event(const char *format, ...);
 void dtulog_character(const char *why);
 // A message of dtu_log() (dtufile.c). The number of these lines is limited.
 void dtulog_message(const char *text);
+// A message of the message box of the main screen (dtu_display_add_message),
+// as the player reads it: "Message: TEXT". The number is limited.
+void dtulog_box_message(const char *text);
 // Each game frame (dtu_frame_done): the test option -testcrash.
 void dtulog_frame(int frame);
 

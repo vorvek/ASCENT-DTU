@@ -2183,6 +2183,10 @@ void object_move_all()
 		i=0;	//kill warning
 	#endif
 
+	// ASCENT: the one line of the missiles of a cast that hit in this frame
+	// (the verbose combat log, dtuspell.h)
+	dtu_spell_volley_flush();
+
 //	check_duplicate_objects();
 //	remove_incorrect_objects();
 

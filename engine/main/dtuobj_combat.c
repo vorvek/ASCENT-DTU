@@ -1123,7 +1123,9 @@ fix spell_hit(int spell,object *target,object *attacker)
 // roll. With an attacker or a weapon the function throws the dice.
 // Returns the damage that was done.
 // ASCENT: 1 while the poison of the Dagger of Venom deals its damage
-// (dtugear.h): no "You hit" line
+// (dtugear.h) and while a spell deals its damage (spell_deal of
+// dtuspell.c, which writes the line of 0x911AA): no "You hit" line and no
+// "hit You" line
 int Dtu_damage_quiet = 0;
 
 fix damage_creature_w(object *creature, object *attacker, fix damage, int weapon)
@@ -1397,7 +1399,11 @@ fix damage_player_w(object *player, object *attacker, fix damage, int weapon)
 	// ASCENT: Dtu_fix_sleep_wake (dtuhold.h): any damage wakes the player
 	dtu_sleep_player_hurt(player);
 
-	if (attacker && attacker != player)
+	// ASCENT: Dtu_damage_quiet: the damage of a spell (0x911AA takes the hit
+	// points itself, with its own line, and does not come here)
+	if (Dtu_damage_quiet)
+		;
+	else if (attacker && attacker != player)
 		HUD_init_message("%s hit You for %d damage.",dtu_object_display_name(attacker),f2i(damage));		// 0x2A54E: TEX 831 with TEX 70
 	else
 		HUD_init_message("You took %d damage.",f2i(damage));

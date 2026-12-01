@@ -63,6 +63,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * Lightning Bolt goes on through each creature on its line and comes back from walls, as in AD&D 2nd edition; in 1.3 the first body ends it.
 * Stone Skin uses up a hit only when the attack roll hits, and every attack on a held target hits, as in AD&D 2nd edition.
 * Dispel Magic is no attack: a creature at peace stays at peace, so Daland of the Temple of Myrkul can be freed for his quest.
+* A spell writes one damage line, as in the original (the port wrote a second "hit you for" line), and every missile of a Magic Missile shows its line. With the verbose combat log, a cast of several missiles shows one line with the roll of each missile and the total, an enemy caster shows the spell it casts, a save names its spell, and Dispel Magic names the effects it ends.
 
 **Items**
 

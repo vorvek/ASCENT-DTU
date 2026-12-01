@@ -68,7 +68,15 @@ too.
   the Wisdom adjustment against a spell that attacks the mind (`Dtu_fix_ability_saves`);
   CON and WIS are the abbreviations of the statistics screen in the language (SAB in
   Spanish). With the verbose combat log on, the message area also shows
-  `Save d20 R vs N: made.`.
+  `Save d20 R vs N: made.`, with the name of the spell in front (`Fear: Save d20 ...`).
+- Each spell that a creature casts at the player (the caster AI and the casters of 1.3):
+  `Spell at the player: obj N NAME casts SPELL (S) at level L`, in English. An area
+  around the creature that acts on others (Fear, Dispel Magic of 1.3) counts. The
+  result is in the `Message:` lines below and in the `Save of the player` line.
+- Each message of the message box, as the player reads it (in the language of the
+  game): `Message: TEXT`. The arrow of a verbose combat line is `->`. At most 10000
+  lines in one session; the end of the log counts the others. Before 2026-12-01 the
+  log had no message box lines, so a report of a message needed a screenshot.
 - An object that the restore of a level state kills: after the 1.3 line `STATE: killing
   object N -- illegal segment`, the line `State: object N is an effect (type 1 fireball,
   vclip V, ...)` or `State: object N type T id I NAME has the illegal segment S`.
