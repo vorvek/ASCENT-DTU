@@ -65,6 +65,7 @@
 #include "dtulich.h"
 #include "dtuscript.h"
 #include "dtumovie.h"
+#include "dtuobj_int.h"		// ASCENT: item_table_entry, Dtu_script_level (the key of the door of Xabash)
 #include "dtulog.h"		// ASCENT: the session log
 #include "dtuxp.h"		// ASCENT: the cause of a kill in the session log
 #include "dtugear.h"		// ASCENT: the new gear
@@ -200,9 +201,26 @@ int Dtu_fix_script_daland = 1;
 // with a Gold Key of another level reads that the guard gave it. 1
 // (default): while flags 4 and 5 are clear the answer is a line of the port
 // (guard_key_text). 0 (-origscript): the text of 1.3.
+//
+// The key (a decision of the user of 2026-12-02): with the setting the door
+// of Xabash has its own key. MISC 28, the second of the three Gold Key lines
+// 27 to 29 of the mission tables (the same picture and icon), which no level,
+// trigger or script of 1.3 uses, gets the name GUARD_KEY_NAME in each level
+// (guard_key_setup). The captain carries it in place of MISC 27, his GIVE
+// MISC 27 gives it (give_take), and trigger 48 of BEHOLDER (segment 786
+// side 4) needs it in place of MISC 27 (dtu_script_guard_key_trigger, from
+// the level rules of dtutrig.c). A Gold Key of MINE, MULHOR2 or CLAN3 does
+// not open the door; a thief (Open Locks) and Knock still do (keys 1 of the
+// wall).
 int Dtu_fix_script_guard_key = 1;
 #define GUARD_SCRIPT		255
 #define GUARD_KEY_TEXT	3180
+#define GUARD_LEVEL		25				// BEHOLDER (Dtu_script_level, the line of DTU.MSN)
+#define GOLD_KEY			27
+#define GUARD_KEY			28
+#define GUARD_KEY_NAME	"Key to Xabash's Chamber"
+#define GUARD_DOOR_SEG	786
+#define GUARD_DOOR_SIDE	4
 
 // The anger byte (ai_local +0x00) and 0xA9418 are in dtuobj.c.
 ubyte *dtu_script_anger(object *obj);
@@ -1627,6 +1645,12 @@ static void give_take(sc_run *r, int give)
 		seg = num(r);
 	} else
 		k = 0;
+	// ASCENT: Dtu_fix_script_guard_key: the captain of the guard of BEHOLDER
+	// gives the key of the door of Xabash
+	if (Dtu_fix_script_guard_key && give && (r->id & SB_SCRIPT) == GUARD_SCRIPT && t == OBJ_MISC && id == GOLD_KEY) {
+		slog("give: MISC %d of script %d is MISC %d (Dtu_fix_script_guard_key)", id, GUARD_SCRIPT, GUARD_KEY);
+		id = GUARD_KEY;
+	}
 	slog("%s class %d id %d %s seg %d", give ? "give" : "take", t, id, k == 0xE4 ? "E4" : k == 0xE3 ? "E3" : "", seg);
 	if (t == 0xA8) {
 		int before = Dtu_gold;
@@ -3044,4 +3068,83 @@ int dtu_script_frame(void)
 	}
 	continue_runs();
 	return N_run > 0;
+}
+
+//------------------------------------------------------------------------
+// ASCENT: Dtu_fix_script_guard_key, the key of the door of Xabash (see the
+// setting above)
+
+int dtu_script_guard_key(void)
+{
+	dtu_script_init();			// the options (-origscript)
+	return Dtu_fix_script_guard_key ? GUARD_KEY : -1;
+}
+
+static int guard_door_locked(void)
+{
+	int wn;
+
+	if (GUARD_DOOR_SEG > Highest_segment_index)
+		return 0;
+	wn = Segments[GUARD_DOOR_SEG].sides[GUARD_DOOR_SIDE].wall_num;
+	return wn >= 0 && wn < Num_walls && Walls[wn].type == WALL_DOOR && (Walls[wn].flags & WALL_DOOR_LOCKED);
+}
+
+void dtu_script_guard_key_setup(int has_state, int restore)
+{
+	item_info *it;
+	int i, guard = -1, n = 0;
+
+	if (dtu_script_guard_key() < 0)
+		return;
+	// the name, in each level (the inventory shows it everywhere)
+	it = item_table_entry(OBJ_MISC, GUARD_KEY);
+	if (it && !stricmp(it->name, "Gold Key") && strlen(GUARD_KEY_NAME) < sizeof(it->name))
+		strcpy(it->name, GUARD_KEY_NAME);
+	if (Dtu_script_level != GUARD_LEVEL || (has_state && !restore))
+		return;
+	for (i = 0; i <= Highest_object_index; i++) {
+		object *o = &Objects[i];
+
+		if (o->type == OBJ_ROBOT && (o->dtu.m_1b0 & SB_SCRIPT) == GUARD_SCRIPT && !obj_dead(i)) {
+			guard = i;
+			if (o->contains_type == OBJ_MISC && o->contains_id == GOLD_KEY && o->contains_count > 0) {
+				o->contains_id = GUARD_KEY;
+				slog("guard key: obj %d carries MISC %d in place of MISC %d", i, GUARD_KEY, GOLD_KEY);
+			}
+		}
+		// a state of an older build: the key that the captain dropped lies
+		// on the floor (BEHOLDER has no Gold Key of its own)
+		else if (restore && o->type == OBJ_MISC && o->id == GOLD_KEY) {
+			o->id = GUARD_KEY;
+			n++;
+		}
+	}
+	if (n)
+		slog("guard key: %d Gold Keys on the floor of the state are MISC %d", n, GUARD_KEY);
+	// a state of an older build in which the captain no longer has his key
+	// (he gave it or he is dead) and the door is locked: one Gold Key of the
+	// player is that key
+	if (restore && guard_door_locked() && !dtu_char_has(OBJ_MISC, GUARD_KEY) && dtu_char_has(OBJ_MISC, GOLD_KEY) &&
+			(guard < 0 || Objects[guard].contains_count <= 0 || Objects[guard].contains_id != GUARD_KEY)) {
+		dtu_char_take(OBJ_MISC, GOLD_KEY, 1);
+		dtu_inventory_add(OBJ_MISC, GUARD_KEY, 1);
+		slog("guard key: the captain has no key and the door is locked: a Gold Key of the player is MISC %d", GUARD_KEY);
+	}
+}
+
+void dtu_script_guard_key_trigger(void)
+{
+	int i;
+
+	if (dtu_script_guard_key() < 0)
+		return;
+	for (i = 0; i < Dtu_num_triggers; i++) {
+		dtu_trigger *t = &Dtu_triggers[i];
+
+		if (t->seg == GUARD_DOOR_SEG && t->side == GUARD_DOOR_SIDE && t->need_item_class == OBJ_MISC && t->need_item_id == GOLD_KEY) {
+			t->need_item_id = GUARD_KEY;
+			slog("guard key: trigger %d (seg %d side %d) needs MISC %d", i, GUARD_DOOR_SEG, GUARD_DOOR_SIDE, GUARD_KEY);
+		}
+	}
 }

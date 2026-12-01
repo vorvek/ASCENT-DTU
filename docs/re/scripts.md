@@ -766,9 +766,15 @@ Settings (globals in dtuscript.c):
   guard, object 109), label 18 (string at offset 3180): while flags 4 and 5
   of the captain are clear (he gave no key) the answer to "Where's Xabash?"
   is a text of the port (`guard_key_text`) in place of "Use the key I gave
-  you to open it." Tests: questtest `beholder_guard_key_text`,
-  `beholder_guard_key_given`, `beholder_guard_key_orig`. `-origscript`
-  clears it.
+  you to open it." With the setting the door of Xabash (trigger 48,
+  segment 786 side 4) also has its own key, MISC 28 "Key to Xabash's
+  Chamber" (an unused Gold Key line, renamed in each level): the captain
+  carries it, his `GIVE MISC 27` gives it (`give_take`), and the trigger
+  needs it (`dtu_script_guard_key_trigger`, from the level rules of
+  dtutrig.c at the load and the restore). `guard_key_setup` (the setup of
+  the objects) brings a state of an older build over (docs/re/quests.md,
+  section 5). Tests: questtest `beholder_guard_key_*`, `beholder_gold_key_*`.
+  `-origscript` clears it.
 
 The records of the CD (gamedata/cd/DTU/GABE.RLH) and of the 1.3 install
 differ (`tools/script.py dis`, 2026-12-01): script 160 has 4405 bytes on
