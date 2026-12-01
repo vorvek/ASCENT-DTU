@@ -34,6 +34,7 @@
 #include "dtugame.h"
 #include "dtuobj.h"
 #include "dtusolid.h"	// ASCENT: the test command onobj
+#include "dtuopts.h"		// ASCENT: the test command improved
 #include "dtudisp.h"
 #include "dtutrig.h"
 #include "dtudragon.h"
@@ -4571,6 +4572,10 @@ static void run_command(char *cmd, char *value)
 	else if (!strcmp(cmd, "warp"))		dtu_script_test_warp(a, b);		// test: warp=LEVEL.SEG, the warp of statement DB
 	else if (!strcmp(cmd, "save"))		dtufe_test_save(a);				// test: save=SLOT, as Alt+F2 with no menu
 	else if (!strcmp(cmd, "load"))		dtufe_test_load(a);				// test: load=SLOT, as Alt+F3 with no menu
+	else if (!strcmp(cmd, "improved")) {		// ASCENT: test: improved=PJ, Improved physics P and Improved jump J (0 or 1) during the game, as the menu sets them
+		Dtu_improved_physics = (a / 10) != 0;
+		Dtu_improved_jump = (a % 10) != 0;
+	}
 	else if (!strcmp(cmd, "items") && a >= 0 && a <= Highest_segment_index) {	// test: items=SEG, the item objects of the segment
 		char list[400], *q = list;
 		int i;
