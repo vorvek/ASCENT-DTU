@@ -922,6 +922,7 @@ default, the option `-origobj` clears them):
 | `Dtu_fix_far_chase` | a creature with an awareness below 3 that is farther than 100.0 from the player is processed each half second, farther than 150.0 each second (0x1498B). In the port a creature gets its move only in a processed frame and loses half of its velocity on each reference frame, so a creature that chases from farther than 100.0 moves at about 1 unit in a second (CRYPTS, the Ogre2 at 130 from the player: 26 units in 30 s). Not verified: the speed of such a creature in the executable | a hostile creature that is active (activity 2) is processed on each frame. CRYPTS, the same test: the Ogre2 is at the player after 19 s. Options `-origobj`, `-origfarchase` |
 
 | `Dtu_fix_revive` | the death clears the regeneration bit (0x2A1D0), so a regenerating creature never gets up | the bit stays unless fire or acid took it, and the corpse gets up (0x1440C); option `-origrevive` |
+| `Dtu_fix_corpse_eclip` | an eclip texture of a model is one shared slot that 0x39A9D steps for all objects, so the eye of a dead beholder or spectator blinks | a dead creature draws each eclip of its model in the middle frame, the shut eye (D-199); option `-origcorpseeye` |
 
 `Dtu_idle_anim_near` (default 0, option `-idleanim`) leaves out the reset of
 step 20. `Dtu_creatures_attack` (default 1, option `-noattack`) is the attack
