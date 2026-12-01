@@ -95,6 +95,13 @@ int dtu_display_owns_key(int key);
 
 // Adds a text to the message box of the main screen.
 void dtu_display_add_message(char *text);
+// ASCENT: the number of the messages so far (a caller tests whether a step
+// wrote a message, dtuspell.c)
+extern int Dtu_display_messages;
+// ASCENT: 1 if text is the last message of the box (HUD_init_message drops
+// a message that is the same as the last one; some lines of the port go to
+// the box without it, dtuxp.c, dtuspell.c). 0 when the box is not active.
+int dtu_display_last_message(const char *text);
 // ASCENT: the color index (0x347A2, table 0x13B970) of the next message;
 // -1 (the default of most callers of the original) gives the color of
 // index 255. dtu_display_add_message uses it once.

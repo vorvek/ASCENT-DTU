@@ -140,6 +140,7 @@ typedef struct dtu_missile {
 	fix		light;					// ASCENT: lightcast of the missile (player_light of the spell, 0x56FF6), or -1: that of the weapon
 	ubyte		unlinked;				// ASCENT: +0x144 cleared (Lightning Bolt after a wall): the parent can be hit
 	short		level;					// ASCENT: the new gear (dtugear.h): the caster level of a missile that a Mirror Shield sent back, 0: that of the parent
+	int		volley;					// ASCENT: the cast of a spell missile (the missiles of one cast share it), 0: none. The combat log (Dtu_spell_volley)
 } dtu_missile;
 
 //------------------------------------------------------------------------

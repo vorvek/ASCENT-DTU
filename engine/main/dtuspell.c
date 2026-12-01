@@ -49,6 +49,8 @@
 #include "dtuxp.h"		// ASCENT: the cause of a kill in the session log
 #include "dtuhold.h"		// ASCENT: Dtu_fix_player_hold
 #include "dtugear.h"		// ASCENT: the Rod of Kelemvor of the new gear
+#include "dtudisp.h"		// ASCENT: the message box (box_line)
+#include "dtulog.h"		// ASCENT: the session log of the casts at the player
 
 void make_random_vector(vms_vector *vec);		// ai.c
 
@@ -1880,6 +1882,144 @@ int dtu_dex_missile_adjust(void)
 	return Dex_missile[dex < 1 ? 1 : dex > 19 ? 19 : dex];
 }
 
+// ASCENT: a line of 0x911AA (the damage of a spell) or of a missed spell
+// attack roll: straight to the message box, as 0x347A2 of 1.3. Two equal
+// lines both show (two missiles of one cast with the same damage);
+// HUD_init_message drops a line that is the same as the last one.
+static void box_line(char *line)
+{
+	if (line && line[0])
+		dtu_display_add_message(line);
+}
+
+// ASCENT: the one line of the missiles of a cast (dtuspell.h)
+int Dtu_spell_volley = 0;
+
+static struct {
+	int volley;					// the number of the cast, 0: no hit kept
+	fix time;					// the frame (GameTime) of the hits
+	int spell;
+	int caster, caster_sig;	// -1: no caster (a trap)
+	int target, target_sig;
+	int hits, misses, total;
+	char line[160];			// the 1.3 line of the first hit (one hit: its line)
+	char first[256];			// the numbers of the first hit (one hit: its verbose line)
+	char rolls[800];			// the numbers of each hit: " (1) ... (2) ..."
+} Volley;
+static int Volley_adds = 0;	// the number of hits kept so far (apply_spell tests whether a step wrote a line)
+
+static int volley_spell(int spell)
+{
+	// the spells of more than one missile (missile_count): the damage
+	// spells, and Color Spray and Confusion, whose missiles each roll a save
+	return spell == 4 || spell == 33 || spell == 34 || spell == 37 || spell == 6 || spell == 7;
+}
+
+// the spells whose missiles roll a save and deal no damage: the line of
+// the volley has the saves only
+static int volley_saves(int spell)
+{
+	return spell == 6 || spell == 7;
+}
+
+static int volley_merge(int spell,object *caster,object *target)
+{
+	return Dtu_spell_volley && Dtu_verbose_combat && volley_spell(spell) && ConsoleObject &&
+		(caster == ConsoleObject || target == ConsoleObject);
+}
+
+static object *volley_obj(int n,int sig)
+{
+	return (n >= 0 && n <= Highest_object_index && Objects[n].type != OBJ_NONE && Objects[n].signature == sig) ? &Objects[n] : NULL;
+}
+
+void dtu_spell_volley_flush(void)
+{
+	object *caster, *target;
+	int n = Volley.hits + Volley.misses;
+	char text[1000], line[200];
+
+	if (!Volley.volley)
+		return;
+	Volley.volley = 0;
+	caster = volley_obj(Volley.caster,Volley.caster_sig);
+	target = volley_obj(Volley.target,Volley.target_sig);
+	if (n <= 1 || volley_saves(Volley.spell)) {
+		if (n > 1) {
+			if (target) {
+				snprintf(text,sizeof(text),LT("%s, %d missiles:%s"),spell_name(Volley.spell),n,Volley.rolls);
+				dtu_xp_line_say(caster,target,text);
+			}
+			return;
+		}
+		box_line(Volley.line);
+		if (Volley.first[0] && target) {
+			snprintf(text,sizeof(text),"%s: %s",spell_name(Volley.spell),Volley.first);
+			dtu_xp_line_say(caster,target,text);
+		}
+		return;
+	}
+	if (target == ConsoleObject) {
+		const char *c = caster ? dtu_object_display_name(caster) : LT("a trap");
+
+		if (Volley.misses)
+			snprintf(line,sizeof(line),LT("%s cast %s on you: %d of %d missiles hit, %d damage."),c,spell_name(Volley.spell),
+				Volley.hits,n,Volley.total);
+		else
+			snprintf(line,sizeof(line),LT("%s cast %s on you: %d missiles, %d damage."),c,spell_name(Volley.spell),n,Volley.total);
+	}
+	else {
+		const char *t = target ? dtu_object_display_name(target) : "";
+
+		if (Volley.misses)
+			snprintf(line,sizeof(line),LT("You cast %s on %s: %d of %d missiles hit, %d damage."),spell_name(Volley.spell),t,
+				Volley.hits,n,Volley.total);
+		else
+			snprintf(line,sizeof(line),LT("You cast %s on %s: %d missiles, %d damage."),spell_name(Volley.spell),t,n,Volley.total);
+	}
+	box_line(line);
+	if (target) {
+		snprintf(text,sizeof(text),LT("%s, %d missiles:%s Total %d."),spell_name(Volley.spell),n,Volley.rolls,Volley.total);
+		dtu_xp_line_say(caster,target,text);
+	}
+	dtu_spell_log("spell: the %d missiles of '%s' on obj %d: %d hit, %d damage",n,spell_name(Volley.spell),Volley.target,
+		Volley.hits,Volley.total);
+}
+
+// A hit (or a miss) of a missile of the cast Dtu_spell_volley: its numbers
+// (the verbose combat log) and its 1.3 line wait for the end of the frame
+static void volley_add(int spell,object *caster,object *target,int hit,int dmg,const char *line)
+{
+	const char *t = dtu_xp_roll_take();
+	int n;
+
+	if (Volley.volley && (Volley.volley != Dtu_spell_volley || Volley.time != GameTime || Volley.spell != spell ||
+		 Volley.target != target-Objects || Volley.target_sig != target->signature))
+		dtu_spell_volley_flush();
+	if (!Volley.volley) {
+		memset(&Volley,0,sizeof(Volley));
+		Volley.volley = Dtu_spell_volley;
+		Volley.time = GameTime;
+		Volley.spell = spell;
+		Volley.caster = caster ? caster-Objects : -1;
+		Volley.caster_sig = caster ? caster->signature : 0;
+		Volley.target = target-Objects;
+		Volley.target_sig = target->signature;
+		snprintf(Volley.line,sizeof(Volley.line),"%s",line ? line : "");
+		snprintf(Volley.first,sizeof(Volley.first),"%s",t);
+	}
+	n = Volley.hits + Volley.misses + 1;
+	if (strlen(Volley.rolls) + strlen(t) + 8 < sizeof(Volley.rolls))
+		snprintf(Volley.rolls + strlen(Volley.rolls),sizeof(Volley.rolls) - strlen(Volley.rolls)," (%d) %s",n,t);
+	if (hit) {
+		Volley.hits++;
+		Volley.total += dmg;
+	}
+	else
+		Volley.misses++;
+	Volley_adds++;
+}
+
 // ASCENT: the attack roll of a spell (Dtu_fix_damage_save, Dtu_fix_melf_acid):
 // a d20 + bonus with thac0 against the armor class of the target (against
 // missiles when missile is 1) and its effects (dtu_hit_test_vs); a natural 1
@@ -1910,11 +2050,19 @@ static int spell_attack_hit(int spell,object *target,object *caster,int thac0,in
 			spell_name(spell),what,d20,bonus,dex,thac0,ac,hit ? "hit" : "miss");
 	}
 	if (!hit) {
+		char line[160];
+
+		line[0] = 0;
 		if (caster && caster->type == OBJ_PLAYER)
-			HUD_init_message("You miss %s with %s.",dtu_object_display_name(target),spell_name(spell));
+			snprintf(line,sizeof(line),LT("You miss %s with %s."),dtu_object_display_name(target),spell_name(spell));
 		else if (target->type == OBJ_PLAYER && caster)
-			HUD_init_message("%s misses you with %s.",dtu_object_display_name(caster),spell_name(spell));
-		dtu_xp_roll_say(caster,target);
+			snprintf(line,sizeof(line),LT("%s misses you with %s."),dtu_object_display_name(caster),spell_name(spell));
+		if (volley_merge(spell,caster,target))
+			volley_add(spell,caster,target,0,0,line);		// ASCENT: the one line of the cast (dtuspell.h)
+		else {
+			box_line(line);
+			dtu_xp_roll_say_spell(caster,target,spell_name(spell));
+		}
 	}
 	return hit;
 }
@@ -1960,6 +2108,8 @@ static fix spell_damage(int spell,object *target,object *caster,int level,int gr
 static fix spell_deal(int spell,object *target,object *caster,int level,int dmg,int save)
 {
 	fix dealt = 0;
+	char line[160];
+	int merge, quiet;
 
 	if (target->type == OBJ_PLAYER && (target->dtu.m_88 & DTU_FX_INVULNERABLE))
 		dmg = 0;		// 0x9178B
@@ -1979,26 +2129,56 @@ static fix spell_deal(int spell,object *target,object *caster,int level,int dmg,
 	if (target->type == OBJ_ROBOT)
 		dtu_spell_armor_hit(target,i2f(dmg));
 
+	// The line of 0x911AA. ASCENT: the damage functions write no line of
+	// their own here (Dtu_damage_quiet): 0x911AA takes the hit points itself
+	// and the port wrote "You hit ..." or "... hit You ..." as well.
+	line[0] = 0;
+	if (target->type == OBJ_ROBOT) {
+		if (caster && caster->type == OBJ_PLAYER)
+			snprintf(line,sizeof(line),LT("You cast %s on %s for %d damage."),spell_name(spell),dtu_object_display_name(target),dmg);
+	}
+	else if (caster == NULL || caster == target)
+		snprintf(line,sizeof(line),LT("You took %d damage."),dmg);
+	// ASCENT: 0x91978: spell 0 (Abjure of a creature) has the text of Cause
+	// Serious Wounds, and a trap (object type 13) its own text (0x9199F);
+	// the port wrote "%s cast %s on you" for both
+	else if (spell == 0)
+		snprintf(line,sizeof(line),LT("%s cast Cause Serious Wounds on you for %d damage."),dtu_object_display_name(caster),dmg);
+	else if (caster->type == OBJ_LIGHT)
+		snprintf(line,sizeof(line),LT("A trap hit you with %s for %d damage."),spell_name(spell),dmg);
+	else
+		snprintf(line,sizeof(line),LT("%s cast %s on you for %d damage."),dtu_object_display_name(caster),spell_name(spell),dmg);
+	merge = volley_merge(spell,caster,target);
+	if (merge) {
+		// ASCENT: the one line of the cast (dtuspell.h); a hit that kills
+		// writes it before the death
+		volley_add(spell,caster,target,1,dmg,line);
+		if (dmg > 0 && (target->type == OBJ_PLAYER ? dmg >= dtu_char_hit_points() : i2f(dmg) >= target->shields))
+			dtu_spell_volley_flush();
+	}
+
+	quiet = Dtu_damage_quiet;
+	Dtu_damage_quiet = 1;
 	if (target->type == OBJ_ROBOT) {
 		sound_at(spell_int(spell,"monster_hit_sound",-1),target->segnum,&target->pos,F1_0/2);
 		vclip_at(target->segnum,&target->pos,i2f(3),spell_int(spell,"monster_hit_vclip",-1));
-		if (caster && caster->type == OBJ_PLAYER)
-			HUD_init_message("You cast %s on %s for %d damage.",spell_name(spell),dtu_object_display_name(target),dmg);
+		if (!merge)
+			box_line(line);
 		if (dmg > 0)
 			dealt = dtu_damage_creature_direct(target,caster,i2f(dmg));
 	}
 	else {
 		if (dmg > 0)
 			dealt = dtu_damage_player_direct(target,caster,i2f(dmg));
-		if (caster == NULL || caster == target)
-			HUD_init_message("You took %d damage.",dmg);
-		else
-			HUD_init_message("%s cast %s on you for %d damage.",dtu_object_display_name(caster),spell_name(spell),dmg);
+		if (!merge)
+			box_line(line);
 	}
+	Dtu_damage_quiet = quiet;
 	dtu_spell_log("spell: '%s' level %d on obj %d %s: damage %d, done %d, hp now %d",spell_name(spell),level,
 		(int)(target-Objects),target_name(target),dmg,f2i(dealt),
 		target->type == OBJ_PLAYER ? dtu_char_hit_points() : f2i(target->shields));
-	dtu_xp_roll_say(caster,target);		// ASCENT: the verbose combat log (dtuxp.h)
+	if (!merge)
+		dtu_xp_roll_say_spell(caster,target,spell_name(spell));		// ASCENT: the verbose combat log (dtuxp.h)
 	return dealt;
 }
 
@@ -2823,7 +3003,10 @@ static int rule_save(int spell,object *target,object *caster,int T,int L)
 		return 0;
 	dtu_xp_roll_clear();
 	made = dtu_spell_save_from(target,DTU_SAVE_SPELL,caster);
-	dtu_xp_roll_say(caster,target);		// ASCENT: the verbose combat log (dtuxp.h)
+	if (volley_merge(spell,caster,target))
+		volley_add(spell,caster,target,made,0,"");		// ASCENT: the one line of the cast (dtuspell.h)
+	else
+		dtu_xp_roll_say_spell(caster,target,spell_name(spell));		// ASCENT: the verbose combat log (dtuxp.h)
 	return made;
 }
 
@@ -2843,8 +3026,16 @@ static int rule_reaches(int spell,object *target,int self,int T,int L,int mf)
 		return 0;
 	if ((fl & DTU_SR_LEVEL_CAP) && T > spell_amount(spell,L,ROLL))
 		return 0;
-	if ((fl & DTU_SR_STOPPED) && (target->dtu.m_88 & Spell_rule[spell].stopped_by))
+	if ((fl & DTU_SR_STOPPED) && (target->dtu.m_88 & Spell_rule[spell].stopped_by)) {
+		// ASCENT: a line when the player is the target or the caster (Shield
+		// stops Magic Missile; 1.3 has none). The lines of the missiles of a
+		// cast are the same, HUD_init_message keeps one.
+		int b = fx_bit(Spell_rule[spell].stopped_by);
+
+		if (Msg_show && b < 32 && Fx_expired[b])
+			HUD_init_message(LT("%s stops %s."),dtu_tr(Fx_expired[b]),spell_name(spell));
 		return 0;
+	}
 	return 1;
 }
 
@@ -2897,7 +3088,59 @@ static int globe_stops(int spell,int self)
 
 #define MIND_BLAST_SAVE		4		// the save against wands at -4 (Monstrous Manual)
 
+// ASCENT: the names of the effects that Dispel Magic ends on obj, with
+// commas ("" when none): the bits of fx_expire with a text, Deafness and
+// Feather Fall, and Mirror Image, the Minor Globe and the Spiritual Hammer
+static void dispel_names(object *obj,char *out,int size)
+{
+	int b, w = obj->dtu.m_88, n = obj->type == OBJ_PLAYER || obj->type == OBJ_ROBOT ? xfx_n(obj) : -1;
+	const char *name;
+
+	out[0] = 0;
+	for (b=0;b<32;b++) {
+		int mask = (b == 31) ? DTU_FX_VESTMENT : (1 << b);
+
+		if (!(w & mask) || b == 24 || b == 16 || b == 17)		// regeneration has no end; the two invisibilities below
+			continue;
+		name = Fx_expired[b] ? dtu_tr(Fx_expired[b]) : b == 4 ? LT("Deafness") : b == 7 ? spell_name(15) : NULL;
+		if (name)
+			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",name);
+	}
+	if (w & (DTU_FX_IMP_INVIS|DTU_FX_INVISIBLE))		// one name, as the end text (Fx_expired)
+		snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",dtu_tr(Fx_expired[16]));
+	if (n >= 0) {
+		if (Xfx[n].images > 0)
+			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_MIRROR_IMAGE));
+		if (Xfx[n].globe_end != 0)
+			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_MINOR_GLOBE));
+		if (Xfx[n].hammer_end != 0)
+			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_SPIRITUAL_HAMMER));
+	}
+}
+
+static fix apply_spell_rules(int spell,object *target,object *caster,int L);
+
+// ASCENT: the verbose combat log. A spell of a creature or a trap on the
+// player that wrote no line (no damage, no save, no effect text, no stop by
+// a protection: a target that has the effect already, Free Action against a
+// hold, the elf that resists Sleep, a counter of the cast at 0) gets the
+// line "SPELL: no effect.", so that each cast at the player has a result.
 static fix apply_spell(int spell,object *target,object *caster,int L)
+{
+	int lines = Dtu_display_messages, adds = Volley_adds;
+	fix dealt = apply_spell_rules(spell,target,caster,L);
+
+	if (Dtu_verbose_combat && ConsoleObject && target == ConsoleObject && caster != ConsoleObject && spell_ok(spell) &&
+		 !Player_is_dead && !Dtu_player_dead && lines == Dtu_display_messages && adds == Volley_adds) {
+		char text[96];
+
+		snprintf(text,sizeof(text),LT("%s: no effect."),spell_name(spell));
+		dtu_xp_line_say(caster,target,text);
+	}
+	return dealt;
+}
+
+static fix apply_spell_rules(int spell,object *target,object *caster,int L)
 {
 	int T, self = (target == caster), mf;
 	int rule_fx = (spell >= 0 && spell < N_SPELL_RULES) ? Spell_rule[spell].fx : 0;	// ASCENT: the effect of the line
@@ -3110,6 +3353,17 @@ static fix apply_spell(int spell,object *target,object *caster,int L)
 				say("%s can detect magic for %d minutes.",Msg_t,MINUTES(dur));
 			break;
 		case 13: case 55:	// Dispel Magic: all effects of the target end, no save
+			// ASCENT: a line with the effects that end (1.3 writes only the
+			// "... expired." lines of the player, and none for a creature)
+			{
+				char list[240];
+
+				dispel_names(target,list,sizeof(list));
+				if (list[0])
+					say("Dispel Magic cast on %s by %s ends: %s.",Msg_t,Msg_c,list);
+				else
+					say("Dispel Magic cast on %s by %s: no effect to end.",Msg_t,Msg_c);
+			}
 			fx_expire(target,1);
 			if (target->type == OBJ_PLAYER)
 				dtu_char_potions_end(1);		// 0x396B2(1)
@@ -3577,7 +3831,7 @@ static fix apply_spell(int spell,object *target,object *caster,int L)
 			Save_mod = MIND_BLAST_SAVE;
 			made = dtu_spell_save_from(target,DTU_SAVE_ROD,caster);
 			Save_mod = 0;
-			dtu_xp_roll_say(caster,target);
+			dtu_xp_roll_say_spell(caster,target,spell_name(spell));
 			if (made) {
 				if (target->type == OBJ_PLAYER)
 					HUD_init_message("You resist %s.",spell_name(spell));
@@ -3966,7 +4220,7 @@ fix dtu_spell_bolt_again(int spell, object *target, object *caster, int level, i
 		Dtu_spell_deal_saved = 1;
 		dtu_spell_log("spell: '%s' crosses obj %d %s again: the save is made again, no more damage (Dtu_fix_bolt_pass)",spell_name(spell),
 			(int)(target-Objects),target_name(target));
-		dtu_xp_roll_say(caster,target);
+		dtu_xp_roll_say_spell(caster,target,spell_name(spell));
 		return 0;
 	}
 	dtu_spell_log("spell: '%s' crosses obj %d %s again: the save fails, the other %d of the roll %d (Dtu_fix_bolt_pass)",spell_name(spell),
@@ -5218,6 +5472,23 @@ static int caster_missile_free(object *obj,int s,int *pass)
 // 0x91FDC, the part that sends the spell out: on the creature itself,
 // the cone of Burning Hands, or the missiles to the player. ASCENT: a
 // function, for the loop of 1.3 (creature_cast) and Dtu_caster_ai.
+// ASCENT: a creature casts a spell at the player: a line of the verbose
+// combat log ("Xabash -> Elflama: casts Magic Missile.") and a line of the
+// session log. 1.3 shows nothing before the result.
+static void cast_at_player(object *obj,int s,int L)
+{
+	char text[96];
+
+	if (!ConsoleObject || !obj)
+		return;
+	dtulog_event("Spell at the player: obj %d %s casts %s (%d) at level %d",(int)(obj-Objects),dtu_object_name(obj),
+		spell_ok(s) ? Spell_info[s].name : "?",s,L);
+	if (Dtu_verbose_combat) {
+		snprintf(text,sizeof(text),LT("casts %s."),spell_name(s));
+		dtu_xp_line_say(obj,ConsoleObject,text);
+	}
+}
+
 static void creature_spell_out(object *obj,int s,int L)
 {
 	int n = obj-Objects;
@@ -5227,6 +5498,10 @@ static void creature_spell_out(object *obj,int s,int L)
 	// around it (0x90CEF), else 0x8CFFF. No case of Prayer here: as TARGET
 	// it blesses the creature only.
 	if (spell_self(s) || s == 13 || s == 55) {
+		// ASCENT: the combat log: an area around the creature that acts on
+		// the others (Fear, Dispel Magic of 1.3)
+		if (spell_area(s) && ((rule_flags(s) & DTU_SR_SPARES_CASTER) || s == 13 || s == 55))
+			cast_at_player(obj,s,L);
 		if (Dtu_fix_haste_count)
 			self_cast_counters(s,L);		// ASCENT: 1.3 sets no counter here (Dtu_fix_haste_count)
 		if (spell_area(s))
@@ -5236,6 +5511,7 @@ static void creature_spell_out(object *obj,int s,int L)
 		cast_effects(s,obj);		// 0x91FDC: 0x8CAD3
 	}
 	else if (s == 4 && Dtu_fix_creature_burning_hands) {
+		cast_at_player(obj,s,L);		// ASCENT: the combat log
 		// ASCENT: Burning Hands of a creature as the cone of the player
 		// (Dtu_fix_creature_burning_hands, dtuspell.h), aimed at the player
 		vms_vector dir;
@@ -5250,6 +5526,8 @@ static void creature_spell_out(object *obj,int s,int L)
 		// turns to the player in the attack)
 		vms_vector dir, pos = obj->pos;
 		int seg, m, k, count = missile_count(s,L), pass = -1;
+
+		cast_at_player(obj,s,L);		// ASCENT: the combat log
 
 		if (s == 6)
 			color_spray_begin(obj);		// ASCENT: Dtu_fix_color_spray
@@ -5871,10 +6149,13 @@ static void caster_cast(object *obj,fix dist,int sees)
 	}
 	else if (s == DTU_SPELL_MIND_BLAST) {
 		Cai[n].power_time = GameTime + CAI_POWER_WAIT;
+		cast_at_player(obj,s,L);		// ASCENT: the combat log
 		mind_blast_cone(obj,L);
 	}
-	else if (s == DTU_SPELL_FLAME_STRIKE)
+	else if (s == DTU_SPELL_FLAME_STRIKE) {
+		cast_at_player(obj,s,L);		// ASCENT: the combat log
 		flame_strike(obj,ConsoleObject,L);
+	}
 	else
 		creature_spell_out(obj,s,L);
 	Cai[n].empty = caster_empty(obj,Caster_row_of[obj->id] - 1,L);

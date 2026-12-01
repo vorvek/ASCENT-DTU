@@ -465,6 +465,16 @@ const char *dtu_xp_roll_text(void)
 	return text;
 }
 
+const char *dtu_xp_roll_take(void)
+{
+	static char text[256];
+
+	roll_text(text, sizeof(text));
+	Keep_hit = 0;
+	dtu_xp_roll_clear();
+	return text;
+}
+
 // ASCENT: the attacker, the arrow and the target of a verbose line, and
 // its color (dtuxp.h)
 
@@ -507,7 +517,7 @@ int dtu_xp_line_prefix(object *attacker, object *target, char *shown, int shown_
 
 void dtu_xp_line_say(object *attacker, object *target, const char *text)
 {
-	char shown[96], logged[96], line[400];
+	char shown[96], logged[96], line[800];
 	int kind;
 
 	if (!text || !text[0])
@@ -522,20 +532,38 @@ void dtu_xp_line_say(object *attacker, object *target, const char *text)
 	else if (kind == DTU_XP_LINE_ON_PLAYER)
 		dtu_display_next_message_rgb(DTU_XP_COLOR_ON_PLAYER);
 	snprintf(line, sizeof(line), "%s%s", shown, text);
-	HUD_init_message("%s", line);
-	// a message that HUD_init_message drops (the same as the last one)
-	// leaves no color for the next message
+	// ASCENT: straight to the message box, as 0x347A2 of 1.3: each line is
+	// an event of its own, so two equal lines (two missiles with the same
+	// roll) both show; HUD_init_message drops a line that is the same as the
+	// last one and cuts a line at 149 characters (the rolls of a volley)
+	dtu_display_add_message(line);
 	dtu_display_next_message_color(-1);
 	snprintf(line, sizeof(line), "%s%s", logged, text);
 	dtu_char_log("message: %s", line);
 }
 
+// ASCENT: the name in front of the numbers of a spell (dtu_xp_roll_say_spell)
+static const char *Say_label = NULL;
+
 void dtu_xp_roll_say(object *a, object *b)
 {
-	char text[256];
+	char text[256], line[320];
 
-	if (Dtu_verbose_combat && ConsoleObject && (a == ConsoleObject || b == ConsoleObject) && roll_text(text, sizeof(text)))
-		dtu_xp_line_say(a, b, text);
+	if (Dtu_verbose_combat && ConsoleObject && (a == ConsoleObject || b == ConsoleObject) && roll_text(text, sizeof(text))) {
+		if (Say_label && Say_label[0]) {
+			snprintf(line, sizeof(line), "%s: %s", Say_label, text);
+			dtu_xp_line_say(a, b, line);
+		}
+		else
+			dtu_xp_line_say(a, b, text);
+	}
 	Keep_hit = 0;
 	dtu_xp_roll_clear();
+}
+
+void dtu_xp_roll_say_spell(object *a, object *b, const char *label)
+{
+	Say_label = label;
+	dtu_xp_roll_say(a, b);
+	Say_label = NULL;
 }

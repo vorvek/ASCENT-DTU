@@ -900,3 +900,90 @@ range; the duration there is 3 rounds + 1 a level.
   hand of its model is not tinted (the model has no submodel with the flag).
 - **Tests.** `tools/check_caster_ai.py`, part `hammer`.
 
+## 16. The combat log of the spells (2026-12-01)
+
+The report: Xabash cast Magic Missile (5 missiles of 1d4 + 1) at the player, and the
+message box seemed to show one damage roll; casts such as Dispel Magic seemed to be
+missing.
+
+**The damage was right.** Each missile is an object of its own and its hit runs
+0x8CFFF and 0x911AA once (measured: BEHOLDER, Xabash obj 106, the player 30.0 in front:
+five lines `damage: the player takes N from xabash` in one frame, 5, 5, 3, 3, 2).
+
+**What the box showed.** With the verbose combat log on, each missile wrote three
+lines: "Xabash hit You for 3 damage.", "Xabash cast Magic Missile on you for 3
+damage." and the verbose line: 15 lines for one cast in a box of 7, so the player saw
+the last two missiles. Without the verbose log, the two lines of a missile that has
+the same damage as the one before were dropped. The causes, all in the port:
+
+- 0x911AA takes the hit points of the target itself (the player:
+  `Players[Player_num].shields -= damage`; a creature: +0x6C) and writes its one line
+  with 0x347A2. It does not call the damage function 0x29A9C, whose "%s hit You for %d
+  damage." (0x2A54E) and "You hit %s for %d damage." (0x2A05F) belong to the weapon
+  hits. The port dealt the damage of a spell with `dtu_damage_player_direct` and
+  `dtu_damage_creature_direct` (0x29A9C), which wrote those lines too. Now
+  `spell_deal` sets `Dtu_damage_quiet` around them.
+- 0x347A2 (message_add) adds each text to the box. The port sent each text through
+  `HUD_init_message` of Descent 1, which drops a text that is the same as the last one
+  (the ring 0x4F31A of 1.3 does that, but 1.3 never draws that ring). The lines of
+  0x911AA, of a missed spell attack roll and the verbose lines now go to the box
+  directly, so two missiles with the same damage show two lines, as in 1.3. The other
+  texts keep the drop; the last text is now the last line of the box
+  (`dtu_display_last_message`), not the last text of the ring.
+- The line of 0x911AA for the player (0x91956 to 0x919D7, read in the instructions):
+  no caster or the player himself "You took %d damage."; spell 0 (the third argument,
+  EBX: Abjure of a creature) "%s cast Cause Serious Wounds on you for %d damage.";
+  a caster of object type 13 (a trap) "A trap hit you with %s for %d damage."; else
+  "%s cast %s on you for %d damage.". The port wrote the last text for the first two
+  cases too ("a trap cast Fireball on you"). Fixed.
+
+**One line for a cast** (a choice of the port, with the verbose combat log only). The
+missiles of one cast share a number (`dtu_missile.volley`, set at
+`dtu_create_missile` for the missile with the sound). The hits of one cast on one
+target in one frame make one line of the 1.3 kind and one verbose line with the
+numbers of each missile:
+
+    Xabash cast Magic Missile on you: 5 missiles, 18 damage.
+    Xabash -> Elflama: Magic Missile, 5 missiles: (1) Damage 1d4 4 +1 level = 5. (2) ...
+    Total 18.
+
+A missile that misses (the attack roll of Magical Stone and Minute Meteors) counts
+("3 of 5 missiles hit"); Color Spray and Confusion (one save for each missile, 1d4 + L
+missiles of Confusion) get the line of the saves. The spells: Magic Missile, Burning
+Hands as missiles, Magical Stone, Minute Meteors, Color Spray, Confusion. A hit that
+kills writes the line before the death. Without the verbose log each missile keeps its
+line of 1.3. Melf's Acid Arrows (one arrow, rounds in later frames), Lightning Bolt
+and Fireball are one roll for each target and keep their lines.
+
+**The spells that a creature uses on the player** (the lists of `dtucaster.h`, the
+table of 44 entries of 1.3 for the dragon, its hatchlings and `-origcasterai`, the
+touch spell of the lich, the traps), and the line of the result. "Cast" is the new
+verbose line "Xabash -> Elflama: casts SPELL." (`cast_at_player`, also in the session
+log as `Spell at the player`), for a missile, a cone, Flame Strike, the Mind Blast and
+an area around the creature that acts on others (Fear, Dispel Magic of 1.3):
+
+| Spell | Result before | Added |
+|---|---|---|
+| Magic Missile, Magical Stone, Minute Meteors, Burning Hands | the 0x911AA line of each missile, and "hit You" (port) | the line of the cast (above); no "hit You" |
+| Magic Missile on Shield | nothing | "Shield stops Magic Missile." (a stop by an effect, `rule_reaches`) |
+| Lightning Bolt, Fireball, Flame Strike, Melf's Acid Arrows, Abjure of a creature | the 0x911AA line, the save in the verbose line | the spell name in front of the numbers; no "hit You" |
+| Hold Person, Slow, Fear, Scare, Sleep, Confusion, Color Spray, Light | the text of 0x8CFFF on a failed save; the save in the verbose line with no spell name | the spell name in front of the save ("Fear: Save d20 13 vs 13: made.") |
+| any of them with no line (the effect is on already, Free Action, the elf against Sleep, the counter of the cast at 0, Haste of an enemy) | nothing | "Hold Person: no effect." (verbose log) |
+| Dispel Magic of 1.3 (an area of radius 60 around the creature) | "Shield expired." for each effect of the player with a text of 0x9002C; nothing for a creature | "Dispel Magic cast on You by Xabash ends: Free Action, Haste, Shield, Mirror Image." or "... no effect to end." (also for a creature, under the rule of 0x8CEAE) |
+| Mind Blast | "You resist Mind Blast." or the hold text | the cast line |
+| Protection From Evil, Minor Globe, Mirror Image | "%s stops %s.", "A mirror image takes the attack." | none |
+
+The caster AI gives Xabash and the other beholders Slow, Fear, Hold Person, Magic
+Missile and Lightning Bolt (`CL_BEHOLDER`), no Dispel Magic. The play log of the
+report (2026-12-01, 20:56) has for Xabash only the lines `Save of the player: Miedo`
+and `Ralentizar` (Fear, Slow) and the deaths: the session log had no line for a cast
+and none for a message, so it cannot show what Xabash cast. A Fear that fails holds the
+player and moves the view into a creature that flees (`dtu_fear_view_start`), and a failed Slow ends Haste ("Haste
+expired."): these may be the effects that looked like a Dispel Magic. The session log
+now has each cast at the player and each line of the message box (debug_logs.md).
+
+Tests: the BEHOLDER runs of `-chartest` (alone=106, goobjsee=106.30, a Knock to wake
+Xabash) with `-verbosecombat`, English and Spanish, a screenshot of the box;
+`castby=13.106` for Dispel Magic, `cast=20` and `castby=22.106` for "no effect",
+`spellby=33.106` with Shield, `-origcasterai` for Confusion and Color Spray, the
+player's Magic Missile at Xabash (armspell=33, fire) for the line of the player.

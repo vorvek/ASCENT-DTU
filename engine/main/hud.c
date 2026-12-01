@@ -305,7 +305,11 @@ void HUD_init_message(char * format, ... )
 			HUD_nmessages--;
 		}
 
-		if (last_message && (!strcmp(last_message, message))) {
+		// ASCENT: with the message box of the target game the last message
+		// is the last line of the box (a line of the port can go there
+		// without this function, dtudisp.h)
+		if (Dtu_display_active ? dtu_display_last_message(message) : (last_message && (!strcmp(last_message, message)))) {
+			Dtu_display_messages++;		// ASCENT: the line is in the box already (dtudisp.h)
 			HUD_message_timer = F1_0*3;		// 1 second per 5 characters
 			return;	// ignore since it is the same as the last one
 		}

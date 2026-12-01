@@ -311,6 +311,15 @@ int dtu_create_missile(vms_vector *dir, vms_vector *pos, int segnum, int parent,
 	m->spell = spell;
 	if (spell >= 0)
 		dtu_spell_template_used(weapon_type);		// 0x571B2: the template is magic
+	// ASCENT: the missiles of one cast (the first has the sound) share a
+	// number, for the one line of their hits in the combat log (dtuspell.h)
+	if (spell >= 0) {
+		static int next_volley = 0;
+
+		if (make_sound || next_volley == 0)
+			next_volley = next_volley >= 0x7fffff ? 1 : next_volley + 1;
+		m->volley = next_volley;
+	}
 	m->bounce = bounce;
 	m->pass_obj = -1;
 	{	// ASCENT: Dtu_fix_bolt_pass: no list of an earlier object with this number
@@ -471,7 +480,9 @@ static void missile_hit_wall(object *obj,vms_vector *point,vms_vector *wallnorm,
 			// dtu_spell_hit does for a missile that hits a body. The port
 			// passed caster_level(), which is 1 for the player: a Fireball of
 			// the player that hit a wall did 1d6 at each level.
+			Dtu_spell_volley = m->volley;		// ASCENT: the combat log of the cast (dtuspell.h)
 			dtu_spell_area(m->spell,&p,seg,parent,parent ? dtu_spell_object_level(parent,m->spell) : 1);
+			Dtu_spell_volley = 0;
 			return;
 		}
 	}
@@ -636,8 +647,11 @@ static void missile_hit_object(object *obj,object *other,vms_vector *point)
 			return;
 		}
 	}
-	else
+	else {
+		Dtu_spell_volley = (m->spell >= 0) ? m->volley : 0;		// ASCENT: the combat log of the cast (dtuspell.h)
 		spell_dealt = (spell >= 0) ? (m->level > 0 ? dtu_spell_hit_level(spell,other,parent,m->level) : spell_hit(spell,other,parent)) : 0;
+		Dtu_spell_volley = 0;
+	}
 	if (bolt && !again) {
 		bolt_hit *h = &bolt->hit[bolt->n++];
 

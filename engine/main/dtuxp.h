@@ -104,9 +104,16 @@ void dtu_xp_save(int d20, int need, int made);
 void dtu_xp_save_mod(int v, const char *tag);
 // The text of the reported numbers ("" when none).
 const char *dtu_xp_roll_text(void);
+// The same text, and the numbers are cleared (a missile of a volley keeps
+// its numbers for the one line of the volley, dtuspell.c).
+const char *dtu_xp_roll_take(void);
 // The line in the message log when the setting is on and the player is a or
 // b, then the numbers are cleared.
 void dtu_xp_roll_say(object *a, object *b);
+// The same with a name in front of the numbers (the spell of a damage roll,
+// a save or an attack roll): "Xabash -> Elflama: Fear: Save d20 4 vs 6:
+// failed."
+void dtu_xp_roll_say_spell(object *a, object *b, const char *label);
 
 // The shared form of a verbose line of an attack, a spell, a save or a
 // magic resistance roll: "ATTACKER -> TARGET: text" in the color of the
@@ -125,7 +132,9 @@ void dtu_xp_roll_say(object *a, object *b);
 int dtu_xp_line_prefix(object *attacker, object *target, char *shown, int shown_size, char *logged, int logged_size);
 // The message box line with the prefix and the color of the kind, and the
 // line "message: ..." of the -charlog file. Shows the text whether or not
-// the verbose setting is on: the caller tests Dtu_verbose_combat.
+// the verbose setting is on: the caller tests Dtu_verbose_combat. The line
+// goes to the box as 0x347A2 does (no drop of a line that is the same as
+// the last one, no cut at the 149 characters of HUD_init_message).
 void dtu_xp_line_say(object *attacker, object *target, const char *text);
 
 #endif

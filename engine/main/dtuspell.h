@@ -659,6 +659,18 @@ fix dtu_spell_hit_level(int spell, object *target, object *caster, int level);		
 // the target) and 1 when the target made its save for half. The missile
 // code clears them before the hit.
 extern int Dtu_spell_deal_full, Dtu_spell_deal_saved;
+// ASCENT: the combat log of the missiles of one cast (Magic Missile, Melf's
+// Minute Meteors, Magical Stone, Burning Hands as missiles). The missile
+// code sets Dtu_spell_volley to the number of the cast of the missile
+// (dtu_missile.volley) around its hit, else 0. With the verbose combat log
+// (Dtu_verbose_combat) the hits of one cast on one target in one frame make
+// one line of the 1.3 kind with the number of missiles and the total, and
+// one verbose line with the roll of each missile; one hit keeps its lines.
+// Without it each missile has its line of 1.3. dtu_spell_volley_flush()
+// writes the lines; the object frame calls it before the moves, and a hit
+// that kills calls it before the death.
+extern int Dtu_spell_volley;
+void dtu_spell_volley_flush(void);
 // ASCENT: Dtu_fix_bolt_pass: Lightning Bolt crosses again a target that
 // made its save at the earlier crossings, whose damage roll was full: a new
 // save; a failed one deals the other half. Sets Dtu_spell_deal_saved.

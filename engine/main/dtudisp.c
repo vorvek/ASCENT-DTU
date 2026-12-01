@@ -35,6 +35,7 @@
 #include "dtufile.h"
 #include "dtugame.h"
 #include "dtudisp.h"
+#include "dtulog.h"		// ASCENT: the session log of the message box
 #include "dtuobj.h"
 #include "dtuchar.h"
 #include "dtuspell.h"		// ASCENT: the spell list of the statistics screen
@@ -961,12 +962,24 @@ void dtu_display_next_message_rgb(int r, int g, int b)
 static char Desc_msg[101];				// ASCENT: the last message in the modes 3 and 6 (0x1BD69C)
 static int Desc_msg_on;
 
+int Dtu_display_messages = 0;
+static char Msg_last[160];		// ASCENT: the text of the last message (dtu_display_last_message)
+
+int dtu_display_last_message(const char *text)
+{
+	return Dtu_display_active && text && Msg_last[0] && !strncmp(Msg_last, text, sizeof(Msg_last) - 1);
+}
+
 void dtu_display_add_message(char *text)
 {
 	char work[1024], line[MSG_LENGTH], *word;
 	int max_w, sw, sh, aw, space_w, line_w, len, color;
 	char *p = text;
 
+	if (text && text[0]) {
+		Dtu_display_messages++;
+		snprintf(Msg_last, sizeof(Msg_last), "%s", text);
+	}
 	if (!Dtu_display_active || !GAME_FONT || !text) {
 		Msg_next_index = -1;
 		Msg_next_rgb = -1;
@@ -980,6 +993,7 @@ void dtu_display_add_message(char *text)
 		dtu_lang_sex_text(resolved);
 		p = text = resolved;
 	}
+	dtulog_box_message(text);		// ASCENT: the session log (dtulog.h)
 	// ASCENT: 0x34A83 to 0x34AD2: in the modes 3 and 6 the first 100
 	// characters of the message also go to the description bar (0x319FF),
 	// which the message box is not on

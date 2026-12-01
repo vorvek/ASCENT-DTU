@@ -3453,6 +3453,54 @@ id: port.you_came_back_from_the_beholder_caves_so
 en: You came back from the beholder caves, so you've earned a look at this. A storm wizard of Luskan paid a gambling debt with it. Every arrow you loose from it carries a bit of the storm. Fifteen thousand gold, and that's the price between friends.
 tr: Volviste de las cuevas del contemplador, así que te has ganado ver esto. Un mago de las tormentas de Luskan pagó con él una deuda de juego. Cada flecha que sueltas con él lleva un poco de la tormenta. Quince mil de oro, y es precio de amigos.
 
+id: port.s_cast_s_on_you_d_missiles_d_damage
+en: %s cast %s on you: %d missiles, %d damage.
+tr: %s te lanza %s: %d proyectiles, %d de daño.
+
+id: port.s_cast_s_on_you_d_of_d_missiles_hit_d_da
+en: %s cast %s on you: %d of %d missiles hit, %d damage.
+tr: %s te lanza %s: impactan %d de %d proyectiles, %d de daño.
+
+id: port.you_cast_s_on_s_d_missiles_d_damage
+en: You cast %s on %s: %d missiles, %d damage.
+tr: Lanzas %s sobre %s: %d proyectiles, %d de daño.
+
+id: port.you_cast_s_on_s_d_of_d_missiles_hit_d_da
+en: You cast %s on %s: %d of %d missiles hit, %d damage.
+tr: Lanzas %s sobre %s: impactan %d de %d proyectiles, %d de daño.
+
+id: port.s_d_missiles_s_total_d
+en: %s, %d missiles:%s Total %d.
+tr: %s, %d proyectiles:%s Total %d.
+
+id: port.dispel_magic_cast_on_s_by_s_ends_s
+en: Dispel Magic cast on %s by %s ends: %s.
+tr: Disipar Magia: objetivo %s, lanzador %s. Efectos terminados: %s.
+
+id: port.dispel_magic_cast_on_s_by_s_no_effect_to
+en: Dispel Magic cast on %s by %s: no effect to end.
+tr: Disipar Magia: objetivo %s, lanzador %s. Ningún efecto que terminar.
+
+id: port.s_no_effect
+en: %s: no effect.
+tr: %s: sin efecto.
+
+id: port.casts_s
+en: casts %s.
+tr: lanza %s.
+
+id: port.s_d_missiles_s
+en: %s, %d missiles:%s
+tr: %s, %d proyectiles:%s
+
+id: port.s_cast_cause_serious_wounds_on_you_for_d
+en: %s cast Cause Serious Wounds on you for %d damage.
+tr: %s te lanza Causar Heridas Graves: %d de daño.
+
+id: port.a_trap_hit_you_with_s_for_d_damage
+en: A trap hit you with %s for %d damage.
+tr: Una trampa te alcanza con %s: %d de daño.
+
 id: tbl.fix.arrows_3
 en: Arrows +3
 tr: Flechas +3

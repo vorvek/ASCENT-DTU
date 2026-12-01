@@ -23,11 +23,12 @@
 #define DTULOG_KEEP			20		// the number of logs that are kept
 #define DTULOG_MAX_MESSAGES	3000	// dtu_log() lines in one session
 #define DTULOG_MAX_WARNINGS	500	// Warning() and Int3() lines in one session
+#define DTULOG_MAX_BOX		10000	// ASCENT: message box lines in one session
 
 static int Log_on;
 static int Crash_quiet;
 static int Error_seen;
-static int N_messages, N_warnings;
+static int N_messages, N_warnings, N_box;
 
 static void log_exit(void)
 {
@@ -36,6 +37,8 @@ static void log_exit(void)
 	if (N_messages > DTULOG_MAX_MESSAGES || N_warnings > DTULOG_MAX_WARNINGS)
 		plat_log("Messages: %d of the data loaders, %d warnings (the log has the first %d and %d)",
 			N_messages, N_warnings, DTULOG_MAX_MESSAGES, DTULOG_MAX_WARNINGS);
+	if (N_box > DTULOG_MAX_BOX)
+		plat_log("Message box: %d lines (the log has the first %d)", N_box, DTULOG_MAX_BOX);
 	plat_log_close(Error_seen ? "exit after an error" : "normal exit");
 	Log_on = 0;
 }
@@ -107,6 +110,35 @@ void dtulog_message(const char *text)
 		log_utf8(text);		// ASCENT: Latin-1 names in UTF-8
 	else if (N_messages == DTULOG_MAX_MESSAGES + 1)
 		plat_log("More messages of the data loaders: not written (the count is at the end)");
+}
+
+// ASCENT: each message of the message box, as the player reads it
+void dtulog_box_message(const char *text)
+{
+	char buf[1100];
+
+	if (!Log_on || !text || !text[0])
+		return;
+	N_box++;
+	if (N_box > DTULOG_MAX_BOX)
+		return;
+	{
+		// the arrow of a verbose line (character 127 of the game font) is
+		// "->" in the log files, as in the -charlog file (dtuxp.c)
+		int i = 0;
+
+		i = snprintf(buf, sizeof(buf), "Message: ");
+		for (; *text && i < (int) sizeof(buf) - 3; text++) {
+			if (*text == 127) {
+				buf[i++] = '-';
+				buf[i++] = '>';
+			}
+			else
+				buf[i++] = *text;
+		}
+		buf[i] = 0;
+	}
+	log_utf8(buf);		// ASCENT: Latin-1 names in UTF-8
 }
 
 void dtulog_event(const char *format, ...)
