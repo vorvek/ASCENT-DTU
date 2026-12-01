@@ -217,14 +217,16 @@ the line. The fields are read by `dtu_name_gender()` and
 The room of a name in the list of the market: from x 66 to 6 pixels before
 the price, with the medium font of the front end (`FNTEMFM_`); about 200 to
 217 pixels, less for a higher price (docs/re/frontend.md, the row 0x85E06).
-`tools/check_desc.py` measures each translated item name and plural there
+`tools/check_desc.py` measures each item name and plural of the language there
 against the highest buy price of the item (Charisma 3 and the double price of
 game flag 107) and fails for one that does not fit; the row cuts a longer
 name. Spanish (2026-12-01): 24 names were made shorter for it (for example
 `Varita de Inmov. MV` for the Wand of Hold Undead, `Amuleto protector +3`,
 `Poción contra el fuego`); the description window says what the item does.
 The spell names (a scroll in the market) keep the names of the Manual del
-Jugador and are cut in the row.
+Jugador and are cut in the row. English has no catalog of names: the list
+has its own short names for the English names that do not fit
+(docs/re/frontend.md, the row 0x85E06).
 
 `lang_extract.py merge` copies both fields from the parts into
 `<code>.catalog` (and to the entries with the same English text, `dup`).

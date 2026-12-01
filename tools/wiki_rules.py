@@ -64,6 +64,20 @@ import gear_tables  # noqa: E402  (the new gear of ASCENT-DTU, engine/main/dtuge
 import port_tables  # noqa: E402  (the spells, icons, casters and dragon of the port)
 
 
+def market_short_names():
+    """The short names of the market list (Mk_short_names of
+    engine/main/dtufe_town.c, the setting of the list Dtu_market_row):
+    [(name, short name)]."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "engine", "main", "dtufe_town.c")
+    with open(path, encoding="latin-1") as f:
+        text = f.read()
+    i = text.index("Mk_short_names[] = {")
+    rows = re.findall(r'\{\s*"([^"]*)",\s*"([^"]*)"\s*\}', text[i:text.index("};", i)])
+    if not rows:
+        raise SystemExit("dtufe_town.c: no rows in Mk_short_names")
+    return rows
+
+
 # ---------------------------------------------------------------------
 # Readers
 
@@ -830,8 +844,8 @@ FIXES = [
     ("Dtu_fix_market_spell_line", "-origfe", "A bought scroll that goes into a spell book gets no sale line; "
      "in 1.3 that line sells for no gold (D-194)."),
     ("Dtu_market_row", "-origfe", "The list of the market shows \"*\" for a stock of 100 or more or with "
-     "no limit, and the names start right after the quantity, so long names fit; a name that still reaches "
-     "the price is cut. 1.3 writes the word \"many\" and starts the names after its width."),
+     "no limit, and the names start right after the quantity, so long names fit; a few long names have a "
+     "short form there, and a spell name that still reaches the price is cut. 1.3 writes the word \"many\" and starts the names after its width."),
     ("(port correction)", "none", "The market buys the scrolls of the item list, as 1.3 does (0x8770C); the "
      "port did not offer them before 2026-11-27."),
     ("(port correction)", "none", "Typed names (the character, a saved game) follow the keyboard layout of "
@@ -2647,7 +2661,9 @@ class Pages:
         out += ["## The market of Waterdeep", "",
                 "Each reward of Khelben adds goods to the market. The setting adds these to the goods of "
                 "the original game. \"Many\": the market has no limit of that good from then on (the list of the "
-                "market shows \"*\" for it).", "",
+                "market shows \"*\" for it). The list shows a shorter name for an item whose name does not "
+                "fit it: " + ", ".join("%s for the %s" % (short, name) for name, short in market_short_names())
+                + ". The description window shows the whole name.", "",
                 md_table(["When", "New goods"], srows), ""]
         out += self.bows_and_arrows()
         # gold and gems

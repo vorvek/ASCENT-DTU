@@ -429,8 +429,22 @@ before the left end of its price (`mk_name_room`; a longer name is cut and ends
 with "."). The test aid `fe_market_name_check` (-chartest desc,
 tools/check_desc.py) measures each item name and plural of the language with
 FNTEMFM_ against the room of the highest buy price (Charisma 3, game flag 107):
-a translated name that does not fit is a failure; an English name of 1.3 and a
-spell name (a scroll) are only reported, the row cuts them.
+a name that does not fit is a failure; a spell name (a scroll) is only
+reported, the row cuts it. An English name that does not fit has a short name
+of the list (`Mk_short_names`, `mk_list_name`; the inventory, the messages, the
+scripts and the description window keep the name):
+
+| Name (1.3 or port) | Name of the list |
+|---|---|
+| Short Sword of Quickness | Sword of Quickness |
+| Girdle of Hill Giant Strength | Hill Giant Girdle |
+| Potion of Hill Giant Strength | Hill Giant Potion |
+| Poshun uv Hil Gient Inteljuns | Poshun uv Gient Inteljuns |
+| Plate Mail of Fire Resistance | Fireproof Plate Mail |
+| Short Bow of Lightning +3 | Bow of Lightning +3 |
+
+The spell names cut in English: Rary's Mnemonic Enhancer, Cure Blindness or
+Deafness, Minor Globe of Invulnerability.
 The gold (0x85A3F): "%d" of P+0xDB, large font, hue 2, centered in
 (452,352) 166x25.
 
@@ -843,7 +857,7 @@ Settings (on by default, each corrects a defect of the executable):
 | `Dtu_fix_market_buy_stock` | dtufe_town.c | Accept takes the whole quantity from the line of the stock, also the items that the bag did not take (0x85458) | the items given |
 | `Dtu_fix_market_reward` | dtufe_town.c | a reward of Khelben adds no goods when `geldor.dat` does not exist (0x879A7, D-149) | the file is made from the first stock; a load, the market and a reward add the goods of each reward that the mission passed and that the stock does not hold (the trailer, docs/formats/misc.md) |
 | `Dtu_fix_market_spell_line` | dtufe_town.c | a bought scroll that goes into a spell list gets a sale line (0x85458, D-194) | no line |
-| `Dtu_market_row` | dtufe_town.c | a row shows "many" (TEX[701]; Spanish "muchos" or "muchas") for a stock of 100 or more or no limit, and the name starts after the width of that word; a long name runs over the price | "*"; the name starts after the widest quantity ("*" or two digits), and a name that reaches the price (6 pixels before it) loses its last letters and gets a "." (`mk_fit_name`). The Spanish names fit (`fe_market_name_check`, below). A request of the user (2026-12-01), not a defect |
+| `Dtu_market_row` | dtufe_town.c | a row shows "many" (TEX[701]; Spanish "muchos" or "muchas") for a stock of 100 or more or no limit, and the name starts after the width of that word; a long name runs over the price | "*"; the name starts after the widest quantity ("*" or two digits), and a name that reaches the price (6 pixels before it) loses its last letters and gets a "." (`mk_fit_name`). Six English names have a short name in the list; the Spanish names are short in the catalog (`fe_market_name_check`, below). A request of the user (2026-12-01), not a defect |
 | `Dtu_market_freedom` | dtufe_town.c | no Potion of Freedom (misc 78) in the first stock (0x13EB6C), one in the goods of reward 1 (0x13F6A0) | 2 Potions of Freedom in the first stock and after the goods of each reward (a request of the user, not a defect) |
 | `Dtu_fix_escape_load_waterdeep` | dtufe.c | a save of Waterdeep loaded from the ESC menu gives the character but the game goes on in the level (0x423E1) | the player is in Waterdeep |
 
