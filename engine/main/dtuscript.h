@@ -51,8 +51,21 @@ extern int Dtu_fix_script_daland;
 // 1 (default): BEHOLDER script 255 (the captain of the guard, object 109):
 // "Where's Xabash?" gets a line of the port while he has not given his key
 // (flags 4 and 5 clear); 1.3 says "Use the key I gave you" on every path.
-// -origscript clears it.
+// With the setting the door of Xabash (trigger 48, segment 786 side 4) also
+// has its own key, MISC 28 "Key to Xabash's Chamber" (dtuscript.c): the
+// captain carries it and gives it, and a Gold Key (MISC 27) of another level
+// does not open the door. -origscript clears it.
 extern int Dtu_fix_script_guard_key;
+// The misc number of the key of the door of Xabash, -1 with the setting off
+int dtu_script_guard_key(void);
+// dtuobj.c, the setup of a level: the name of the key (each level); in
+// BEHOLDER the captain carries it, and a state of an older build gets it
+// (a Gold Key on the floor, or one of the player when the captain no
+// longer has his key and the door is locked)
+void dtu_script_guard_key_setup(int has_state, int restore);
+// dtutrig.c, the level rules of BEHOLDER (load and restore): trigger 48
+// needs the key
+void dtu_script_guard_key_trigger(void);
 
 // 1: each statement and each event of the scripts is printed to stdout
 // (option -scriptlog).

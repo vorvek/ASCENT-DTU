@@ -44,12 +44,15 @@ END_SEQ = (r"end sequence: start \(0xA6786\), sword in seg 487, light obj \d+, s
            r"end sequence: 50 explosions, 50 sounds\s+end of the game: CREDITV1")
 
 
-def T(name, level, script, expect, reject=(), frames=400, dlg=ONES, extra=(), invuln=True, also=(), known=None):
+def T(name, level, script, expect, reject=(), frames=400, dlg=ONES, extra=(), invuln=True, also=(), known=None, before=None):
     """known: a regex of an error line of the level that is not the case of
     the test (it is reported elsewhere); such lines are left out of the
-    error test."""
+    error test. before: (script, frames, dlg, extra) of a first run in the
+    same user folder (a save made with other settings, as an older build);
+    the patterns are checked in the output of the second run."""
     return dict(name=name, level=level, script=script, expect=list(expect) + list(also), reject=list(reject),
-                frames=frames, dlg=dlg, extra=list(extra) + (["-invulnerability"] if invuln else []), known=known)
+                frames=frames, dlg=dlg, extra=list(extra) + (["-invulnerability"] if invuln else []), known=known,
+                before=before)
 
 
 # The quest order of the campaign. Each test names the script, trigger or
@@ -404,14 +407,40 @@ TESTS = [
     T("beholder_guard_key_text", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
       [r"reply 1 -> label 4\b", r"reply 1 -> label 12\b", r"the text of the port for gab\.255\.3180",
        r"dlg: speech \"He's in his bath chamber, just beyond that door\. And the key to that door stays with me\.\""],
-      [r"Use the key I gave you", r"give class 16 id 27"], frames=300, extra=["-noattack"]),
+      [r"Use the key I gave you", r"give class 16 id 2[78]"], frames=300, extra=["-noattack"]),
     # He gives the key at label 22 (flag 4): global flag 35 shows "How many
     # lives has that monster ruined?" (label 6, reply 4 to label 17), then
     # labels 20 and 22. The next talk keeps the line of 1.3.
     T("beholder_guard_key_given", "BEHOLDER", "1:gflag=35,20:talkscript=255,150:talkscript=255",
-      [r"reply 4 -> label 11\b", r"reply 1 -> label 16\b", r"give class 16 id 27 ",
+      [r"reply 4 -> label 11\b", r"reply 1 -> label 16\b", r"give class 16 id 28 ",
        r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
       [r"the text of the port for gab\.255\.3180"], frames=300, dlg="3,4,1,1,1,1,1,1,1,1", extra=["-noattack"]),
+    # The key of the door of Xabash (Dtu_fix_script_guard_key): trigger 48
+    # (segment 786 side 4) needs MISC 28, the Key to Xabash's Chamber, which
+    # the captain carries and gives. A Gold Key (MISC 27) of another level
+    # does not open the door (the wall keeps the lock bit 0x08); the key of
+    # the captain does (flags 0x12, the door opens). 1.3 (-origscript): the
+    # Gold Key opens it.
+    T("beholder_gold_key_door", "BEHOLDER", "2:give=16.27.1,5:goside=786.4,8:activate,30:wall=786.4",
+      [r"guard key: trigger 48 \(seg 786 side 4\) needs MISC 28", r"trigger: has item class 16 id 28: 0",
+       r"f30 +wall 786\.4: type 2 flags 0x18 "], [r"has item class 16 id 28: 1"], frames=40,
+      extra=["-noattack", "-triglog"]),
+    T("beholder_guard_key_door", "BEHOLDER", "1:gflag=35,4:obj=109,20:talkscript=255,80:goside=786.4,83:activate,120:wall=786.4",
+      [r"f4 +obj 109: .* contains 16\.28 x1", r"give: MISC 27 of script 255 is MISC 28", r"give class 16 id 28 ",
+       r"trigger: has item class 16 id 28: 1", r"take: 1 of entry \d+ 'Key to Xabash's Chamber'",
+       r"f120 +wall 786\.4: type 2 flags 0x12 "], frames=130, dlg="3,4,1,1,1,1", extra=["-noattack", "-triglog"]),
+    T("beholder_guard_key_drop", "BEHOLDER", "10:kill=109",
+      [r"drop: obj 109 shdleadg leaves type 16 id 28 count 1"], frames=20, extra=["-noattack", "-objlog", "guard_drop_obj.log"]),
+    T("beholder_gold_key_orig", "BEHOLDER", "2:give=16.27.1,5:goside=786.4,8:activate,60:wall=786.4",
+      [r"trigger: has item class 16 id 27: 1", r"f60 +wall 786\.4: type 2 flags 0x12 "], [r"guard key:"], frames=70,
+      extra=["-noattack", "-triglog", "-origscript"]),
+    # A save of an older build (here -origscript): the captain gave his key,
+    # a Gold Key (label 22), and the door is locked. At the load one Gold
+    # Key of the player becomes his key, and it opens the door.
+    T("beholder_guard_key_old_save", "BEHOLDER", "2:load=3,40:goside=786.4,43:activate,90:wall=786.4",
+      [r"a Gold Key of the player is MISC 28", r"trigger: has item class 16 id 28: 1",
+       r"f90 +wall 786\.4: type 2 flags 0x12 "], frames=100, extra=["-noattack", "-triglog"],
+      before=("1:gflag=35,20:talkscript=255,80:save=3", 100, "3,4,1,1,1,1", ["-noattack", "-origscript"])),
     T("beholder_guard_key_orig", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
       [r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
       [r"the text of the port for gab\.255\.3180"], frames=300, extra=["-noattack", "-origscript"]),
@@ -1241,6 +1270,9 @@ def main():
             continue
         user = os.path.join(logdir, t["name"] + "_user")
         os.makedirs(user, exist_ok=True)
+        if t["before"]:
+            bs, bf, bd, be = t["before"]
+            run_game(args, t["level"], bs, bf, bd, list(be) + ["-invulnerability"], user, logdir, t["name"] + "_before")
         code, text = run_game(args, t["level"], t["script"], t["frames"], t["dlg"], t["extra"], user, logdir, t["name"])
         problems = []
         if code not in (0,):

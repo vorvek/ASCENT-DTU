@@ -2910,6 +2910,12 @@ tr: Llave del carcelero
 gender: f
 plural: Llaves del carcelero
 
+id: tbl.fix.key_to_xabash_s_chamber
+en: Key to Xabash's Chamber
+tr: Llave de la cámara de Xabash
+gender: f
+plural: Llaves de la cámara de Xabash
+
 id: tbl.fix.spell_mirror_image
 en: Mirror Image
 tr: Imagen Múltiple

@@ -42,6 +42,7 @@
 #include "dtudisp.h"
 #include "dtuobj.h"
 #include "dtudragon.h"
+#include "dtuscript.h"		// ASCENT: the key of the door of Xabash
 #include "dtulich.h"
 #include "dtutrig.h"
 #include "dtustate.h"
@@ -1291,6 +1292,13 @@ void dtu_trig_state_rules(int level_index, int restore)
 		case 32:
 			if (Dtu_num_triggers > 33)
 				Dtu_triggers[33].on = Dtu_triggers[32].on = Dtu_triggers[26].on = 1;
+			break;
+		case 25:
+			// ASCENT: not in 1.3: the door of Xabash needs its own key
+			// (Dtu_fix_script_guard_key, dtuscript.h)
+			if (dtu_script_guard_key() < 0)
+				return;
+			dtu_script_guard_key_trigger();
 			break;
 		default:
 			return;

@@ -80,7 +80,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * The guildleader's cache in the thieves' guild opens.
 * Devlin's reward for the goblins works, and scripted pauses in conversations can be skipped.
 * Daland of the Temple of Myrkul talks while his curse holds him and greets you first, so his quest works without a Dispel Magic.
-* The captain of the guard of Xabash says "Use the key I gave you" only after he has given you his key.
+* The captain of the guard of Xabash says "Use the key I gave you" only after he has given you his key, and the door of Xabash opens only with that key (the Key to Xabash's Chamber), not with any Gold Key.
 * Some cutting room floor items found throughout the original code; a few messages, mostly. Also, a *healing ladder*.
 * The Shadow Thieves no longer attack you if you are a member of the guild.
 * The lone mind flayer of the Drow Stronghold hides the Scroll of the Illithids and drops it when it dies.
