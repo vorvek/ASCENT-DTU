@@ -775,6 +775,14 @@ Settings (globals in dtuscript.c):
   the objects) brings a state of an older build over (docs/re/quests.md,
   section 5). Tests: questtest `beholder_guard_key_*`, `beholder_gold_key_*`.
   `-origscript` clears it.
+- `Dtu_fix_script_xabash` (1): BEHOLDER script 254 (Xabash), label 13, the
+  answer to "Who did it?" after "I was holding a hostage..." (label 10 with
+  global flag 110): its END (0xF9F of the record of 4313 bytes, checked with
+  the text of the SAY at 0xF32) sets flag 2 of Xabash and makes him hostile,
+  as `SET flag2` of label 12 ("Sure.") does (`xabash_who_did_it`). 1.3 ends
+  the run with him at peace. Tests: questtest `beholder_xabash_who`,
+  `beholder_xabash_who_orig`, `beholder_xabash_scroll`. `-origscript`
+  clears it.
 
 The records of the CD (gamedata/cd/DTU/GABE.RLH) and of the 1.3 install
 differ (`tools/script.py dis`, 2026-12-01): script 160 has 4405 bytes on

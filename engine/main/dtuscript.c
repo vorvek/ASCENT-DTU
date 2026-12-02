@@ -220,6 +220,23 @@ int Dtu_fix_script_guard_key = 1;
 #define GUARD_KEY			28
 #define GUARD_KEY_NAME	"Key to Xabash's Chamber"
 #define GUARD_DOOR_SEG	786
+
+// ASCENT: BEHOLDER script 254, Xabash (object 106). With global flags 67 (a
+// member of the guild) and 110 (Meryth is out of her cage) "You're Xabash.
+// What do you want?" leads to label 10: "I was holding a hostage, a woman,
+// who now seems to be misplaced. I want the one who freed her dead." The
+// reply "Sure." (label 12) ends in "Did you think I didn't know who freed
+// my captive? Die!!" and SET flag2; the reply "Who did it?" (label 13) gets
+// "... Someone much like yourself... very much like yourself." and END, with
+// no flag, so the next talk asks the same again. 1 (default, a decision of
+// the user of 2026-12-02): the END of label 13 (0xF9F of the record of 4313
+// bytes) sets flag 2 as label 12 does, and he attacks. No new text. 0
+// (-origscript): the run ends with him at peace.
+int Dtu_fix_script_xabash = 1;
+#define XABASH_SCRIPT	254
+#define XABASH_SIZE		4313
+#define XABASH_WHO_SAY	0xF32
+#define XABASH_WHO_END	0xF9F
 #define GUARD_DOOR_SIDE	4
 
 // The anger byte (ai_local +0x00) and 0xA9418 are in dtuobj.c.
@@ -339,7 +356,7 @@ void dtu_script_init(void)
 	if (FindArg("-origscript"))
 		Dtu_fix_script_run_mode = Dtu_fix_script_wait = Dtu_fix_script_devlin = Dtu_fix_script_names = 0;
 	if (FindArg("-origscript"))
-		Dtu_fix_script_daland = Dtu_fix_script_guard_key = 0;
+		Dtu_fix_script_daland = Dtu_fix_script_guard_key = Dtu_fix_script_xabash = 0;
 	// 0xA6467: "gabe.rlh", the fourth letter is the language. The port
 	// has the English text.
 	Gab_rlh = dtu_load_file("GABE.RLH", &Gab_rlh_size);
@@ -942,6 +959,17 @@ static int obj_dead(int n)
 	if (o->type == OBJ_ROBOT && (o->ctype.ai_info.CURRENT_STATE == 7 || o->ctype.ai_info.GOAL_STATE == 7))
 		return 1;
 	return 0;
+}
+
+// ASCENT: Dtu_fix_script_xabash: the END of label 13 of script 254 (the
+// answer to "Who did it?") in the record of 1.3
+static int xabash_who_did_it(sc_run *r, int at)
+{
+	static const char said[] = "I am told that it was done by an adventurer.";
+
+	return Dtu_fix_script_xabash && (r->id & SB_SCRIPT) == XABASH_SCRIPT && r->size == XABASH_SIZE &&
+		at == XABASH_WHO_END && r->s[XABASH_WHO_SAY] == 0xCD &&
+		!memcmp(r->s + XABASH_WHO_SAY + 1, said, sizeof(said) - 1);
 }
 
 // ASCENT: Dtu_fix_script_daland: o runs script id 160 (Daland) and is held
@@ -2228,6 +2256,14 @@ static int sc_exec(sc_run *r)
 			break;
 		case 0xC8:
 		case 0xCC:								// 0xAB256
+			if (b == 0xC8 && o && xabash_who_did_it(r, at)) {
+				// ASCENT: Dtu_fix_script_xabash: he turns hostile, as SET
+				// flag2 does on the reply "Sure." (label 12)
+				o->dtu.m_1b0 |= SB_FLAG(2);
+				slog("set flag 2 of obj %d (Dtu_fix_script_xabash)", (int) (o - Objects));
+				if (!(o->dtu.m_1b0 & SB_FLAG(3)))
+					dtu_script_make_hostile(o);
+			}
 			exit_label(r);
 			return SC_DONE;
 		case 0xCD:								// 0xA8CBC
