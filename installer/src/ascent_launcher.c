@@ -748,7 +748,7 @@ static int io_file(void *ctx, const char *url, const char *path)
 static int io_run(void *ctx, const char *path, const char *args)
 {
 	const upd_result *r = ctx;
-	char dir[INST_PATH], setup[INST_PATH], name[200];
+	char dir[INST_PATH], top[INST_PATH], setup[INST_PATH], name[200];
 	char *argv[8], *out;
 	size_t len;
 	int ok;
@@ -763,8 +763,8 @@ static int io_run(void *ctx, const char *path, const char *args)
 	if (!ok)
 		return 0;
 	snprintf(name, sizeof(name), "ascent-dtu-%s-linux-x86_64", r->release.version);
-	inst_join(setup, sizeof(setup), dir, name);
-	inst_join(setup, sizeof(setup), setup, "setup.sh");
+	inst_join(top, sizeof(top), dir, name);
+	inst_join(setup, sizeof(setup), top, "setup.sh");
 	fflush(stdout);
 	{
 		pid_t pid = fork();

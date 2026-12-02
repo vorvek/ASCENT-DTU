@@ -150,7 +150,7 @@ install.
 
 ```sh
 cmake --preset release            # build-rel, Release, ASCENT_RELEASE=ON
-cmake --build --preset release    # ascent, ascent-import, ascent-content
+cmake --build --preset release    # ascent, ascent-import, ascent-content, ascent-launcher
 cmake --install build-rel --prefix build-rel/stage
 ```
 
@@ -306,8 +306,9 @@ Then it shows a summary and the free space, and asks once more. The steps:
 - The icon: `ascent-dtu.png` from `data/DTU.ICO` of the disc, made with `icotool`
   (package `icoutils`), `magick` or `convert` (ImageMagick). Without one of them the
   setup says so and makes no icon.
-- The launcher `PREFIX/ascent-dtu` starts the game in `~/.local/share/ASCENT-DTU`
-  (the folder of the player, where the screenshots then go). The setup links it as
+- The command `PREFIX/ascent-dtu` starts `ascent-launcher` in `~/.local/share/ASCENT-DTU`
+  (the folder of the player, where the screenshots then go): the check for a
+  new release (see "The launcher" below), then the game. The setup links it as
   `~/.local/bin/ascent-dtu` (root: `/usr/local/bin`) and says when that folder is not
   in `PATH`. The menu entry is `ascent-dtu.desktop` in
   `~/.local/share/applications` (root: `/usr/local/share/applications`).
@@ -339,6 +340,16 @@ There is no `ascent-content` for Linux: it uses WinHTTP and a Windows window. Th
 setup does its work with curl or wget, unzip and sha256sum, so it needs no second
 program. To add a pack later, run the setup again with the same folder.
 
+`setup.sh --update [--prefix DIR]` updates the program of an installation: it
+copies the program files of the new release (the game, the tools, the launcher,
+`setup.sh`, `content.ini`) and makes the command and the menu entry again. The
+game files (`data`), the packs (`hd`, `content`), `default.cfg` and the folder of
+the player stay; it asks for no disc and downloads nothing. It stops if the folder
+has no installation with its game files. To update by hand: download
+`ascent-dtu-<version>-linux-x86_64.tar.gz` of the new release, unpack it, and run
+`./setup.sh --update` in its folder. `ascent-dtu --update` does the same (see "The
+launcher").
+
 ### Build the release
 
 ```sh
@@ -365,7 +376,7 @@ checkout of the tag in `CMakeLists.txt`, to build without the download).
   has no libdecor or no PipeWire 0.3 package new enough for SDL3, and SDL3 is then
   built without them.
 - The build needs the packages of the Linux job of `.github/workflows/build.yml`.
-- The tarball has `ascent`, `ascent-import`, `setup.sh`, `content.ini`, `README.txt`
+- The tarball has `ascent`, `ascent-import`, `ascent-launcher`, `setup.sh`, `content.ini`, `README.txt`
   (`installer/linux/README.txt`), `LICENSE-PARALLAX.txt` and `LICENSE-SDL3.txt`. It has
   no game file and no original art: the icon is made from the disc at install time.
 - The CI job `linux` (GCC) runs the script and keeps the tarball as the build
@@ -506,6 +517,164 @@ server {
 `rsync -av gamedata/content/ server:/srv/ascent/content/`. nginx has no daily byte
 limit per address; a provider budget alert on the egress of the VM covers the cost.
 
+## The launcher
+
+`ascent-launcher` (`installer/src/ascent_launcher.c`) is new; the DOS game had a
+setup program for its settings (SETUP.EXE). The shortcuts of the setup program
+(Start menu, desktop) and the last page ("Play ASCENT-DTU") start it. `ascent.exe`
+still starts the game directly, with every option.
+
+Windows: a window (Win32, no DLL) with
+
+- the installed version ("Version 1.0-rc1"; a build without `ASCENT_VERSION` is a
+  "development build", which makes no check at start),
+- the line of a new release with the button "Update...", when the last check found
+  a release newer than the installed one,
+- the Improvements settings with their group "Restored and new content" (check
+  boxes) and the Graphics settings (lists), as in the menus of the game: the lines,
+  the groups, the order, the value names and the defaults come from the one table
+  of the settings, `DTU_OPT_TABLE` of `engine/main/dtuopts_table.h`, which also
+  feeds `dtuopts.c` (the keys of `ascent.cfg`) and the two menus of `dtufe.c`. With
+  the software renderer the Graphics lines that need the GPU are dark, as in the
+  game. The setting `KillXpMessage` (no menu) is not shown.
+- the language (English, Espanol): the line `Language=` of `ascent.cfg`. The texts
+  of the launcher change at once; they come from the catalog of the program
+  (`engine/lang/es_port.catalog`, the same as the game; `tools/lang_extract.py`
+  reads `ascent_launcher.c` and `dtuopts_table.h`),
+- "Check for updates at start (once a day)",
+- Play, "Check for updates" (opens `ascent-content`: the program and the packs),
+  Close.
+
+The settings: the launcher reads them as the game does (the defaults of the table,
+`default.cfg` of the installation, `ascent.cfg` of the player, out of range values
+clamped, the old key `ImprovedPathfinding`) and writes `ascent.cfg` only after a
+change, at Play or Close: each line of the file stays (the keys of the controls,
+unknown lines), the lines of the settings and `Language=` get the new values, and
+the settings that the file lacks are added. Then the game starts in the
+installation folder and the launcher closes.
+
+The check at start: at most once a day, when it is on. The state is
+`launcher.cfg` in the folder of the player (`CheckUpdates=1`, `LastCheck=<seconds
+since 1970>`, `Latest=<version>`, `LatestPage=<url>`; the game does not read it, and
+it does not write `ascent.cfg` so the game keeps no unknown key there). The
+launcher runs `ascent-content update-check` hidden in the background; a failure (no
+network, a refused request, an answer 403 or 429 of the rate limit of GitHub) shows
+nothing and does not count as a check, so the next start tries again. A found
+release stays in `Latest=`, so the line shows at each start until the update.
+
+Linux: SDL3 has no controls (buttons, check boxes, lists), and its only text
+function (`SDL_RenderDebugText`) draws ASCII with an 8x8 font, so the Spanish texts
+cannot be shown; a settings window needs a toolkit (GTK, Qt) or the font code of the
+game, a new dependency. The settings are in the menus of the game. The Linux
+launcher (the same file) makes the same check at start, once a day, with curl or
+wget (`--proto =https`, no shell), and when a newer release exists it shows a
+message box of SDL3 (the SDL3 of the game, linked statically) with the buttons Play,
+"Release page" (`SDL_OpenURL`) and "Do not check again", then starts the game in the
+folder of the player. The arguments that it does not know go to the game. Its
+options:
+
+| Option | |
+|---|---|
+| `--check` | prints the installed version and the newest release |
+| `--update` | downloads the Linux release, checks its size and SHA-256, unpacks it and runs its `setup.sh --update --prefix <this installation>` (in a terminal) |
+| `--updates on\|off` | the check at start |
+| `--pre` | with `--check`, `--update`: also pre-releases |
+| `--releases URL`, `--userdir DIR` | another list of releases (tests), another folder of the player (both systems) |
+
+## Program updates
+
+The program (the game, the tools, the launcher) comes from the GitHub releases of
+the repository `vorvek/ASCENT-DTU`. The content server keeps the content packs
+only. `releases_url` of the section `[update]` of `installer/content.ini` is the
+address: `https://api.github.com/repos/vorvek/ASCENT-DTU/releases?per_page=20`.
+
+The source, and what was verified by calling the API on 2026-12-02:
+
+- `GET /repos/vorvek/ASCENT-DTU/releases` answers 200 with `[]` (no release yet);
+  `GET .../releases/latest` answers 404. The latest endpoint skips drafts and
+  pre-releases, so the program reads the list and chooses by its own version order
+  (below). A client without a login gets no drafts.
+- Each asset of a release has `name`, `size`, `browser_download_url` and `digest`
+  (`"sha256:<hex>"`, made by GitHub at the upload). Checked with a public release
+  (`cli/cli` v2.106.0): the SHA-256 of the downloaded file equals the `digest`. The
+  download URL answers 302 to `release-assets.githubusercontent.com` (HTTPS).
+- Without a token the limit is 60 requests in an hour for each address
+  (`X-RateLimit-Limit: 60`). A check uses one request; no token is in the program.
+- Why not a line in `manifest.txt`: the owner would have to upload each setup
+  program to the content server, and a release on GitHub already gives the files,
+  the sizes and a SHA-256 that GitHub computes.
+
+The trust: HTTPS only (`upd_url_ok` of `update.c`; plain `http://` only to
+`127.0.0.1` and `localhost`, for the tests; WinHTTP and curl do not follow a
+redirect from HTTPS to HTTP). The SHA-256 and the size come from the release data of
+the API. The file is checked on the disk after the download and again after its
+rename; a file that fails is deleted and never runs. A release whose asset has no
+`digest` is not installed. This protects against a damaged or a changed download;
+it does not protect against a change of the release by someone who has the GitHub
+account, as for any download from the release page.
+
+The versions (`update.h`): `MAJOR.MINOR[.PATCH[.BUILD]]` with an optional
+pre-release `-alphaN`, `-betaN` or `-rcN`; a `v` in front of a tag is ignored. The
+order: 1.0-alpha1 < 1.0-beta1 < 1.0-rc1 < 1.0-rc2 < 1.0-rc10 < 1.0 < 1.0.1 < 1.1-rc1
+< 1.1. A tag that is not such a version is skipped. The choice: the newest release
+that is not a draft, has the file of the platform and is newer than the installed
+version. Pre-releases (the version or the GitHub flag) are offered when the
+installed version is a pre-release: a player of 1.0-rc1 gets 1.0-rc2, and then
+1.0; a player of 1.0 gets no 1.1-rc1 (`--pre` of `ascent-content` and the Linux
+launcher asks for them). No downgrade: an older release only with `ascent-content
+update-program --version V`.
+
+The files (the names must be exact, with the version of the tag without the `v`):
+
+| Platform | Asset |
+|---|---|
+| Windows | `ascent-dtu-setup-<version>.exe` |
+| Linux | `ascent-dtu-<version>-linux-x86_64.tar.gz` |
+
+Windows: `ascent-content update-program` (or the button "Update program" of its
+window) downloads the setup program to `%TEMP%\ASCENT-DTU-update`, checks it, and
+runs it with `/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1
+/RUNLAUNCHER=1 /DIR="<installation>" /LOG=...`, then ends. The setup program keeps
+the game files, the packs, `default.cfg` and the folder of the player (an update,
+see "The setup program"), closes the launcher and the game if they run (Restart
+Manager), and starts the launcher again. It uses the language and the tasks of the
+first install. The setup program is not code signed: Windows shows no prompt when
+`ascent-content` starts it (no user account control prompt for a per-user install,
+and a file that WinHTTP wrote has no mark of the web, so SmartScreen does not
+check it). A player who downloads it with a browser sees SmartScreen "Windows
+protected your PC" (unknown publisher; "More info", then "Run anyway").
+
+Tested (2026-12-02): `test_update` (ctest): the version order, the JSON of the API
+(nested objects, escapes, `null` digests, a 404 answer, an empty list), the choice,
+and the flow with local files (a good file runs; a changed byte, a wrong size, an
+http address and a missing digest do not run). On Windows, test setup programs of
+1.0-rc1 and 1.0-rc2 with another `APPID`, a local server (Python `http.server`) and a
+scratch installation: `update-check` found 1.0-rc2; a wrong digest gave exit 4 and
+deleted the file; then `update-program` ran the 1.0-rc2 setup program, which kept
+`data` (log: "Update: the game files ... stay") and left 1.0-rc2 installed. On Linux
+(WSL, Debian 13): the same with the launcher, the tarballs of 1.0-rc1 and 1.0-rc2
+and `setup.sh --update`.
+
+### The steps of a release
+
+1. Choose the version, for example `1.0-rc1`. The tag is `v` and the version:
+   `v1.0-rc1`. The version is in the program from the first release: the updater
+   compares it with the tags.
+2. Windows: `ASCENT_VERSION=1.0-rc1 sh installer/build.sh` makes
+   `build-rel/setup/ascent-dtu-setup-1.0-rc1.exe`. Keep `build-rel/ascent-symbols.exe`
+   and `build-rel/ascent.map`.
+3. Linux: run the workflow `build` by hand with the input version `1.0-rc1` (or
+   `ASCENT_VERSION=1.0-rc1 installer/build-linux.sh`) and take
+   `ascent-dtu-1.0-rc1-linux-x86_64.tar.gz` from the artifact.
+4. Make the release on GitHub with the tag `v1.0-rc1`; mark a release candidate as a
+   pre-release. Upload the two files with these names. Do not publish a draft that
+   the players should not get: a draft is not offered, a published release is.
+5. Check: `ascent-content update-check` of an older installation prints the new
+   release, and the asset page shows a `sha256:` digest for each file.
+
+Nothing goes to the content server for a program release. A new content pack is
+uploaded as before (Content packs).
+
 ## ascent-content
 
 The content tool is installed with the game ("ASCENT-DTU Content" in the Start menu).
@@ -521,6 +690,13 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
 - A download is checked against the size and the SHA-256 of the manifest. After an
   install, each file is checked against `_files.txt`. The state of an installed pack
   is `content/installed/<name>.txt` (version and file list).
+- The program: the line at the top shows the installed version and the newest
+  release (Program updates); "Update program" downloads, checks and runs its setup
+  program, then the window closes. `update-check [--pre]` prints `INSTALLED
+  <version>` and `RELEASE <version> <page> <file> <size>` or `NOUPDATE`;
+  `update-program [--pre] [--version V] [--no-launcher]` updates (exit 0 the setup
+  program runs, 2 no release or download failed, 3 no SHA-256 or not https, 4
+  SHA-256 mismatch, 5 cannot start). `--releases URL` gives another list (tests).
 - Exit status: 0 done, 1 usage, 2 download failed, 3 no such pack or no server
   address, 4 SHA-256 mismatch, 5 write error, 7 the pack is damaged.
 
@@ -563,7 +739,16 @@ the settings, `Language=` included; from then on the language is the player's ow
 write `default.cfg` (the language can be chosen in the options menu of the game). The
 uninstaller removes `default.cfg`.
 
-Command line: `/SOURCE=`, `/PATCH=`, `/CONTENTURL=`, and `/LANG=` (`english`,
+An update: when the installation folder has the game files (`data\DTU.MSN`) and no
+`/SOURCE=` is given, Setup keeps them: it skips the disc page and the import, and a
+pack that is installed (`content\installed\<pack>.txt`) is not downloaded again.
+The shortcuts start `ascent-launcher.exe` (The launcher); "Play ASCENT-DTU" on the
+last page starts it too. `/UPDATE=1` stops with "The folder ... has no installation
+of ASCENT-DTU to update." when the folder has no game files; `/RUNLAUNCHER=1` starts
+the launcher at the end, also in a silent install (both for the program update of
+`ascent-content`). `APPID` (ISCC `/DAPPID=`) gives the test builds another AppId.
+
+Command line: `/SOURCE=`, `/PATCH=`, `/CONTENTURL=`, `/UPDATE=1`, `/RUNLAUNCHER=1`, and `/LANG=` (`english`,
 `spanish`, `german`, `french`, `italian`), `/DIR=`, `/TASKS=` (`startmenu`,
 `desktopicon`, `hdtextures`, `hdmovies`, `langes`, `music`), `/VERYSILENT`,
 `/SUPPRESSMSGBOXES`, `/LOG=`.
