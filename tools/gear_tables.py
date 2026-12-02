@@ -94,8 +94,8 @@ def read():
                               _block(c, "Gear_arrows[DTU_GEAR_N_ARROWS]"))]
     g["market"] = [tuple(num(t) for t in m.group(1).split(","))
                    for m in re.finditer(r"\{([^{}]*)\}", _block(c, "Gear_market[][5]"))]
-    # the market rows of the class gear (the setting "Gear for single class
-    # mages and thieves", on by default)
+    # the market rows of the class gear (the setting "Single class mage and
+    # thief gear", on by default)
     g["class_market"] = [tuple(num(t) for t in m.group(1).split(","))
                          for m in re.finditer(r"\{([^{}]*)\}", _block(c, "Class_market[][5]"))]
     g["removed"] = [tuple(num(t) for t in m.group(1).split(","))

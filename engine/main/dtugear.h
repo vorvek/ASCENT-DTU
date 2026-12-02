@@ -188,8 +188,8 @@ int dtu_gear_lightning_bow(int misc);
 int dtu_gear_missile_extra(struct object *target, int weapon, int bow, int *acid, int *elec);
 
 //------------------------------------------------------------------------
-// ASCENT: the class gear, the setting "Gear for single class mages and
-// thieves" (Dtu_class_gear, on by default; ClassGear of ascent.cfg;
+// ASCENT: the class gear, the setting "Single class mage and thief gear"
+// (Dtu_class_gear, on by default; ClassGear of ascent.cfg;
 // -noclassgear, -noimprovements, -origitems and -origscript clear it for one
 // run). Not in 1.3. Aleena Paladinstar sells wands, scroll bundles, the
 // Pearls of Power and the Bracers of Defense AC2 to a single class mage;

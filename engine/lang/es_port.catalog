@@ -3346,9 +3346,9 @@ id: port.once_in_each_dungeon_level_ready_again_a
 en: Once in each dungeon level; ready again at the next level and after a rest.
 tr: Una vez en cada nivel de la mazmorra; lista otra vez en el siguiente nivel y tras un descanso.
 
-id: port.gear_for_single_class_mages_and_thieves
-en: Gear for single class mages and thieves
-tr: Equipo para magos y ladrones de una clase
+id: port.single_class_mage_and_thief_gear
+en: Single class mage and thief gear
+tr: Equipo para magos y ladrones puros
 
 id: tbl.fix.venom_arrows
 en: Venom Arrows

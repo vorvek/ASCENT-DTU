@@ -1368,6 +1368,173 @@ static void choice_step(fe_menu_item *m, int d, int wrap)
 	}
 }
 
+// ASCENT: new. The scrolling list of fe_menu, as that of newmenu_do3
+// (nm_scroll in newmenu.c): when the items are higher than the screen, the
+// list shows the items that fit and keeps the current item in view, with
+// the headings just above it and the text items just below it when they
+// fit. A triangle at the right edge shows that more items are above or
+// below; a click on it makes the first item past that edge the current one,
+// and the wheel moves the current item. A menu that fits is drawn as
+// before.
+#define FE_SCROLL_MAX	128		// the most items of a list that scrolls
+
+typedef struct fe_scroll {
+	int on;					// the items are higher than the box
+	int top;				// the first item shown
+	int list_top, list_bot;	// the rows of the items on the screen (list_bot excluded)
+	int box_x, box_y, box_w, box_h, border;
+	int base_y[FE_SCROLL_MAX];	// the y of each item with the list at its start
+	char *title;
+	// the check of each frame (fe_scroll_check), written to the log when
+	// the menu closes (fe_scroll_end)
+	int lines_out, cursor_out, too_wide, last_choice, last_y;
+	int last_item, reached_last;	// the last item that is not text, the cursor was on it
+} fe_scroll;
+
+#define FE_MARK_X(s)	((s)->box_x + (s)->box_w - 14)
+#define FE_MARK_ROWS	6
+
+static int fe_scroll_shown(fe_scroll *s, fe_menu_item *m)
+{
+	return !s->on || (m->y >= s->list_top && m->y + m->h <= s->list_bot);
+}
+
+static int fe_scroll_fits(fe_scroll *s, fe_menu_item *items, int top, int last)
+{
+	return s->base_y[last] + items[last].h - s->base_y[top] <= s->list_bot - s->list_top;
+}
+
+static void fe_scroll_init(fe_scroll *s, fe_menu_item *items, int n, int x, int y, int w, int h, int border, char *title)
+{
+	int i;
+
+	memset(s, 0, sizeof(*s));
+	s->box_x = x;
+	s->box_y = y;
+	s->box_w = w;
+	s->box_h = h;
+	s->border = border;
+	s->title = title;
+	s->last_choice = -1;
+	s->last_item = -1;
+	for (i = 0; i < n; i++)
+		if (items[i].type != FE_MI_TEXT)
+			s->last_item = i;
+	if (n < 1 || n > FE_SCROLL_MAX)
+		return;
+	for (i = 0; i < n; i++)
+		s->base_y[i] = items[i].y;
+	s->list_top = items[0].y;
+	// The items of a menu that fits end border + 15 pixels above the bottom
+	s->list_bot = y + h - border - 10;
+	s->on = items[n - 1].y + items[n - 1].h > s->list_bot;
+	s->top = -1;
+}
+
+// Scrolls the list so that item cur is shown.
+static void fe_scroll_to(fe_scroll *s, fe_menu_item *items, int n, int cur)
+{
+	int top, first, last, i;
+
+	if (!s->on)
+		return;
+	top = s->top < 0 ? 0 : s->top;
+	if (cur >= 0 && cur < n) {
+		first = last = cur;
+		while (first > 0 && items[first - 1].type == FE_MI_TEXT && fe_scroll_fits(s, items, first - 1, last))
+			first--;
+		while (last < n - 1 && items[last + 1].type == FE_MI_TEXT && fe_scroll_fits(s, items, first, last + 1))
+			last++;
+		if (top > first)
+			top = first;
+		while (top < cur && !fe_scroll_fits(s, items, top, last))
+			top++;
+	}
+	while (top > 0 && fe_scroll_fits(s, items, top - 1, n - 1))
+		top--;
+	if (top == s->top)
+		return;
+	s->top = top;
+	for (i = 0; i < n; i++)
+		items[i].y = s->base_y[i] - (s->base_y[top] - s->base_y[0]);
+}
+
+static int fe_scroll_marks(fe_scroll *s, fe_menu_item *items, int n)
+{
+	if (!s->on)
+		return 0;
+	return (s->top > 0 ? 1 : 0) | (fe_scroll_shown(s, &items[n - 1]) ? 0 : 2);
+}
+
+static void fe_scroll_draw_marks(fe_scroll *s, fe_menu_item *items, int n)
+{
+	int marks = fe_scroll_marks(s, items, n), r, cx = FE_MARK_X(s);
+
+	for (r = 0; r < FE_MARK_ROWS; r++) {
+		if (marks & 1)
+			fe_rect(cx - r, s->list_top + r, 2 * r + 1, 1, fe_hue(FE_HUE_7));
+		if (marks & 2)
+			fe_rect(cx - r, s->list_bot - 1 - r, 2 * r + 1, 1, fe_hue(FE_HUE_7));
+	}
+}
+
+// The item that a click at (mx, my) on a mark makes the current one, or -1.
+static int fe_scroll_mark(fe_scroll *s, fe_menu_item *items, int n, int mx, int my)
+{
+	int marks = fe_scroll_marks(s, items, n), i;
+
+	if (!marks || mx < FE_MARK_X(s) - 10 || mx > FE_MARK_X(s) + 10)
+		return -1;
+	if ((marks & 1) && my >= s->list_top - 4 && my < s->list_top + FE_MARK_ROWS + 4) {
+		for (i = s->top - 1; i >= 0; i--)
+			if (items[i].type != FE_MI_TEXT)
+				return i;
+	}
+	if ((marks & 2) && my >= s->list_bot - FE_MARK_ROWS - 4 && my < s->list_bot + 4) {
+		for (i = 0; i < n; i++)
+			if (items[i].type != FE_MI_TEXT && items[i].y + items[i].h > s->list_bot)
+				return i;
+	}
+	return -1;
+}
+
+// The check of a frame: an item drawn outside the box, an item that goes
+// into the right margin (the marks), the current item not shown.
+static void fe_scroll_check(fe_scroll *s, fe_menu_item *items, int n, int cur, int iw)
+{
+	int i, out = 0, wide = 0;
+
+	for (i = 0; i < n; i++) {
+		fe_menu_item *m = &items[i];
+		if (!fe_scroll_shown(s, m))
+			continue;
+		if (m->y < s->box_y || m->y + m->h > s->box_y + s->box_h - 3 || m->y + m->h > FE_H)
+			out++;
+		if ((m->type != FE_MI_TEXT || (m->text && m->text[0])) && m->x + (m->type == FE_MI_TEXT ? m->w : iw) > s->box_x + s->box_w - 15)
+			wide++;
+	}
+	if (out > s->lines_out)
+		s->lines_out = out;
+	if (wide > s->too_wide)
+		s->too_wide = wide;
+	if (cur >= 0 && cur < n) {
+		if (!fe_scroll_shown(s, &items[cur]) || items[cur].y + items[cur].h > s->box_y + s->box_h - 3)
+			s->cursor_out++;
+		s->last_choice = cur;
+		s->last_y = items[cur].y;
+		if (cur == s->last_item)
+			s->reached_last = 1;
+	}
+}
+
+static void fe_scroll_end(fe_scroll *s)
+{
+	if (s->lines_out || s->cursor_out || s->too_wide || FindArg("-fescript"))
+		dtu_log("Menu: \"%s\": box %d x %d, %s, cursor item %d at y %d, last item %d %s; lines outside the box %d, cursor outside the box %d, lines too wide %d\n",
+			s->title ? s->title : "", s->box_w, s->box_h, s->on ? "scrolls" : "fits", s->last_choice, s->last_y, s->last_item, s->reached_last ? "reached" : "not reached",
+			s->lines_out, s->cursor_out, s->too_wide);
+}
+
 int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, int box)
 {
 	grs_bitmap *box_bm = NULL;
@@ -1378,6 +1545,7 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 	fix rep_l = 0, rep_r = 0;
 	ubyte pal[768];
 	fe_seq *cursor = fe_seq_get(0);
+	fe_scroll sc;					// ASCENT: the scrolling list (fe_scroll_*)
 
 	// ASCENT: the text of the code in the language of the text (dtulang.h).
 	// The strings of the text file are translated already.
@@ -1445,6 +1613,7 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 	}
 	if (cur < 0 || cur >= n) cur = 0;
 	while (cur < n - 1 && items[cur].type == FE_MI_TEXT) cur++;
+	fe_scroll_init(&sc, items, n, x, y, w, h, border, title && title[0] ? title : subtitle);
 
 	if (box && Fe_screen_num >= 0)
 		box_bm = fe_febgnd(Screen_menu_bg[Fe_screen_num], pal);
@@ -1477,6 +1646,11 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 			} else if (k == KEY_UP || k == KEY_DOWN)
 				k = 0;
 		}
+
+		// ASCENT: in a list that scrolls the wheel moves the current item
+		// as Up and Down do
+		if (k == 0 && sc.on && Fe_wheel && editing < 0 && !Dtu_fe_original_input)
+			k = Fe_wheel > 0 ? KEY_UP : KEY_DOWN;
 
 		if (k == KEY_ESC)
 			result = -1;
@@ -1530,10 +1704,20 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 				choice_step(it, 1, 0);
 		}
 
+		// ASCENT: a click on a mark of the scrolling list makes the first
+		// item past that edge the current one
+		if (Fe_press && editing < 0 && (i = fe_scroll_mark(&sc, items, n, Fe_mx, Fe_my)) >= 0) {
+			cur = i;
+			Fe_press = 0;
+		}
+		fe_scroll_to(&sc, items, n, cur);
+
 		// the mouse: the item under the cursor becomes the current one
 		for (i = 0; i < n; i++) {
 			fe_menu_item *m = &items[i];
 			if (m->type == FE_MI_TEXT || Fe_mx < m->x || Fe_mx >= m->x + iw || Fe_my < m->y || Fe_my >= m->y + ih)
+				continue;
+			if (!fe_scroll_shown(&sc, m))		// ASCENT: out of the list
 				continue;
 			if (editing >= 0 && editing != i)
 				continue;
@@ -1585,6 +1769,8 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 		for (i = 0; i < n; i++) {
 			fe_menu_item *m = &items[i];
 			int hue = (i == cur && m->type != FE_MI_TEXT) ? FE_HUE_7 : FE_HUE_5;
+			if (!fe_scroll_shown(&sc, m))		// ASCENT: out of the list
+				continue;
 			if (m->disabled)
 				hue = i == cur ? FE_HUE_5 : fe_dark_hue();	// ASCENT
 			if (m->type == FE_MI_INPUT_MENU && editing != i) {
@@ -1620,9 +1806,12 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 					fe_rect(sx + 3, m->y + 5, 6, ih - 12, fe_hue(hue));
 			}
 		}
+		fe_scroll_draw_marks(&sc, items, n);		// ASCENT
+		fe_scroll_check(&sc, items, n, cur, iw);	// ASCENT
 		fe_set_cursor(cursor, 0);
 		fe_frame_end();
 	}
+	fe_scroll_end(&sc);		// ASCENT
 	if (box_bm)
 		gr_free_bitmap(box_bm);
 	key_text_mode(0);			// ASCENT
@@ -1708,7 +1897,7 @@ static struct { char *text; int *value; } Impr_switch[] = {
 	{ LN("The dragon Tamaramagil"), &Dtu_restored_dragon },	// dtudragon.h: DROW2, at the next load of the level
 	{ LN("New gear"),               &Dtu_new_gear },		// dtugear.h: the next level
 	{ LN("The phylactery of the lich"), &Dtu_lich_phylactery },	// dtulich.h: CLAN3, at the next load of the level
-	{ LN("Gear for single class mages and thieves"), &Dtu_class_gear },	// dtugear.h: at the next load of a level
+	{ LN("Single class mage and thief gear"), &Dtu_class_gear },	// dtugear.h: at the next load of a level
 	{ LN("Hidden curses"),          &Dtu_hidden_curses },	// dtuchar.h: the Cursed Scroll is a Magic Scroll until it is read
 };
 #define N_IMPR	((int) (sizeof(Impr_switch) / sizeof(Impr_switch[0])))
