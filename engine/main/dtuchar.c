@@ -129,6 +129,8 @@ int Dtu_fix_potion_frame = 1;
 int Dtu_fix_luck_coin = 1;
 int Dtu_fix_speed_items = 1;
 int Dtu_fix_cursed_scroll = 1;
+int Dtu_hidden_curses = 1;		// ASCENT: dtuchar.h
+static int Hidden_curses_arg = -1;	// -nohiddencurses and the others: 0 for this run
 int Dtu_fix_potion_class = 1;
 int Dtu_fix_creature_missile = 1;
 int Dtu_fix_bracers_ac = 1;
@@ -2216,6 +2218,35 @@ static void spell_on_player(int spell)
 		dtu_spell_cast_on(spell, ConsoleObject, ConsoleObject);
 }
 
+// ASCENT: "Hidden curses" (dtuchar.h)
+int dtu_char_hidden_curses_on(void)
+{
+	if (Hidden_curses_arg < 0)
+		Hidden_curses_arg = !FindArg("-nohiddencurses") && !FindArg("-noimprovements") && !FindArg("-origitems");
+	return Dtu_hidden_curses && Hidden_curses_arg;
+}
+
+int dtu_char_curse_hidden(int type, int id)
+{
+	return type == OBJ_MISC && id == DTU_CURSED_SCROLL && dtu_char_hidden_curses_on() &&
+		!dtu_script_gflag(DTU_CHAR_GF_CURSE_KNOWN);
+}
+
+void dtu_char_curse_names(void)
+{
+	int i;
+
+	for (i = 0; i < Dtu_n_inventory; i++) {
+		dtu_inv_item *e = &Dtu_inventory[i];
+		item_info *it = item_entry(e->type, e->id);
+
+		if (e->type == OBJ_MISC && e->id == DTU_CURSED_SCROLL && it) {
+			memset(e->name, 0, sizeof(e->name));
+			strncpy(e->name, dtu_item_shown_name(e->type, e->id, it->name), sizeof(e->name) - 1);
+		}
+	}
+}
+
 // 0x2FACC: the system shock of constitution 1 to 19
 static const ubyte System_shock[19] = { 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 95, 97, 99, 99 };
 
@@ -2550,16 +2581,42 @@ static int use_misc(dtu_inv_item *e)
 			{
 				ushort *a[6] = { &Dtu_char.base.strength, &Dtu_char.base.dexterity, &Dtu_char.base.constitution,
 					&Dtu_char.base.intelligence, &Dtu_char.base.wisdom, &Dtu_char.base.charisma };
+				// ASCENT: "Hidden curses" (dtuchar.h): the first read shows the
+				// curse, and each read says what it did. The rolls are the
+				// rolls of 1.3, in the same order.
+				int tell = dtu_char_hidden_curses_on(), old, lost;
+				char cast[256] = "", en[256] = "";
 
+				if (dtu_char_curse_hidden(OBJ_MISC, DTU_CURSED_SCROLL)) {
+					dtu_script_set_gflag(DTU_CHAR_GF_CURSE_KNOWN, 1);
+					dtu_char_curse_names();
+					HUD_init_message("The scroll is cursed!");
+					dtu_char_log("use: the Magic Scroll is a Cursed Scroll, global flag %d (Dtu_hidden_curses)", DTU_CHAR_GF_CURSE_KNOWN);
+				}
 				for (i = 0; i < u->n_spells; i++)
-					if (rand() % 2)
+					if (rand() % 2) {
 						spell_on_player(u->spells[i]);
-				if (rand() % 2)
+						snprintf(cast + strlen(cast), sizeof(cast) - strlen(cast), "%s%s", cast[0] ? ", " : "", dtu_spell_name(u->spells[i]));
+						snprintf(en + strlen(en), sizeof(en) - strlen(en), " %d", u->spells[i]);
+					}
+				if (tell && cast[0])
+					HUD_init_message("The curse casts on you: %s.", cast);
+				dtu_char_log("use: Cursed Scroll: spells%s", en[0] ? en : " none");
+				if (rand() % 2) {
 					for (i = 0; i <= Highest_segment_index; i++)
 						Automap_visited[i] = 0;
+					if (tell)
+						HUD_init_message("The curse wipes the map of this level from your memory.");
+					dtu_char_log("use: Cursed Scroll: the map is forgotten");
+				}
 				for (i = 0; i < 6; i++)
-					if (rand() % 2 && *a[i] > 0)
+					if (rand() % 2 && *a[i] > 0) {
+						old = *a[i];
 						*a[i] = rand() % *a[i] + 1;
+						if (tell && *a[i] < old)
+							HUD_init_message("The curse lowers your %s from %d to %d.", Text_string[683 + i] ? Text_string[683 + i] : "?", old, *a[i]);
+						dtu_char_log("use: Cursed Scroll: ability %d from %d to %d", i, old, *a[i]);
+					}
 				Dtu_char.pa.intelligence = Dtu_char.base.intelligence;
 				Dtu_char.pa.wisdom = Dtu_char.base.wisdom;
 				Dtu_char.pa.charisma = Dtu_char.base.charisma;
@@ -2570,6 +2627,8 @@ static int use_misc(dtu_inv_item *e)
 				// as whole points.
 				if (hp > 0)
 					dtu_damage_player(p, NULL, Dtu_fix_cursed_scroll ? i2f(rand() % hp) : (fix) (rand() % i2f(hp)));
+				lost = hp - dtu_char_hit_points();		// the damage has its own message ("You take %d damage.")
+				dtu_char_log("use: Cursed Scroll: %d of %d hit points lost", lost, hp);
 				HUD_init_message("You no longer think that reading the scroll was such a good idea...");
 			}
 			// ASCENT: 0x3817F jumps past the use up 0x39694: the scroll stays
@@ -4319,6 +4378,15 @@ static void run_command(char *cmd, char *value)
 	else if (!strcmp(cmd, "priestcheck"))	dtu_spell_priest_check();		// ASCENT: test, docs/audit/spells-priest.md
 	else if (!strcmp(cmd, "desc"))		dtu_desc_log_all(a);			// ASCENT: test, desc or desc=CASTER_LEVEL: the texts of the description window (dtudesc.h)
 	else if (!strcmp(cmd, "descitem"))	dtu_desc_open_item(a, b, 1, -1, 0);	// ASCENT: test, descitem=TYPE.ID opens the window
+	else if (!strcmp(cmd, "desctext")) {	// ASCENT: test, desctext=TYPE.ID writes the text of the window to the log
+		char t[1024], *q;
+
+		dtu_desc_item_text(a, b, 1, -1, 0, t, sizeof(t));
+		for (q = t; *q; q++)
+			if (*q == '\n')
+				*q = '|';
+		dtu_char_log("desc text %d.%d: %s", a, b, t);
+	}
 	else if (!strcmp(cmd, "descspell"))	dtu_desc_open_spell(a);			// ASCENT: test, descspell=SPELL opens the window
 	else if (!strcmp(cmd, "descxp")) {		// ASCENT: test, the next level window (dtuxp.h)
 		char t[512];
@@ -4865,6 +4933,7 @@ void dtu_char_level_start(void)
 	}
 	Dtu_player_portrait = Dtu_char.portrait;
 	sync_inventory();
+	dtu_char_curse_names();		// ASCENT: "Hidden curses" (dtuchar.h): the flag of a loaded save
 	spell_save_repair();
 	dtu_char_update();
 	dtu_spell_level_start();		// ASCENT: the slots left stay (dtuspell.c)

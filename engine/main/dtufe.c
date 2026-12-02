@@ -1709,6 +1709,7 @@ static struct { char *text; int *value; } Impr_switch[] = {
 	{ LN("New gear"),               &Dtu_new_gear },		// dtugear.h: the next level
 	{ LN("The phylactery of the lich"), &Dtu_lich_phylactery },	// dtulich.h: CLAN3, at the next load of the level
 	{ LN("Gear for single class mages and thieves"), &Dtu_class_gear },	// dtugear.h: at the next load of a level
+	{ LN("Hidden curses"),          &Dtu_hidden_curses },	// dtuchar.h: the Cursed Scroll is a Magic Scroll until it is read
 };
 #define N_IMPR	((int) (sizeof(Impr_switch) / sizeof(Impr_switch[0])))
 
@@ -1716,6 +1717,7 @@ static void impr_changed(fe_menu_item *it)
 {
 	if (it->buf_len >= 0 && it->buf_len < N_IMPR && Impr_switch[it->buf_len].value)
 		*Impr_switch[it->buf_len].value = it->value;
+	dtu_char_curse_names();		// ASCENT: "Hidden curses": the names of the item list
 }
 
 static void fe_improvements(void)
@@ -1747,6 +1749,7 @@ static void impr_menuset(int nitems, newmenu_item *items, int *last_key, int cit
 	for (i = 0; i < N_IMPR && i < nitems; i++)
 		if (Impr_switch[i].value)
 			*Impr_switch[i].value = items[i].value;
+	dtu_char_curse_names();		// ASCENT: "Hidden curses": the names of the item list
 }
 
 void dtufe_improvements_menu(void)
@@ -2373,6 +2376,7 @@ int fe_load_game(int in_game)
 	Fe_khelben_mission = (int) get_u32(b + SG_KHELBEN);
 	Fe_khelben_blurb = (int) get_u32(b + SG_KHELBEN + 4);
 	dtu_mission_read_save(path);			// ASCENT: the mission and global flags (dtuscript.c)
+	dtu_char_curse_names();		// ASCENT: "Hidden curses" (dtuchar.h): the names that follow the global flags
 	if (!between)
 		dtu_gear_pearl_keep();				// ASCENT: the level of the save: the Pearls of Power keep their state (dtugear.h)
 	fe_market_check_rewards();			// ASCENT: the stock of the rewards (Dtu_fix_market_reward)

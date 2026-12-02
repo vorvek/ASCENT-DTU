@@ -265,8 +265,21 @@ Piece of Turn Undead, the class of the player for the spell Strength.
 each item are the ones of its table line. The nine Spider Pieces have the
 same name but each has its own icon (188 to 196), so the player can tell
 them apart, and the window says what each one does. The Cursed Scroll has
-its own name in the table, so the window names its harm in one line. A quest
+its own name in the table, so the window names its harm. A quest
 item shows only that it is one, and a key only that it is a key.
+
+ASCENT: with "Hidden curses" (group "Restored and new content", on by
+default, `Dtu_hidden_curses` of `dtuchar.h`) the Cursed Scroll (misc 106,
+the scroll that Xabash gives) is a "Magic Scroll" whose window says only
+"Read it to release its magic." and "It cannot be dropped or sold.". The
+first read sets global flag 252 of the player record (saved with the game);
+from then on every copy has the name of 1.3 and the window gives each harm
+of the use with its chance (1 in 2 each): the five spells by name, the map,
+the abilities (for good, to a random value from 1 to the value), the hit
+points (up to all but one with `Dtu_fix_cursed_scroll`) and that it is not
+used up. With the setting off the window has the one line of before ("Harms
+you by chance: ..."). `check_desc.py` also checks the known form
+(`desc: item 16.106 known`).
 
 ## Text and language
 
@@ -315,4 +328,6 @@ the gender of the item ("Con magia.", "Al llevar: %s.", "Efecto: %s.").
   `--shots` also writes the longest item and spell texts in the 320x200
   interface in Spanish and in English.
 - The test commands `descitem=TYPE.ID` and `descspell=N` of `-chartest`
-  open the window.
+  open the window. `desctext=TYPE.ID` writes the text of an item to the
+  `-charlog` ("desc text TYPE.ID: line|line|...") without a window
+  (`tools/questtest.py`, the tests `beholder_magic_scroll*`).

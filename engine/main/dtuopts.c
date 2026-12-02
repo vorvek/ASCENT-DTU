@@ -23,6 +23,7 @@
 #include "dtuitemfix.h"	// ASCENT: Dtu_rulebook_items, Dtu_fix_item_names
 #include "dtuxp.h"		// ASCENT: Dtu_kill_xp_message, Dtu_max_hp_level_up
 #include "dtugear.h"		// ASCENT: Dtu_new_gear
+extern int Dtu_hidden_curses;		// ASCENT: dtuchar.h (that header needs the object headers)
 
 int Dtu_improved_physics = 1;
 int Dtu_improved_jump = 1;
@@ -104,6 +105,7 @@ static dtu_opt Opts[] = {
 	{ "RestoredDragon",      &Dtu_restored_dragon,      0, 1 },		// dtudragon.h
 	{ "LichPhylactery",      &Dtu_lich_phylactery,      0, 1 },		// dtulich.h
 	{ "ClassGear",           &Dtu_class_gear,           0, 1 },		// dtugear.h
+	{ "HiddenCurses",        &Dtu_hidden_curses,        0, 1 },		// dtuchar.h
 };
 #define N_OPTS	((int) (sizeof(Opts) / sizeof(Opts[0])))
 

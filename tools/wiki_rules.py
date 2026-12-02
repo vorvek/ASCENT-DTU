@@ -1187,6 +1187,8 @@ class Pages:
             "([[Encounters]]).",
             "- The phylactery of the lich: the wards of the lich Morik Stormhand are bound to an altar that "
             "you can break ([[Encounters]]).",
+            "- Hidden curses: a cursed item does not show its curse until you use it ([[Scrolls]], the "
+            "spoiler is in a fold).",
             "",
             "Some corrections of ASCENT that a player notices (all of them: [[Sources]]):",
             "",
@@ -1951,7 +1953,7 @@ class Pages:
         out += ["Potions, wands and scrolls have their own pages: [[Potions]], [[Wands]], [[Scrolls]].", "",
                 "## Notes", "",
                 "- Quest items cannot be dropped (\"You can't drop that.\"): the keys, the Spider Pieces, "
-                "the Spider Amulet, the Cursed Scroll and the other items of the quests.",
+                "the Spider Amulet, the scroll of Xabash and the other items of the quests.",
                 "- A stack that does not fit in your inventory: you take what fits, and the rest stays "
                 "on the floor. The original 1.3 game loses the rest; ASCENT corrects this.",
                 "- The 1.3 readme lists new items: Potion of Invisibility, Ring of Wizardry, Cloak of "
@@ -2037,8 +2039,13 @@ class Pages:
     def scrolls(self):
         rows = []
         for i in (102, 106, 126, 127):
-            rows.append(self.icon_row([self.O[i].name().strip(), " ".join(x for x in (SCROLLS[i], self.O[i].note()) if x)],
-                                      self.O[i]))
+            # "Hidden curses" (engine/main/dtuchar.h): the Cursed Scroll is a
+            # Magic Scroll until the first read; its effect is in a fold
+            name = HIDDEN_CURSE_NAME if i == 106 else self.O[i].name().strip()
+            row = self.icon_row([name, " ".join(x for x in (SCROLLS[i], self.O[i].note()) if x)], self.O[i])
+            if self.icons:      # the alt text of the icon has the name too
+                row[0] = row[0].replace('alt="%s"' % html.escape(self.O[i].name().strip()), 'alt="%s"' % name)
+            rows.append(row)
         self.count("Scrolls", len(rows))
         return "\n".join([
             "# Scrolls",
@@ -3501,13 +3508,18 @@ POTIONS = {
 }
 
 # 0x37A6A cases 0x66, 0x6A, 0x7F; misc 126 has no case
+# The name of misc 106 with "Hidden curses" (DTU_CURSE_HIDDEN_NAME, engine/main/dtuchar.h)
+HIDDEN_CURSE_NAME = "Magic Scroll"
 SCROLLS = {
     102: "USE: read its contents.",
-    106: "USE: the screen shakes, then each of these with a 50% chance: Confusion, Continual Light, "
-         "Scare, Hold Person and Fireball on you, the map forgotten, and each ability score set to a "
+    106: "USE: read it. Quest item. <details><summary>What it really does (spoiler)</summary>It is the "
+         "Cursed Scroll. The screen shakes, then each of these with a 50% chance: Confusion, Continual Light, "
+         "Scare, Hold Person and Fireball on you, the map forgotten, and each ability score set for good to a "
          "random value from 1 to its value. Then damage from 0 to your hit points - 1. Not used up. "
-         "Quest item. The original 1.3 game does less than half a point of damage; ASCENT corrects "
-         "this.",
+         "The original 1.3 game does less than half a point of damage; ASCENT corrects "
+         "this. The original also calls it Cursed Scroll from the start; with the setting \"Hidden curses\" "
+         "(on by default) it is a Magic Scroll with no word of the curse until you read one, and the "
+         "message log then tells what the curse did.</details>",
     126: "Quest item. Using it does nothing.",
     127: "USE: shows a clue. Quest item.",
 }

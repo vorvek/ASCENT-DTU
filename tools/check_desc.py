@@ -58,7 +58,9 @@ def run(args, name, extra, tmp):
 def check(out, name):
     """Returns the list of problems of one run."""
     bad = []
-    results = re.findall(r"^desc: (item|market|spell) ([0-9.]+) (ok|FAIL)(.*)$", out, re.M)
+    # "item N known": the text of the Cursed Scroll once the character knows the curse
+    # ("Hidden curses", engine/main/dtuchar.h)
+    results = re.findall(r"^desc: (item|market|spell) ([0-9.]+(?: known)?) (ok|FAIL)(.*)$", out, re.M)
     total = re.search(r"^desc: (\d+) texts, (\d+) failed", out, re.M)
     if not total:
         return ["%s: no summary line (did the run reach frame 5?)" % name]
@@ -69,7 +71,7 @@ def check(out, name):
     # (fe_market_name_check, engine/main/dtufe_town.c)
     for num, rest in re.findall(r"^desc: market row ([0-9.]+) FAIL: (.*)$", out, re.M):
         bad.append("%s: market row %s: %s" % (name, num, rest))
-    items = sum(1 for r in results if r[0] == "item")
+    items = sum(1 for r in results if r[0] == "item" and not r[1].endswith("known"))
     spells = sum(1 for r in results if r[0] == "spell")
     market = sum(1 for r in results if r[0] == "market")
     if items < 100 or spells < 50:
