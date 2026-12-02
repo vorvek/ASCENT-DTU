@@ -3468,9 +3468,19 @@ WEAPON_NOTES = {
         "another level. It can refuse to be dropped: on d18 above your Intelligence or d7 above your "
         "first class level. USE, for a Lawful Good character: Continual Light around you, Free Action "
         "and Protection From Evil, unless the quest has stopped it.",
+    # Not obtainable (checked 2026-12-02): no object or creature of a level
+    # file (the 1.3 .LV2 files included), no GIVE of a script (GABE.RLH of
+    # 1.3 and of the CD), no market stock or reward of Khelben, no starting
+    # item and no table of the new gear has weapon 54. The Flamesword of the
+    # story is misc 125 (a plot item that nothing gives) and the scenery
+    # "flamesword" (FLAME object 3, sword23.pof); weapon 54 has the picture
+    # and icon of the Bastard Sword +1 and no fire damage, so the files do
+    # not tie the two.
     54: "In the hand: Chill Touch, Resist Fire, Feather Fall, Free Action, Jump, Detect Magic, Haste, "
         "Improved Invisibility and Infravision with no end, and Find/Remove "
-        "Traps and Climb Walls 95%.",
+        "Traps and Climb Walls 95%. It is in the game files but the player cannot get it: no level, "
+        "shop, script or creature gives it. Possibly the Flame Sword, but the files do not tie it to "
+        "the Flamesword of the story, which is a separate quest item.",
     69: "Attacks twice as fast while it is in the hand: a swing of 0.5 s. It is no Haste: you do not "
         "move faster, and with Haste the swing stays 0.5 s. The original 1.3 game gives it no power; "
         "ASCENT corrects this.",

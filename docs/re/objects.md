@@ -1553,6 +1553,19 @@ to 8; the audit of each item id is [gear.md](../audit/gear.md). (Code)
   and cleared by 0xB0A98 when the item goes.
 - The Sword of W'hin in the hand sets Find/Remove Traps and Climb Walls to
   250 (95 after the limit) and gives 9 better armor class.
+- **V** The player cannot get the Sword of W'hin (`$WEAPON` 54 in each of
+  the 46 tables with weapon lines; checked 2026-12-02). No object of the 35
+  level files (the 1.3 `.LV2` files in place of their `.LVL`) is weapon 54
+  or holds it (`contains`), no `$MONSTER` line has `weapon_type=54`, no
+  script gives it (no `GIVE WEAPON 54` in the GABx files of 1.3 or in the
+  GABE of the CD), and the stock of `THESTORE.1`, the rewards of Khelben
+  (0x13F6A0, frontend.md 6a), the first items of the classes and the tables
+  of the new gear of the port do not have it. Its line has the picture and
+  icon of the Bastard Sword +1 (`genswdbs.bbm`, icon 18), value 0 and 5d50
+  damage with no fire. Nothing in the files ties it to the Flamesword of the
+  story: that is `$OBJECT` 125 "Flamesword" (a plot item with
+  `flamswrd.bbm`, which no level or script gives either) and the scenery
+  line 20 "flamesword" (`sword23.pof`, FLAME object 3).
 - Potion timers: 0x396B2 each frame. The four timers of intelligence, Hill
   Giant Strength, Dragon's Blood and Agility are saved as seconds left
   (0xBA87E) and loaded as now + seconds (0xBA911). The Potion of Luck sets
