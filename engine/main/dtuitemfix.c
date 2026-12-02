@@ -32,6 +32,7 @@ static const dtu_item_name_fix Name_fixes[] = {
 	{ M, 66, "Black Key", "Black Gem Key", "the first of the three lines 66 to 68; 67 and 68 are Black Gem Key" },
 	{ W, 41, "Club+1", "Club +1", "the other magic weapons have a space before the bonus" },
 	{ M, 127, "thief scroll", "Thief Scroll", "small letters and two spaces at the end" },
+	{ A, 46, "Elven Cloak", "Cloak of Invisibility", "it makes the wearer invisible; the name was too close to the Cloak of Elvenkind (43)" },
 };
 #define N_NAME_FIXES	((int) (sizeof(Name_fixes) / sizeof(Name_fixes[0])))
 

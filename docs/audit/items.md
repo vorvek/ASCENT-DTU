@@ -102,6 +102,7 @@ line numbers of the table section.
 | N5 | `$OBJECT` 66 | Named "Black Key". Lines 67 and 68 of the same key group are "Black Gem Key". | The table lines 27 to 71: groups of three with one name. | none | N: "Black Gem Key" |
 | N6 | `$WEAPON` 41 | Named "Club+1". Every other magic weapon has a space before the bonus. | The table line. | none | N: "Club +1" |
 | N7 | `$OBJECT` 127 | Named "thief scroll" with small letters and two spaces at the end. | The table line. | none | N: "Thief Scroll" |
+| N8 | `$ARMOR` 46 | Named "Elven Cloak". Worn, it gives Invisibility (item bit 13). Line 43 "Cloak of Elvenkind" gives Hide In Shadows 95: two names for two different cloaks that read as one. | 0xAFB55, 0xAFF54 (bit 13), 0xB08A8. | none: a name for the effect | N: "Cloak of Invisibility" (a decision of the user, 2026-12-02) |
 | R1 | `$WEAPON` 28 Warhammer | The table says 3d10; the fixup writes 1d4+1 (0x1AFC5). | 0x1A344. | PHB p. 95, Table 44: warhammer 2 gp, 1d4+1. | none: 1.3 has the rulebook value |
 | R2 | `$WEAPON` 40 Warhammer +1 | The table says 1d6+1; the fixup writes 1d4+2, +1 to hit. | 0x1A344. | PHB p. 95; DMG p. 189, Table 109. | none |
 | R3 | `$WEAPON` 29 Club, 41 Club +1 | The tables say 1d4+1 and 1d4+2; the fixup writes 1d6 and 1d6+1 (+1 to hit). | 0x1A344. | PHB p. 94, Table 44: club 1d6. | none |

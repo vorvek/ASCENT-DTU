@@ -2756,6 +2756,12 @@ tr: Capa de Lathander
 gender: f
 plural: Capas de Lathander
 
+id: tbl.fix.cloak_of_invisibility
+en: Cloak of Invisibility
+tr: Capa de invisibilidad
+gender: f
+plural: Capas de invisibilidad
+
 id: tbl.fix.ring_of_wizardry
 en: Ring of Wizardry
 tr: Anillo de hechicería
