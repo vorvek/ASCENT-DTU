@@ -5740,6 +5740,7 @@ static void creature_choose(object *obj,fix dist)
 #define CAI_POOL_LEVEL	4			// the points of a fight: this many for each caster level at least
 #define CAI_THROW		i2f(3)		// Spiritual Hammer of a creature: from a throw to the next (two in a round)
 #define CAI_SHIFT		i2f(2)		// a step to the side: after 2 choices with a free line and no usable spell
+#define CAI_SHIFTS		2			// after this many steps to the side with no cast it walks to the player
 #define MIND_BLAST_REACH	i2f(120)	// 60 feet
 #define MIND_BLAST_COS		61000		// the cone: about 21 degrees to each side of its axis
 
@@ -5761,6 +5762,8 @@ static struct {
 	int		blocked;		// choices in a row with a line to the player and no free way for a missile
 	int		globed;			// a Minor Globe of the player stops each spell that the caster could cast
 	fix		shift_end;		// it steps to the side until this time
+	fix		chill_next;		// Chill Touch: the next touch that chills, 0 at once
+	int		shifts;			// the steps to the side since its last cast
 } Cai[MAX_OBJECTS];
 
 static void caster_table_read(void)
@@ -5806,7 +5809,7 @@ static int caster_empty(object *obj,int row,int L)
 	int n = obj-Objects;
 
 	for (;e->spell != 255;e++)
-		if (!(e->flags & (CS_BUFF|CS_HEAL)) && caster_has(e,L) && caster_cost(e) <= Cai[n].pool[caster_book(e->spell)])
+		if (!(e->flags & (CS_BUFF|CS_HEAL|CS_TOUCH)) && caster_has(e,L) && caster_cost(e) <= Cai[n].pool[caster_book(e->spell)])
 			return 0;
 	return 1;
 }
@@ -5896,6 +5899,7 @@ static void caster_fight_start(object *obj,int row,int L)
 		Cai[n].pool[b] = p;
 	}
 	Cai[n].fight = 1;
+	Cai[n].shifts = 0;
 	Cai[n].spell = -1;
 	Cai[n].anim = 0;
 	Cai[n].next = GameTime + F1_0/2 + (rand() % 16) * (F1_0/16);
@@ -5940,6 +5944,8 @@ static int caster_weight(object *obj,const caster_spell *e,int L,fix dist,int se
 		return 0;
 	if (e->flags & CS_SELF)		// Spiritual Hammer: one cast, then the throws
 		return dtu_spell_hammer_on(obj) ? 0 : w;
+	if (e->flags & CS_TOUCH)		// Chill Touch: for the touches of a melee
+		return ((obj->dtu.m_88 & DTU_FX_CHILL_TOUCH) || !dtu_caster_touches(obj) || dist > dtu_caster_touch_reach(obj)) ? 0 : w;
 	if (dtu_spell_globe(pl) && globe_stops(s,0)) {
 		Weight_globe = 1;
 		return 0;
@@ -6004,7 +6010,7 @@ static int caster_weight(object *obj,const caster_spell *e,int L,fix dist,int se
 	}
 	// a spell that flies as a missile: the player must be the first body on
 	// its way
-	if (!(e->flags & CS_CLOSE) && s != DTU_SPELL_MIND_BLAST && s != DTU_SPELL_FLAME_STRIKE && !spell_self(s)) {
+	if (!(e->flags & (CS_CLOSE|CS_TOUCH)) && s != DTU_SPELL_MIND_BLAST && s != DTU_SPELL_FLAME_STRIKE && !spell_self(s)) {
 		int pass;
 
 		if (!caster_missile_free(obj,s,&pass)) {
@@ -6050,7 +6056,13 @@ static void caster_choose(object *obj,int row,int L,fix dist,int sees)
 		if (sees && !Cai[n].empty && Weight_way && ++Cai[n].blocked >= 2) {
 			Cai[n].blocked = 0;
 			Cai[n].shift_end = GameTime + CAI_SHIFT;
-			dtu_spell_log("caster: obj %d %s has no free way for a missile to the player: it steps to the side",n,target_name(obj));
+			// ASCENT: after CAI_SHIFTS steps with no cast it walks to the
+			// player (dtu_caster_move 2) until its next cast
+			if (++Cai[n].shifts >= CAI_SHIFTS)
+				dtu_spell_log("caster: obj %d %s has no free way for a missile to the player after %d steps to the side: it walks to the player",
+					n,target_name(obj),Cai[n].shifts);
+			else
+				dtu_spell_log("caster: obj %d %s has no free way for a missile to the player: it steps to the side",n,target_name(obj));
 		}
 		return;
 	}
@@ -6162,7 +6174,7 @@ static void caster_cast(object *obj,fix dist,int sees)
 	}
 	// the same for a missile whose way is not free any more (the player or
 	// the caster moved in the cast time)
-	if (!(flags & (CS_HEAL|CS_CLOSE)) && s != DTU_SPELL_MIND_BLAST && s != DTU_SPELL_FLAME_STRIKE && !spell_self(s)) {
+	if (!(flags & (CS_HEAL|CS_CLOSE|CS_TOUCH)) && s != DTU_SPELL_MIND_BLAST && s != DTU_SPELL_FLAME_STRIKE && !spell_self(s)) {
 		int pass;
 
 		if (!caster_missile_free(obj,s,&pass)) {
@@ -6180,9 +6192,19 @@ static void caster_cast(object *obj,fix dist,int sees)
 		n,target_name(obj),spell_name(s),s,L,f2fl(GameTime),f2fl(dist),Cai[n].last_cast ? f2fl(GameTime - Cai[n].last_cast) : 0.0,
 		Cai[n].pool[0],Cai[n].pool[1]);
 	Cai[n].last_cast = GameTime ? GameTime : 1;
+	Cai[n].shifts = 0;
 	if (s == 22 || s == 52)
 		Cai[n].hold_time = GameTime + CAI_HOLD_WAIT;
-	if (flags & (CS_HEAL|CS_SELF)) {
+	if (flags & CS_TOUCH) {
+		// Chill Touch of a creature (dtucaster.h): L + 3 rounds of the
+		// loop (CAI_ROUND), one chill in each (dtu_caster_chill)
+		dtu_spell_set_effect(obj,DTU_FX_CHILL_TOUCH,(L + 3) * CAI_ROUND,0,0);
+		Cai[n].chill_next = 0;
+		msg_setup(obj,obj);
+		say("The hands of %s glow with cold.",Msg_t);
+		cast_effects(s,obj);
+	}
+	else if (flags & (CS_HEAL|CS_SELF)) {
 		caster_self_spell(obj,s,L);
 		cast_effects(s,obj);
 	}
@@ -6310,6 +6332,19 @@ int dtu_caster_throw(object *obj,fix dist)
 	return m >= 0;
 }
 
+int dtu_caster_chill(object *obj)
+{
+	int n;
+
+	if (obj == NULL || obj->type != OBJ_ROBOT || caster_row(obj) < 0)
+		return 1;
+	n = cai_state(obj);
+	if (Cai[n].chill_next && !dtu_time_past(Cai[n].chill_next))
+		return 0;
+	Cai[n].chill_next = GameTime + CAI_ROUND;
+	return 1;
+}
+
 int dtu_caster_touches(object *obj)
 {
 	int r = caster_row(obj);
@@ -6345,7 +6380,9 @@ int dtu_caster_move(object *obj)
 		return 2;
 	if (Cai[n].spell >= 0)
 		return 4;
-	return (Cai[n].shift_end && dtu_time_left(Cai[n].shift_end) > 0) ? 3 : 1;
+	if (Cai[n].shift_end && dtu_time_left(Cai[n].shift_end) > 0)
+		return Cai[n].shifts >= CAI_SHIFTS ? 2 : 3;
+	return Cai[n].shifts >= CAI_SHIFTS ? 2 : 1;
 }
 
 void dtu_spell_rest_shuffle(void)

@@ -459,6 +459,14 @@ int dtu_caster_throw(object *obj, fix dist);
 // 10 feet with its wide body), which 1.3 gives it only in the attack state
 // of a cast.
 int dtu_caster_touches(object *obj);
+// The reach of the touch of a ranged caster (dtuobj_ai.c): the radius of its
+// body, the radius of the body of the player and 2.0
+fix dtu_caster_touch_reach(object *obj);
+// Chill Touch of a creature of the lists (dtucaster.h): one touch in each
+// round of the loop (6.0 seconds) chills, as one touch in a round of AD&D
+// 2e. Returns 1 if this touch that hit chills (and starts the round), 0 if
+// not. 1 for any other creature (the rule of 1.3).
+int dtu_caster_chill(object *obj);
 // How a caster that does not fight in melee moves: 0 as in 1.3, 1 it keeps
 // its distance (it has spells), 2 it closes in (no spell points left, or a
 // type that fights in melee), 3 it steps to the side (no spell of it

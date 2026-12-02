@@ -614,6 +614,10 @@ void dtu_char_potions_end(int force);
 // The spell Strength (0x8FCFA): the gain and its end (0x90BE4).
 void dtu_char_strength_gain(int gain, int warrior);
 void dtu_char_strength_end(void);
+// ASCENT: Dtu_caster_ai: the Chill Touch of creature who took 1 point of
+// strength (AD&D 2e). Each point comes back after one hour of game time,
+// all of them with a rest.
+void dtu_char_chill_strength(const char *who);
 // A script event of the item code (0xADB3B, 0xAC055). Weak in dtuchar.c.
 void dtu_hook_script_event(int event);
 

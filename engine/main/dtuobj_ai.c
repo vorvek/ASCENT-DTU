@@ -1847,17 +1847,49 @@ int dtu_creature_sees_player(object *obj)
 // the player up to the reach of its touch. Mode 3, no spell of it reaches
 // the player from its place: it steps to the side for CAI_SHIFT. Mode 4, in
 // the cast time of its spell: it stands.
+// Mode 1 near the player (a defect of the port, measured 2026-12-02 with
+// the player 5.0 from the caster and following it: the lich of CLAN3 walked
+// backwards for 4.4 seconds with no attack, 5.3 seconds from one attack to
+// the next; with the player standing, the drow mage rmmk5 of DROW1 and the
+// lich stood 7.0 and 8.7 seconds with no attack at the wall that ended
+// their retreat): the walk back is a walk state, and the touch (the goal
+// ATAK) starts only at the end of the state and only if the player is in
+// the reach at that moment, so a caster that the player follows touches
+// rarely or never and acts only with its cast of each round. Corrected:
+// - a player in the reach of its touch: it does not back away, it holds its
+//   place and touches (and casts when its cast is due);
+// - a retreat that gains less than CASTER_RETREAT_GAIN in
+//   CASTER_RETREAT_TRY (the player follows) ends: it holds its place for
+//   CASTER_HOLD and fights from there;
+// - a caster that cannot keep its distance (a wall behind it, or the hold
+//   above) steps in to touch a player who is at most CASTER_STEP_IN out of
+//   the reach of its touch; a player farther away gets its casts only.
 #define CASTER_RETREAT_PROBE	i2f(8)		// the free way behind the body that a step back needs
 #define CASTER_RETREAT_MORE	i2f(12)		// a retreat goes on to this much past the near distance
+#define CASTER_RETREAT_TRY	i2f(2)		// a retreat is measured after this time
+#define CASTER_RETREAT_GAIN	i2f(4)		// the distance that a retreat must gain in that time
+#define CASTER_HOLD			i2f(6)		// then it holds its place for one round
+#define CASTER_STEP_IN		i2f(10)		// a caster that cannot keep its distance steps in to touch a player this far out of its reach
+
+fix dtu_caster_touch_reach(object *obj)
+{
+	return caster_touch_reach(obj);
+}
 
 static void caster_move(object *obj,fix dist,vms_vector *vec_to_player,int mode)
 {
 	dtu_ai_local *ail = &Ail[obj-Objects];
 	ai_static *aip = &obj->ctype.ai_info;
 	vms_vector dir = *vec_to_player;
-	int walk = 0, away = 0;
+	int walk = 0, away = 0, close = 0, hold = 0, step_in = 0;
 
 	turn_towards_vector(vec_to_player,obj,Robot_info[obj->id].firing_wait[Difficulty_level]);
+	if (mode == 1 && dtu_caster_touches(obj) && dist <= caster_touch_reach(obj))
+		close = 1;		// the player is at its side: it touches from its place
+	else if (mode == 1 && ail->caster_hold_end && !dtu_time_past(ail->caster_hold_end))
+		hold = 1;		// its retreat gained nothing: it fights from its place
+	else if (ail->caster_hold_end && dtu_time_past(ail->caster_hold_end))
+		ail->caster_hold_end = 0;
 	if (mode == 3) {
 		// to the side that is free, the right or the left by the object number
 		vms_vector p;
@@ -1879,7 +1911,9 @@ static void caster_move(object *obj,fix dist,vms_vector *vec_to_player,int mode)
 		walk = 0;		// its cast runs: it stands
 	else if (mode == 2)
 		walk = dist > caster_touch_reach(obj) - F1_0;
-	else if (dist < DTU_CASTER_KEEP_NEAR + ((ail->flags & AILF_AWAY) ? CASTER_RETREAT_MORE : 0)) {
+	else if (close || hold)
+		walk = 0;
+	else if (dist < DTU_CASTER_KEEP_NEAR + (ail->caster_retreat_time ? CASTER_RETREAT_MORE : 0)) {
 		vms_vector p;
 
 		dir.y = 0;
@@ -1888,17 +1922,48 @@ static void caster_move(object *obj,fix dist,vms_vector *vec_to_player,int mode)
 			vm_vec_scale_add(&p,&obj->pos,&dir,obj->size + CASTER_RETREAT_PROBE);
 			walk = away = ray_is_free(&obj->pos,obj->segnum,&p,obj-Objects);
 		}
+		// the gain of the retreat
+		if (away && !ail->caster_retreat_time) {
+			ail->caster_retreat_time = GameTime ? GameTime : 1;
+			ail->caster_retreat_dist = dist;
+		}
+		else if (away && GameTime - ail->caster_retreat_time >= CASTER_RETREAT_TRY) {
+			if (dist - ail->caster_retreat_dist < CASTER_RETREAT_GAIN) {
+				dtu_obj_log("caster: obj %d %s: its retreat gains %.1f in %.1f seconds, it holds its place",(int)(obj-Objects),
+					dtu_object_name(obj),f2fl(dist - ail->caster_retreat_dist),f2fl(GameTime - ail->caster_retreat_time));
+				ail->caster_hold_end = GameTime + CASTER_HOLD;
+				walk = away = 0;
+				hold = 1;
+			}
+			else {
+				ail->caster_retreat_time = GameTime ? GameTime : 1;
+				ail->caster_retreat_dist = dist;
+			}
+		}
 	}
 	else if (dist > DTU_CASTER_KEEP_FAR)
 		walk = 1;
+	// it cannot keep its distance (a wall behind it, or its retreat gained
+	// nothing) and the player is a few steps away: it steps in and touches
+	// between its casts
+	if (mode == 1 && !away && !close && dtu_caster_touches(obj) && dist < DTU_CASTER_KEEP_NEAR &&
+		 dist <= caster_touch_reach(obj) + CASTER_STEP_IN) {
+		dir = *vec_to_player;
+		dir.y = 0;
+		if (vm_vec_normalize_quick(&dir) > 0)
+			walk = step_in = 1;
+	}
 	if (away)
 		ail->flags |= AILF_AWAY;
-	else
+	else {
 		ail->flags &= ~AILF_AWAY;
+		ail->caster_retreat_time = 0;
+	}
 	{
-		static const char *names[6] = { "", "backs away from the player", "walks to the player", "holds its place",
-			"holds its place: no free way behind it", "steps to the side" };
-		int step = (mode == 3 && walk) ? 5 : away ? 1 : walk ? 2 : (mode == 1 && dist < DTU_CASTER_KEEP_NEAR) ? 4 : 3;
+		static const char *names[9] = { "", "backs away from the player", "walks to the player", "holds its place",
+			"holds its place: no free way behind it", "steps to the side", "holds its place: the player is in the reach of its touch",
+			"holds its place: its retreat gained nothing", "cannot keep its distance, steps in to touch the player" };
+		int step = (mode == 3 && walk) ? 5 : away ? 1 : step_in ? 8 : walk ? 2 : close ? 6 : hold ? 7 : (mode == 1 && dist < DTU_CASTER_KEEP_NEAR) ? 4 : 3;
 
 		if (step != ail->caster_step) {
 			ail->caster_step = (ubyte) step;

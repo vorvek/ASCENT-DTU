@@ -107,6 +107,10 @@ typedef struct dtu_ai_local {
 	ubyte		keep_off;				// the player is above and out of reach (keep_off_player())
 	ubyte		caster_stand;			// ASCENT: Dtu_caster_ai: the caster holds its place (caster_move())
 	ubyte		caster_step;			// ASCENT: the last step of caster_move(), for the log
+	// ASCENT: Dtu_caster_ai, caster_move(): the start time and the distance
+	// of the retreat that runs (time 0: none), and the time up to which the
+	// caster holds its place after a retreat that gained no distance
+	fix		caster_retreat_time, caster_retreat_dist, caster_hold_end;
 	// Dtu_fix_creature_crowd (crowd_block()): the creature that blocks the
 	// move and the time that it did, and the creature that this one walks
 	// through to end a jam. Object number + 1, 0: none. Not in a saved game.

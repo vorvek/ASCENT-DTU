@@ -18,6 +18,7 @@
 #define CS_HEAL		0x04		// on the caster itself, below half of its hit points
 #define CS_FREE		0x08		// no spell points: a power of the creature with a recharge (Mind Blast)
 #define CS_SELF		0x10		// on the caster itself, when it does not have it (Spiritual Hammer: then it throws the hammer)
+#define CS_TOUCH		0x20		// on the caster itself, when it does not have it and the player is in the reach of its touch (Chill Touch)
 
 typedef struct {
 	unsigned char	spell;			// the spell line
@@ -36,9 +37,13 @@ enum {
 
 static const caster_spell Caster_lists[CL_COUNT][CASTER_LIST_MAX] = {
 	// CL_DROW_MAGE: the drow mages. Minor Globe, Lightning Bolt and Fireball
-	// only for the types of level 9 (a decision of the user).
+	// only for the types of level 9 (a decision of the user). Chill Touch
+	// (2026-12-02, a decision of the user): a player at its side gets the
+	// cast first, then each touch of the mage that hits chills (AD&D 2e:
+	// a failed save vs. spell, 1d4 damage and 1 point of strength).
 	{ { 45, 0, 0, CS_BUFF }, { 56, 0, 0, CS_BUFF }, { 57, 9, 0, CS_BUFF },
-	  { 33, 0, 40, 0 }, { 4, 0, 90, CS_CLOSE }, { 36, 0, 30, 0 }, { 22, 0, 25, 0 }, { 32, 9, 30, 0 }, { 16, 9, 30, 0 }, { 255 } },
+	  { 33, 0, 40, 0 }, { 4, 0, 90, CS_CLOSE }, { 36, 0, 30, 0 }, { 22, 0, 25, 0 }, { 32, 9, 30, 0 }, { 16, 9, 30, 0 },
+	  { 5, 0, 150, CS_TOUCH }, { 255 } },
 	// CL_DROW_PRIEST: the drow priestesses and priests
 	{ { 53, 0, 0, CS_BUFF }, { 38, 0, 0, CS_BUFF },
 	  { 58, 0, 80, CS_SELF }, { 52, 0, 25, 0 }, { 34, 0, 30, 0 }, { 255 } },

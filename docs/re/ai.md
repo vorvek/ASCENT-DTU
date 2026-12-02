@@ -1345,7 +1345,7 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
 
    | List | Types | Contingency | Attacks |
    |---|---|---|---|
-   | drow mage | rmme1, rmmf1, rmmq1, rmmk1, rmmf3, rmmk3, rmmk5, rmmk7, rmmk9, rmmk9b | Shield, Mirror Image, Minor Globe (level 9) | Magic Missile, Burning Hands (in its reach), Melf's Acid Arrows, Hold Person, Lightning Bolt and Fireball (level 9) |
+   | drow mage | rmme1, rmmf1, rmmq1, rmmk1, rmmf3, rmmk3, rmmk5, rmmk7, rmmk9, rmmk9b | Shield, Mirror Image, Minor Globe (level 9) | Magic Missile, Burning Hands (in its reach), Melf's Acid Arrows, Hold Person, Lightning Bolt and Fireball (level 9), Chill Touch on itself (the player in its reach, rule 15) |
    | drow priestess | rffk1, rffk5, rfft1, rfft4, rfft6, rmft1, rmfk1, rmfk4, rmfk5, rmfk9, prstsprt | Protection From Evil, Prayer | Spiritual Hammer, Hold Person, Magical Stone |
    | drow high priestess | rffk8, rffk8b, rffk9, rfft9, drowfem, priestes | Protection From Evil, Prayer | the same and Flame Strike (level 8) |
    | lich | lich1, lich2, lich3 | Stone Skin, Shield, Minor Globe, Mirror Image | Fireball, Lightning Bolt, Hold Person, Magic Missile, Slow |
@@ -1425,7 +1425,11 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
    the player while the 8.0 behind its body are free of walls, it walks to a
    player farther away than 80.0, and between the two it holds its place. With no
    points for a spell of its list it walks to the player, up to the reach of its
-   touch. A caster with a melee attack (the human clerics, the avatar) moves as a
+   touch. Since 2026-12-02 (rule 14): no step back from a player in the reach of
+   its touch, a retreat that gains nothing ends, and a caster that cannot keep
+   its distance steps in to touch a player a few steps away. After 2 steps to
+   the side with no cast (no free way for a missile) it walks to the player
+   until its next cast. A caster with a melee attack (the human clerics, the avatar) moves as a
    melee creature of Improved AI. The illithid always walks to the player. The
    beholders fly and keep the move of 1.3. No caster fires a weapon (0x11DE9, as
    1.3): the weapon of the beholders in the tables (Beholder Burn) has the
@@ -1495,6 +1499,80 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
     spell effects of the creature, as Dispel Magic does (the phylactery is
     destroyed during the fight). The test commands `contingency=0` and
     `contingencyend=OBJ` of `-chartest` use both.
+
+14. **A caster near the player** (a defect of the port, 2026-12-02; the user
+    saw on the stream an enemy at the side of the player that walked backwards
+    and stopped acting). Cause: the move of rule 7 backs a caster away from a
+    player nearer than 40.0, also from a player in the reach of its touch. The
+    walk back is a walk state, and the touch (goal ATAK) starts only at the end
+    of that state and only if the player is in reach at that moment, so a
+    caster that the player follows does not touch and acts only with its cast
+    of each round. A retreat that the player keeps up with went on to 52.0, and
+    a caster at a wall held its place out of its reach with only its casts. A
+    caster whose missiles had no free way stepped to the side and back with no
+    end (rmmk5 of DROW1 from 22.0: one cast in 60 seconds). Corrected
+    (`caster_move` of `dtuobj_ai.c`, `dtu_caster_move` of `dtuspell.c`):
+    - a player in the reach of its touch: it holds its place and touches, and
+      casts when its cast is due ("holds its place: the player is in the reach
+      of its touch");
+    - a retreat that gains less than 4.0 in 2.0 seconds ends, and the caster
+      holds its place for one round (6.0 seconds; "its retreat gains ..., it
+      holds its place");
+    - a caster that cannot keep its distance (a wall behind it, or the hold
+      above) and has the player at most 10.0 out of the reach of its touch
+      steps in and touches ("cannot keep its distance, steps in to touch the
+      player"); a player farther away gets its casts only;
+    - after 2 steps to the side with no cast (`CAI_SHIFTS`) it walks to the
+      player (mode 2) until its next cast.
+
+    Measured with a test script (the player of level 8, healed each second,
+    does not fight; 60 seconds at 30 frames a second, seed 1; `goobjh` 5.0 in
+    front of the creature, or `goobjsee` 40.0 and `objfront` for a caster with
+    free room behind it; "glue": the player is put again 5.0 or 12.0 from the
+    creature each 0.2 second, a player who follows it). The longest time with
+    no attack and no cast after the first notice:
+
+    | Creature | 5.0 at its place, stands / follows | 5.0 with free room, stands / follows | 12.0 at its place, stands / follows |
+    |---|---|---|---|
+    | drow fighter rmfg5 (DROW1 obj 1, melee) | 3.1 / 3.1 -> 3.1 / 3.1 | 3.1 / 3.1 -> 3.1 / 3.1 | 3.1 / 3.1 (after) |
+    | skeleton (BANE obj 8, melee) | 1.7 / 1.7 -> 1.7 / 1.7 | 2.4 / 2.4 -> 2.4 / 2.4 | 1.7 / 2.0 (after) |
+    | archer (BANE obj 7, ranged) | 2.7 / 2.7 -> 2.7 / 2.7 | 2.7 / 2.7 -> 2.7 / 2.7 | 3.2 / 6.2 (after) |
+    | drow mage rmmk5 (DROW1 obj 13) | 7.0 / 2.5 -> 2.2 / 2.2 | 7.1 / 3.2 -> 2.5 / 2.5 | 58.3 / 8.0 -> 12.3 / 8.0 |
+    | drow mage rmmk7 (SPIDER obj 5) | 1.7 / 1.7 -> 1.7 / 1.7 | 1.7 / 1.7 -> 1.7 / 1.7 | 8.0 / 8.0 (after) |
+    | drow mage rmmk9 (FLAME obj 19) | 1.7 / 1.7 -> 1.7 / 1.7 | 2.5 / 2.5 -> 1.7 / 1.7 | 8.0 / 8.0 -> 8.0 / 8.0 |
+    | drow priestess rffk5 (DROW1 obj 55) | 1.7 / 1.7 -> 1.7 / 1.7 | 6.6 / 3.0 -> 1.7 / 1.7 | 2.5 / 7.1 (after) |
+    | kobold shaman (KOBOLDS obj 19) | 2.0 / 2.0 -> 2.0 / 2.0 | 1.8 / 1.8 -> 1.8 / 1.8 | 2.0 / 2.0 (after) |
+    | lich (CLAN3 obj 10) | 8.7 / 3.2 -> 1.7 / 1.7 | 8.0 / 5.3 -> 1.7 / 1.7 | 8.0 / 8.0 -> 8.0 / 6.0 |
+
+    The 3.1 seconds of the drow fighter are a fumble (it flinches). At 12.0 a
+    caster out of the step-in distance (a wall behind it at 20.0 or more from
+    the player) casts once in each round of 6.0 seconds plus the cast time, as
+    before: that is the round of rule 4. The 12.3 seconds of rmmk5 are one
+    hold at 21.0 (5 seconds), 2 steps to the side, the walk to the player and
+    the cast time of Hold Person (3 seconds). A player who is put again 12.0
+    from a caster that walks to it is a player who flees: such a run of the
+    lich ran the player into the exit of CLAN3 (not measured).
+
+15. **Chill Touch of the drow mages** (2026-12-02, a decision of the user; new
+    content of the setting). The drow mage list has Chill Touch (spell 5, mage
+    level 1) with the flag `CS_TOUCH`: the mage casts it on itself when it does
+    not have it and the player is in the reach of its touch (weight 150, 1
+    point, the cast time of the spell, 1 second). The effect lasts L + 3 rounds
+    of the loop (6.0 seconds each; L is the caster level; the cast of the
+    player keeps L + 3 minutes). AD&D 2e: a touch attack each round, and a
+    creature that fails its save vs. spell takes 1d4 and loses 1 point of
+    strength. The port reuses the Chill Touch of an attacker of 1.3 (0x2A49B,
+    `damage_player_w`): the touch of the mage is the attack roll of its melee
+    hit (rule 8), and on a hit the player saves (category 4) or takes 1d4 more
+    and loses 1 point of strength (`dtu_char_chill_strength`, `dtuchar.c`,
+    3 at least). One touch in each round chills (`dtu_caster_chill`): the mage
+    touches about each 1.6 seconds, 2e allows one touch in a round. A point of
+    strength comes back after one hour of game time (3600 seconds), all of
+    them with a rest; the loss is not in a saved game. Messages: "The hands of
+    %s glow with cold." when the mage casts it (shown by the rule of 0x8CEAE),
+    "The chill drains your strength." and "Your strength returns." (Spanish in
+    `engine/lang/es_port.catalog`). With `-origcasterai` nothing changes: the
+    loss of strength needs a creature of the lists.
 
 The measures of `tools/check_caster_ai.py --table` (the player is a fighter of
 level 8 with armor class 10 who stands in front of the caster for 60 seconds and

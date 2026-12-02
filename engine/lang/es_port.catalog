@@ -4066,3 +4066,15 @@ tr: Las criaturas no te ven hasta que realizas una acción hostil: un ataque o u
 id: port.until_a_hostile_action
 en: Until a hostile action
 tr: Hasta una acción hostil
+
+id: port.the_chill_drains_your_strength
+en: The chill drains your strength.
+tr: El frío te roba la fuerza.
+
+id: port.your_strength_returns
+en: Your strength returns.
+tr: Recuperas la fuerza.
+
+id: port.the_hands_of_s_glow_with_cold
+en: The hands of %s glow with cold.
+tr: Las manos de %s brillan de frío.

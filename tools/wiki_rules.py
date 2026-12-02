@@ -2371,7 +2371,9 @@ class Pages:
                "- **Distance.** A caster with spells backs away when you come nearer than %s ft, walks to "
                "you when you are farther than %s ft, and holds its place between. With no points left it "
                "walks up and fights hand to hand. Between two casts it strikes when you are in its reach. "
-               "Mind flayers always walk at you; beholders float as before." % (
+               "It does not back away from you when you are in its reach, and when a wall stops its "
+               "retreat or you keep up with it, it stands and fights, and steps in to strike when you are "
+               "a few steps away. Mind flayers always walk at you; beholders float as before." % (
                    feet(d["DTU_CASTER_KEEP_NEAR"]), feet(d["DTU_CASTER_KEEP_FAR"])),
                "- **Holds.** A hold that a creature casts on you lasts %g seconds at most, and no creature "
                "holds you again until %g seconds after a hold ends. Each attack on a held target hits with no "
@@ -2380,6 +2382,10 @@ class Pages:
                "its saves against your spells.",
                "- **Spiritual Hammer.** A priestess casts it once on herself, then throws the hammer at you "
                "between her casts, at most one throw each %g seconds." % d["CAI_THROW"],
+               "- **Chill Touch.** A drow mage with you in its reach casts Chill Touch on itself. For its "
+               "caster level plus 3 rounds, one touch that hits in each round chills: if you fail a save "
+               "against spells you take 1d4 more damage and lose 1 point of Strength, which comes back "
+               "after an hour of game time, or all of it when you rest.",
                "- **Mirror Image** on a creature shows as copies of it at its sides (four at most).",
                "- The dragon hatchlings keep the spells of the original game, and the dragon Tamaramagil "
                "fights in her own way ([[Encounters]], spoilers).", "",

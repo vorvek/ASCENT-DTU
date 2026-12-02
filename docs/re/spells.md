@@ -348,7 +348,10 @@ failure an undead target gets Fear for 1d4 + L minutes (L of 0x91EC1 for spell
 table fixup (dtutblfix.c); `Dtu_fix_chill_touch` gives it with `-rawtables` too, and
 `-origcombat` keeps it. Checked:
 "You have chill touch for 4 minutes." at level 1; a dagger hit on a skeleton that
-failed its save: Fear for 180 s.
+failed its save: Fear for 180 s. The drow mages of the Caster AI cast it too
+(2026-12-02, ai.md "Caster AI" rule 15): L + 3 rounds of 6.0 seconds, one chill
+in each round, and with a failed save the player also loses 1 point of strength
+(AD&D 2e), back after one hour of game time or with a rest.
 
 **Detect Magic (0x670D4, 0x7569F, the texture mappers).** The effect bit 6 of the
 viewer (0x670D4) or of the player (0x75726) gives a tint value 0x40 at 0x14C4CD
