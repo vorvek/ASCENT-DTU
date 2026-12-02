@@ -101,6 +101,38 @@ static void read_cfg(lc_settings *s, const char *path)
 	fclose(f);
 }
 
+// The value of key in a settings file (the last line wins); -1 if the file
+// has no valid language there
+static int cfg_lang(const char *path, const char *key)
+{
+	FILE *f;
+	char line[300];
+	int l = -1, n = (int) strlen(key);
+
+	if (!path || !(f = fopen(path, "r")))
+		return -1;
+	while (fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		if (!strncmp(line, key, n) && line[n] == '=') {
+			int x = lc_lang_from_code(line + n + 1);
+			if (x >= 0)
+				l = x;
+		}
+	}
+	fclose(f);
+	return l;
+}
+
+int lc_ui_lang(const char *install_cfg, const char *user_cfg)
+{
+	int l;
+
+	if ((l = cfg_lang(user_cfg, "Language")) >= 0) return l;
+	if ((l = cfg_lang(install_cfg, "Language")) >= 0) return l;
+	if ((l = cfg_lang(install_cfg, "SetupLanguage")) >= 0) return l;
+	return LC_LANG_EN;
+}
+
 void lc_settings_load(lc_settings *s, const char *install_cfg, const char *user_cfg)
 {
 	int i;
@@ -108,9 +140,9 @@ void lc_settings_load(lc_settings *s, const char *install_cfg, const char *user_
 	memset(s, 0, sizeof(*s));
 	for (i = 0; i < Lc_n_opts && i < LC_MAX_OPTS; i++)
 		s->value[i] = Lc_opts[i].def;
-	s->lang = LC_LANG_EN;
 	read_cfg(s, install_cfg);
 	read_cfg(s, user_cfg);
+	s->lang = lc_ui_lang(install_cfg, user_cfg);
 }
 
 int lc_settings_save(const lc_settings *s, const char *user_cfg)
@@ -266,6 +298,15 @@ void lc_catalog_load(const char *text)
 			tr = line + 3 + (line[3] == ' ');
 	}
 	cat_add(en, tr);
+}
+
+int lc_has_tr(const char *en)
+{
+	int i;
+	for (i = 0; en && i < N_cat; i++)
+		if (!strcmp(Cat[i].en, en))
+			return 1;
+	return 0;
 }
 
 const char *lc_tr(int lang, const char *en)

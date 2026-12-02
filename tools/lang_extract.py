@@ -287,7 +287,7 @@ def call_args(text, pos):
 
 # The files outside MAIN_SOURCES with text of the program
 PORT_EXTRA_MAIN = ['dtuopts_table.h']
-PORT_EXTRA_FILES = ['installer/src/ascent_launcher.c']
+PORT_EXTRA_FILES = ['installer/src/ascent_launcher.c', 'installer/src/ascent_content.c', 'installer/src/update.c']
 
 
 def port_strings(engine_dir):

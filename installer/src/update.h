@@ -121,6 +121,11 @@ int upd_check(const upd_io *io, const char *releases_url, const char *installed,
 int upd_install(const upd_io *io, const upd_result *res, const char *path, const char *args,
 	char *err, int err_size);
 
+// The language of the messages of upd_check and upd_install: NULL (the
+// default) for English, else a function that gives the text in the language
+// of the window (the formats keep their %-fields in the same order).
+extern const char *(*Upd_tr)(const char *en);
+
 // ---------------------------------------------------------------------
 // The state of the check (launcher.cfg in the folder of the user):
 // "CheckUpdates=1", "LastCheck=<seconds since 1970>", "Latest=<version>",

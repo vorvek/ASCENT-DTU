@@ -1079,16 +1079,17 @@ rmdir -- "$DL_DIR" 2>/dev/null || :
 
 # The default language of the game: default.cfg next to the program. The
 # game reads it before ascent.cfg of the player, so a language that the
-# player chose in the game stays (dtuopts.c).
-# An update does not change it.
-if [ "$OPT_UPDATE" = yes ]; then
-	:
-elif [ "$GAME_LANG" = es ] && [ "$ES_OK" = yes ]; then
-	printf 'Language=es\n' >"$PREFIX/default.cfg"
+# player chose in the game stays (dtuopts.c). SetupLanguage= is the language
+# chosen here, for the launcher before the player chooses one (the game does
+# not read it). An update does not change the file.
+if [ "$OPT_UPDATE" = no ]; then
+	printf 'SetupLanguage=%s\n' "$GAME_LANG" >"$PREFIX/default.cfg"
+	if [ "$GAME_LANG" = es ] && [ "$ES_OK" = yes ]; then
+		printf 'Language=es\n' >>"$PREFIX/default.cfg"
+	elif [ "$GAME_LANG" = es ]; then
+		warn "The Spanish text pack is not installed: the game starts in English."
+	fi
 	rec file "$PREFIX/default.cfg"
-else
-	rm -f -- "$PREFIX/default.cfg"
-	[ "$GAME_LANG" = en ] || warn "The Spanish text pack is not installed: the game starts in English."
 fi
 
 # ---------------------------------------------------------------------

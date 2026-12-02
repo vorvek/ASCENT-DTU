@@ -118,6 +118,18 @@ static void test_settings(const char *dir)
 	text = read_text(user);
 	CHECK(!strncmp(text, "ImprovedPhysics=1\n", 18) && strstr(text, "\nLanguage=en\n"));
 	remove(user);
+	// the language of the launcher and of the content window: the language
+	// of the setup program until a Language= line exists
+	write_text(inst, "SetupLanguage=es\n");
+	CHECK(lc_ui_lang(inst, user) == LC_LANG_ES);
+	lc_settings_load(&s, inst, user);
+	CHECK(s.lang == LC_LANG_ES);
+	write_text(inst, "SetupLanguage=en\nLanguage=es\n");
+	CHECK(lc_ui_lang(inst, user) == LC_LANG_ES);
+	write_text(user, "Language=en\n");
+	CHECK(lc_ui_lang(inst, user) == LC_LANG_EN);
+	CHECK(lc_ui_lang(NULL, NULL) == LC_LANG_EN);
+	remove(user);
 	remove(inst);
 }
 
@@ -146,6 +158,90 @@ static void test_catalog(const char *dir)
 	remove(ini);
 }
 
+// Every text of the launcher, of the content window and of the update
+// messages (the strings in LN("...") of these files) has a Spanish text in
+// the catalog of the program. A text without a letter needs none.
+static const char *const Ui_files[] = {
+	"installer/src/ascent_launcher.c",
+	"installer/src/ascent_content.c",
+	"installer/src/update.c",
+	"engine/main/dtuopts_table.h",
+};
+
+// Reads the C string literals at p (one or more, joined) into out. Returns
+// the end, or NULL.
+static const char *c_literal(const char *p, char *out, int size)
+{
+	int n = 0;
+
+	for (;;) {
+		while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+			p++;
+		if (*p != '"')
+			break;
+		for (p++; *p && *p != '"'; p++) {
+			char c = *p;
+			if (c == '\\') {
+				p++;
+				c = *p == 'n' ? '\n' : *p == 't' ? '\t' : *p;
+			}
+			if (n < size - 1)
+				out[n++] = c;
+		}
+		if (!*p)
+			return NULL;
+		p++;
+	}
+	out[n] = 0;
+	return n ? p : NULL;
+}
+
+static void test_window_texts(void)
+{
+	int f, texts = 0;
+
+	lc_catalog_load((const char *) Lang_port_es);
+	for (f = 0; f < (int) (sizeof(Ui_files) / sizeof(Ui_files[0])); f++) {
+		char path[INST_PATH], text[1200];
+		const char *p;
+		FILE *fp;
+		char *src;
+		long len;
+
+		inst_join(path, sizeof(path), ASCENT_SOURCE_DIR, Ui_files[f]);
+		fp = fopen(path, "rb");
+		CHECK(fp != NULL);
+		if (!fp)
+			continue;
+		fseek(fp, 0, SEEK_END);
+		len = ftell(fp);
+		fseek(fp, 0, SEEK_SET);
+		src = malloc(len + 1);
+		len = (long) fread(src, 1, len, fp);
+		src[len] = 0;
+		fclose(fp);
+		for (p = strstr(src, "LN("); p; p = strstr(p + 3, "LN(")) {
+			const char *e = c_literal(p + 3, text, sizeof(text)), *q;
+			int letter = 0;
+			if (!e)
+				continue;
+			for (q = text; *q; q++)
+				if ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z'))
+					letter = 1;
+			if (!letter)
+				continue;
+			texts++;
+			if (!lc_has_tr(text)) {
+				Fails++;
+				printf("FAIL: no Spanish text for \"%s\" (%s)\n", text, Ui_files[f]);
+			}
+			Checks++;
+		}
+		free(src);
+	}
+	CHECK(texts > 150);
+}
+
 int main(int argc, char **argv)
 {
 	const char *dir = argc > 1 ? argv[1] : ".";
@@ -154,6 +250,7 @@ int main(int argc, char **argv)
 	test_table();
 	test_settings(dir);
 	test_catalog(dir);
+	test_window_texts();
 	printf("test_launcher: %d checks, %d failed\n", Checks, Fails);
 	return Fails ? 1 : 0;
 }

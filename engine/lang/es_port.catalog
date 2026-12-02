@@ -3687,3 +3687,315 @@ tr: Es la versión más reciente.
 id: port.new_release
 en: New release:
 tr: Nueva versión:
+
+id: port.s_all_files_are_good
+en: %s: all files are good.
+tr: %s: todos los archivos están bien.
+
+id: port.install
+en: &Install
+tr: &Instalar
+
+id: port.remove
+en: &Remove
+tr: &Quitar
+
+id: port.update_program
+en: &Update program
+tr: &Actualizar el programa
+
+id: port.a_download_or_an_installation_is_running
+en: A download or an installation is running. Stop it and close?
+tr: Hay una descarga o una instalación en curso. ¿Detenerla y cerrar?
+
+id: port.ascent_dtu_content
+en: ASCENT-DTU Content
+tr: Contenido de ASCENT-DTU
+
+id: port.asking_the_servers_for_the_packs_and_the
+en: Asking the servers for the packs and the releases...
+tr: Consultando los paquetes y las versiones a los servidores...
+
+id: port.available
+en: Available
+tr: Disponible
+
+id: port.cannot_download_s_error_lu_check_the_int
+en: Cannot download %s (error %lu). Check the Internet connection.
+tr: No se puede descargar %s (error %lu). Comprueba la conexión a Internet.
+
+id: port.cannot_download_s
+en: Cannot download %s.
+tr: No se puede descargar %s.
+
+id: port.cannot_extract_s_of_the_pack_s_disk_full
+en: Cannot extract %s of the pack %s (disk full?).
+tr: No se puede extraer %s del paquete %s (¿disco lleno?).
+
+id: port.cannot_make_s_disk_full
+en: Cannot make %s (disk full?).
+tr: No se puede crear %s (¿disco lleno?).
+
+id: port.cannot_make_the_folder_s
+en: Cannot make the folder %s.
+tr: No se puede crear la carpeta %s.
+
+id: port.cannot_write_s
+en: Cannot write %s.
+tr: No se puede escribir %s.
+
+id: port.cannot_write_the_download_of_s_disk_full
+en: Cannot write the download of %s (disk full?).
+tr: No se puede escribir la descarga de %s (¿disco lleno?).
+
+id: port.check_re_pair
+en: Check / re&pair
+tr: Comprobar / re&parar
+
+id: port.checking_s_d_of_d_files
+en: Checking %s: %d of %d files
+tr: Comprobando %s: %d de %d archivos
+
+id: port.close_2
+en: Close
+tr: Cerrar
+
+id: port.damaged
+en: Damaged
+tr: Dañado
+
+id: port.done
+en: Done.
+tr: Hecho.
+
+id: port.download_and_install_ascent_dtu_s_now_s_
+en: Download and install ASCENT-DTU %s (now %s)?\n\nThe setup program of the release is checked (SHA-256) and then updates this installation in place. Your settings, saves, game files and downloaded packs stay.\n\nSave and close the game first: the setup program closes ASCENT-DTU and this window.
+tr: ¿Descargar e instalar ASCENT-DTU %s (ahora %s)?\n\nSe comprueba el programa de instalación de la versión (SHA-256) y después actualiza esta instalación en su sitio. Tu configuración, tus partidas, los archivos del juego y los paquetes descargados se conservan.\n\nGuarda y cierra antes el juego: el programa de instalación cierra ASCENT-DTU y esta ventana.
+
+id: port.download
+en: Download
+tr: Descarga
+
+id: port.downloading_s_lld_of_lld_mb
+en: Downloading %s: %lld of %lld MB
+tr: Descargando %s: %lld de %lld MB
+
+id: port.downloading_ascent_dtu_s
+en: Downloading ASCENT-DTU %s
+tr: Descargando ASCENT-DTU %s
+
+id: port.files_of_the_1_3_patch
+en: Files of the 1.3 patch
+tr: Archivos del parche 1.3
+
+id: port.improved_character_and_monster_models
+en: Improved character and monster models
+tr: Modelos mejorados de personajes y monstruos
+
+id: port.installed_s
+en: Installed %s
+tr: Instalado: %s
+
+id: port.installed_2
+en: Installed
+tr: Instalado
+
+id: port.installed_checked
+en: Installed, checked
+tr: Instalado, comprobado
+
+id: port.installing_s_d_links
+en: Installing %s: %d links
+tr: Instalando %s: %d enlaces
+
+id: port.installing
+en: Installing
+tr: Instalando
+
+id: port.no_address_of_the_releases_releases_url_
+en: No address of the releases (releases_url in content.ini).
+tr: No hay dirección de las versiones (releases_url en content.ini).
+
+id: port.no_content_server_is_set_base_url_in_con
+en: No content server is set (base_url in content.ini).
+tr: No hay servidor de contenido (base_url en content.ini).
+
+id: port.no_folder_for_temporary_files
+en: No folder for temporary files.
+tr: No hay carpeta para archivos temporales.
+
+id: port.no_release
+en: No release.
+tr: No hay ninguna versión.
+
+id: port.not_installed
+en: Not installed
+tr: No instalado
+
+id: port.out_of_memory
+en: Out of memory.
+tr: No queda memoria.
+
+id: port.pack
+en: Pack
+tr: Paquete
+
+id: port.port_sounds
+en: Port sounds
+tr: Sonidos de ASCENT
+
+id: port.program_ascent_dtu_s_the_newest_release
+en: Program: ASCENT-DTU %s, the newest release.
+tr: Programa: ASCENT-DTU %s, la versión más reciente.
+
+id: port.program_ascent_dtu_s_a_new_release_is_av
+en: Program: ASCENT-DTU %s. A new release is available: %s (%.10s).
+tr: Programa: ASCENT-DTU %s. Hay una nueva versión: %s (%.10s).
+
+id: port.program_ascent_dtu_s_checking_for_a_new_
+en: Program: ASCENT-DTU %s. Checking for a new release...
+tr: Programa: ASCENT-DTU %s. Buscando una nueva versión...
+
+id: port.program_ascent_dtu_s_the_releases_cannot
+en: Program: ASCENT-DTU %s. The releases cannot be checked now.
+tr: Programa: ASCENT-DTU %s. Ahora no se pueden consultar las versiones.
+
+id: port.re_fresh
+en: Re&fresh
+tr: Ac&tualizar lista
+
+id: port.remove_s
+en: Remove %s?
+tr: ¿Quitar %s?
+
+id: port.removed_s
+en: Removed %s
+tr: Quitado: %s
+
+id: port.removing_s
+en: Removing %s
+tr: Quitando %s
+
+id: port.replacement_music
+en: Replacement music
+tr: Música de reemplazo
+
+id: port.select_a_pack_the_game_uses_the_packs_at
+en: Select a pack. The game uses the packs at its next start.
+tr: Elige un paquete. El juego usa los paquetes la próxima vez que se inicia.
+
+id: port.spanish_text_and_pictures
+en: Spanish text and pictures
+tr: Textos e imágenes en español
+
+id: port.status
+en: Status
+tr: Estado
+
+id: port.the_address_s_is_not_valid
+en: The address %s is not valid.
+tr: La dirección %s no es válida.
+
+id: port.the_address_of_s_is_not_https
+en: The address of %s is not https.
+tr: La dirección de %s no es https.
+
+id: port.the_address_of_the_releases_is_not_https
+en: The address of the releases is not https: %s
+tr: La dirección de las versiones no es https: %s
+
+id: port.the_download_of_s_is_damaged_or_not_the_
+en: The download of %s is damaged or not the file of the release (size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.
+tr: La descarga de %s está dañada o no es el archivo de la versión (tamaño %lld, SHA-256 %s; la versión tiene tamaño %lld, SHA-256 %s): se ha borrado y no se ha ejecutado.
+
+id: port.the_download_of_s_is_damaged_sha_256_s_s
+en: The download of %s is damaged: SHA-256 %s, size %lld; expected %s, size %lld.
+tr: La descarga de %s está dañada: SHA-256 %s, tamaño %lld; se esperaba %s, tamaño %lld.
+
+id: port.the_file_s_changed_after_the_check_it_wa
+en: The file %s changed after the check: it was deleted and not run.
+tr: El archivo %s ha cambiado después de la comprobación: se ha borrado y no se ha ejecutado.
+
+id: port.the_files_of_s_do_not_match_the_file_lis
+en: The files of %s do not match the file list of the pack.
+tr: Los archivos de %s no coinciden con la lista de archivos del paquete.
+
+id: port.the_list_of_the_releases_cannot_be_read_
+en: The list of the releases cannot be read (%s).
+tr: No se puede leer la lista de versiones (%s).
+
+id: port.the_list_of_the_releases_is_not_valid
+en: The list of the releases is not valid.
+tr: La lista de versiones no es válida.
+
+id: port.the_operation_failed
+en: The operation failed.
+tr: La operación ha fallado.
+
+id: port.the_pack_s_has_d_damaged_or_missing_file
+en: The pack %s has %d damaged or missing files of %d.
+tr: El paquete %s tiene %d archivos dañados o ausentes de %d.
+
+id: port.the_pack_s_has_no_file_list
+en: The pack %s has no file list.
+tr: El paquete %s no tiene lista de archivos.
+
+id: port.the_pack_s_is_not_a_zip_archive
+en: The pack %s is not a ZIP archive.
+tr: El paquete %s no es un archivo ZIP.
+
+id: port.the_pack_s_is_not_installed
+en: The pack %s is not installed.
+tr: El paquete %s no está instalado.
+
+id: port.the_pack_is_damaged_and_the_server_canno
+en: The pack is damaged, and the server cannot be reached to repair it.
+tr: El paquete está dañado y no se puede contactar con el servidor para repararlo.
+
+id: port.the_release_s_has_no_sha_256_for_s_it_ca
+en: The release %s has no SHA-256 for %s: it cannot be checked, so it is not installed.
+tr: La versión %s no tiene SHA-256 para %s: no se puede comprobar, así que no se instala.
+
+id: port.the_server_answered_lu_for_s
+en: The server answered %lu for %s.
+tr: El servidor ha respondido %lu para %s.
+
+id: port.the_server_cannot_be_reached_s_the_insta
+en: The server cannot be reached: %s The installed packs can still be checked and removed.
+tr: No se puede contactar con el servidor: %s Los paquetes instalados se pueden comprobar y quitar igualmente.
+
+id: port.the_server_has_no_pack_s
+en: The server has no pack %s.
+tr: El servidor no tiene el paquete %s.
+
+id: port.the_setup_program_of_ascent_dtu_s_runs
+en: The setup program of ASCENT-DTU %s runs.
+tr: El programa de instalación de ASCENT-DTU %s se está ejecutando.
+
+id: port.there_is_no_newer_release
+en: There is no newer release.
+tr: No hay ninguna versión más reciente.
+
+id: port.there_is_no_pack_s
+en: There is no pack %s.
+tr: No existe el paquete %s.
+
+id: port.there_is_no_release_s_with_a_setup_progr
+en: There is no release %s with a setup program for Windows.
+tr: No hay ninguna versión %s con programa de instalación para Windows.
+
+id: port.update_available
+en: Update available
+tr: Actualización disponible
+
+id: port.upscaled_interface_pictures
+en: Upscaled interface pictures
+tr: Imágenes de la interfaz reescaladas
+
+id: port.working
+en: Working...
+tr: Trabajando...
+
+id: port.the_setup_program
+en: the setup program
+tr: el programa de instalación

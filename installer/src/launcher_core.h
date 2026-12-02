@@ -46,6 +46,13 @@ void lc_settings_load(lc_settings *s, const char *install_cfg, const char *user_
 // 1 if written.
 int lc_settings_save(const lc_settings *s, const char *user_cfg);
 
+// The language of the launcher and of the content window (the same rule
+// for both): Language= of ascent.cfg of the player, else Language= of
+// default.cfg of the installation, else SetupLanguage= of default.cfg (the
+// language of the setup program, which it always writes; the game does not
+// read it), else English. lc_settings_load gives s->lang by this rule.
+int lc_ui_lang(const char *install_cfg, const char *user_cfg);
+
 int lc_opt_index(const char *key);		// -1 if not in the table
 const char *lc_lang_code(int lang);		// "en", "es"
 int lc_lang_from_code(const char *code);	// -1 if unknown
@@ -57,6 +64,7 @@ int lc_lang_from_code(const char *code);	// -1 if unknown
 void lc_catalog_load(const char *text);	// the text of the catalog
 // The text in the language lang (UTF-8): the translation of en, or en.
 const char *lc_tr(int lang, const char *en);
+int lc_has_tr(const char *en);		// 1 if the catalog has a translation of en
 
 // ---------------------------------------------------------------------
 // content.ini (the [section] key=value format). 1 if found.

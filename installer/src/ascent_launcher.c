@@ -428,7 +428,10 @@ static void open_updater(void)
 {
 	char args[1200], text[INST_PATH + 100];
 
-	snprintf(args, sizeof(args), "%s%s%s", Releases_arg[0] ? "--releases \"" : "", Releases_arg, Releases_arg[0] ? "\"" : "");
+	save_settings();
+	// the content window in the language of the launcher
+	snprintf(args, sizeof(args), "--lang %s%s%s%s", lc_lang_code(S.lang), Releases_arg[0] ? " --releases \"" : "",
+		Releases_arg, Releases_arg[0] ? "\"" : "");
 	if (!start("ascent-content.exe", args, NULL)) {
 		snprintf(text, sizeof(text), T(LN("Cannot start %s.")), "ascent-content.exe");
 		message(text, MB_OK | MB_ICONWARNING);
@@ -823,6 +826,12 @@ static void notice_box(void)
 	}
 }
 
+// The messages of update.c in the language of the launcher
+static const char *upd_text(const char *en)
+{
+	return T(en);
+}
+
 int main(int argc, char **argv)
 {
 	char exe[INST_PATH], game[INST_PATH], **gargv;
@@ -862,6 +871,7 @@ int main(int argc, char **argv)
 	lc_catalog_load((const char *) Lang_port_es);
 	lc_settings_load(&S, Install_cfg, User_cfg);
 	upd_state_read(State_path, &St);
+	Upd_tr = upd_text;
 
 	if (updates) {
 		St.check = !strcmp(updates, "on");

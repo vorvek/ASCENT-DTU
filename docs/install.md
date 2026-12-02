@@ -537,7 +537,9 @@ Windows: a window (Win32, no DLL) with
   feeds `dtuopts.c` (the keys of `ascent.cfg`) and the two menus of `dtufe.c`. With
   the software renderer the Graphics lines that need the GPU are dark, as in the
   game. The setting `KillXpMessage` (no menu) is not shown.
-- the language (English, Espanol): the line `Language=` of `ascent.cfg`. The texts
+- the language (English, Espanol): the line `Language=` of `ascent.cfg` (before the
+  player has one: `Language=`, else `SetupLanguage=` of `default.cfg`, the language
+  of the setup program; the content window uses the same rule). The texts
   of the launcher change at once; they come from the catalog of the program
   (`engine/lang/es_port.catalog`, the same as the game; `tools/lang_extract.py`
   reads `ascent_launcher.c` and `dtuopts_table.h`),
@@ -682,9 +684,22 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
 - Without a command it opens a window: the list of the packs of the server and of the
   installed packs (version installed, version available, size, status), and the buttons
   Install, Remove, Check / repair, Refresh. It works without the server for the check
-  and the removal of installed packs. The names in the list are the titles of the
-  manifest (`lang_es`: "Spanish text and pictures (translation, subtitles, interface pictures)"); the pack `patch13`
-  (target `data`) is not listed. The window is in English only.
+  and the removal of installed packs. The pack `patch13` (target `data`) is not listed.
+- The window is in English or Spanish, by the rule of the launcher (`lc_ui_lang` of
+  `launcher_core.h`): `Language=` of `ascent.cfg` of the player, else `Language=` of
+  `default.cfg`, else `SetupLanguage=` of `default.cfg` (the language of the setup
+  program), else English; `--lang en|es` overrides it, and the launcher gives its own
+  language that way, so the two windows agree. Every text of the window (title, the
+  program line, columns, states, hints, buttons, progress, errors and dialogs, and the
+  messages of `update.c`) is marked with `LN()` and has its Spanish text in
+  `engine/lang/es_port.catalog`; `test_launcher` fails for a marked text without one.
+  The names of the known packs come from the program, shorter than the English titles
+  of the manifest (`textures`, `ui`, `movies`, `lang_es` "Spanish text and pictures",
+  `music` "Replacement music", `models`, `patch13`, and `sounds` "Port sounds", the pack
+  of 2026-11 that some installations still have); another pack shows the title of the
+  manifest. The output of the commands (`PROGRESS`, `ERROR:`, `INFO`, `PACK`,
+  `INSTALLED`, `RELEASE`, `NOUPDATE`) stays English: the setup program and the
+  launcher read it.
 - Commands: `list`, `download PACK FILE`, `install PACK...`, `remove PACK...`,
   `verify PACK...`, `repair PACK...`, with `--root DIR` and `--url URL`.
 - A download is checked against the size and the SHA-256 of the manifest. After an
@@ -736,8 +751,11 @@ installation folder. The game reads it before `ascent.cfg` (Runtime, above): a n
 player starts in Spanish, and a player whose `ascent.cfg` has a `Language=` line keeps
 that language. When the player changes a setting, the game writes `ascent.cfg` with all
 the settings, `Language=` included; from then on the language is the player's own. In the other languages Setup does not
-write `default.cfg` (the language can be chosen in the options menu of the game). The
-uninstaller removes `default.cfg`.
+write `Language=` (the language can be chosen in the options menu of the game).
+Setup always writes `SetupLanguage=es` (Spanish setup program) or `SetupLanguage=en`
+(the others) into `default.cfg`: the launcher and the content window use it until a
+`Language=` line exists (The launcher); the game does not read it. `setup.sh` writes
+`SetupLanguage=` with its language too. The uninstaller removes `default.cfg`.
 
 An update: when the installation folder has the game files (`data\DTU.MSN`) and no
 `/SOURCE=` is given, Setup keeps them: it skips the disc page and the import, and a

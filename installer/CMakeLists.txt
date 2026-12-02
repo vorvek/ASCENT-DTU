@@ -82,6 +82,8 @@ set(TEST_LAUNCHER_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_launcher_tmp)
 file(MAKE_DIRECTORY ${TEST_LAUNCHER_DIR})
 add_executable(test_launcher test/test_launcher.c)
 target_link_libraries(test_launcher PRIVATE launcher_core)
+# the sources: the test checks that each text of the windows has a Spanish text
+target_compile_definitions(test_launcher PRIVATE ASCENT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 add_test(NAME test_launcher COMMAND test_launcher ${TEST_LAUNCHER_DIR})
 
 if(NOT WIN32)
@@ -94,7 +96,7 @@ target_sources(ascent-import PRIVATE res/tools.rc)
 target_link_options(ascent-import PRIVATE ${TOOL_LINK_OPTIONS})
 
 add_executable(ascent-content WIN32 src/ascent_content.c res/tools.rc)
-target_link_libraries(ascent-content PRIVATE ascent_inst winhttp comctl32 shell32)
+target_link_libraries(ascent-content PRIVATE launcher_core winhttp comctl32 shell32)
 target_link_options(ascent-content PRIVATE ${TOOL_LINK_OPTIONS})
 # The installed version for the program update (ASCENT_VERSION of
 # engine/main/CMakeLists.txt, given by installer/build.sh; empty: "dev")
