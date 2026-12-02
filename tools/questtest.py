@@ -441,6 +441,23 @@ TESTS = [
       [r"a Gold Key of the player is MISC 28", r"trigger: has item class 16 id 28: 1",
        r"f90 +wall 786\.4: type 2 flags 0x12 "], frames=100, extra=["-noattack", "-triglog"],
       before=("1:gflag=35,20:talkscript=255,80:save=3", 100, "3,4,1,1,1,1", ["-noattack", "-origscript"])),
+    # BEHOLDER script 254 (Xabash): a guild member (global flag 67) who freed
+    # Meryth (global flag 110) asks "You're Xabash. What do you want?" (label
+    # 10) and "Who did it?" (label 13). Dtu_fix_script_xabash: after "very
+    # much like yourself." he sets flag 2 (sflags 0x4) as on "Sure." (label
+    # 12). -origscript: the talk ends with no flag. With flag 110 clear the
+    # same reply leads to the cursed scroll (label 16: MISC 106, global flag
+    # 112), which the setting does not touch.
+    T("beholder_xabash_who", "BEHOLDER", "1:gflag=67,1:gflag=110,20:talkscript=254,150:obj=106",
+      [r"reply 2 -> label D\b", r"very much like yourself\.\"[\s\S]{0,200}set flag 2 of obj 106 \(Dtu_fix_script_xabash\)",
+       r"f150 +obj 106: .* sflags 0x4 "], frames=160, dlg="1,2,1", extra=["-noattack"]),
+    T("beholder_xabash_who_orig", "BEHOLDER", "1:gflag=67,1:gflag=110,20:talkscript=254,150:obj=106",
+      [r"reply 2 -> label D\b", r"very much like yourself\.\"", r"f150 +obj 106: .* sflags 0x0 "],
+      [r"set flag 2 of obj 106"], frames=160, dlg="1,2,1", extra=["-noattack", "-origscript"]),
+    T("beholder_xabash_scroll", "BEHOLDER", "1:gflag=67,20:talkscript=254,150:obj=106,152:quest",
+      [r"I have a cursed scroll\. Deliver it to the traitor Mirt", r"reply 3 -> label 10\b", r"give class 16 id 106 ",
+       r"set global flag 112", r"f150 +obj 106: .* sflags 0x0 ", r"f152 +quest: .* gflags \[ (\d+ )*67 (\d+ )*112 "],
+      [r"Dtu_fix_script_xabash", r"set flag 2 of obj 106"], frames=160, dlg="1,1,3,1,1", extra=["-noattack"]),
     T("beholder_guard_key_orig", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
       [r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
       [r"the text of the port for gab\.255\.3180"], frames=300, extra=["-noattack", "-origscript"]),

@@ -831,6 +831,9 @@ FIXES = [
      "\"Where's Xabash?\" with \"Use the key I gave you\" only when he gave you his key; in 1.3 he says it "
      "on every path. The door of Xabash opens only with his key, the Key to Xabash's Chamber (or a thief's "
      "lockpicks, or Knock); in 1.3 any Gold Key opens it."),
+    ("Dtu_fix_script_xabash", "-origscript", "When Xabash, asked \"Who did it?\" about his freed hostage, answers "
+     "that it was someone much like you, he attacks, as when you offer to kill the culprit; in 1.3 the talk ends "
+     "and he waits."),
     ("Dtu_fix_market_charisma", "none", "The market uses the Charisma of your character; 1.3 uses the "
      "Charisma of the character made last in the same run of the program."),
     ("Dtu_fix_market_sell_count", "none", "A sale adds the number sold to the stock of the market; 1.3 "

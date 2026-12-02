@@ -56,6 +56,11 @@ extern int Dtu_fix_script_daland;
 // captain carries it and gives it, and a Gold Key (MISC 27) of another level
 // does not open the door. -origscript clears it.
 extern int Dtu_fix_script_guard_key;
+// 1 (default): BEHOLDER script 254 (Xabash), label 13: after his answer to
+// "Who did it?" ("Someone much like yourself... very much like yourself.")
+// he turns hostile (flag 2), as on the reply "Sure." (label 12). 1.3: the
+// talk ends and he stays at peace. -origscript clears it.
+extern int Dtu_fix_script_xabash;
 // The misc number of the key of the door of Xabash, -1 with the setting off
 int dtu_script_guard_key(void);
 // dtuobj.c, the setup of a level: the name of the key (each level); in
