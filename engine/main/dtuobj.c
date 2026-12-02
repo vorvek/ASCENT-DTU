@@ -1087,7 +1087,9 @@ void dtu_objects_init(void)
 			Dtu_fix_kobold_weapon = Dtu_fix_scenery_restore = Dtu_fix_bane_texture = Dtu_fix_partial_stack = Dtu_fix_revive =
 			Dtu_fix_break_spread = Dtu_fix_noise_walls = Dtu_fix_alert_last =
 			Dtu_fix_water_splash = Dtu_fix_model_mapper = Dtu_fix_rat_die = Dtu_fix_ogre_legs = Dtu_fix_npc_walk = Dtu_fix_npc_body =
-			Dtu_fix_lava = Dtu_fix_fall_active = Dtu_fix_fall_land = Dtu_fix_door_pair = Dtu_fix_corpse_eclip = 0;
+			Dtu_fix_lava = Dtu_fix_fall_active = Dtu_fix_fall_land = Dtu_fix_door_pair = Dtu_fix_corpse_eclip = Dtu_fix_still_floor = 0;
+	if (FindArg("-origstillfloor"))
+		Dtu_fix_still_floor = 0;
 	if (FindArg("-origcorpseeye"))
 		Dtu_fix_corpse_eclip = 0;
 	if (FindArg("-origobj"))
@@ -1870,7 +1872,7 @@ void log_corpse_height(object *obj,const char *what)
 // above p. The center of the body, raised by the same height, must see that
 // point, so that a floor behind a wall does not count. Returns 0 if no
 // floor is found.
-static int floor_under_point(object *obj,vms_vector *p,fix *floor_y)
+int floor_under_point(object *obj,vms_vector *p,fix *floor_y)
 {
 	vms_vector top, c, p1;
 	int k, seg = -1, fate;

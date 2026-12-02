@@ -2151,6 +2151,8 @@ static void idle_animation(object *obj)
 
 // ASCENT: Dtu_fix_fall_active (dtuobj.h). -origobj clears it.
 int Dtu_fix_fall_active = 1;
+// ASCENT: Dtu_fix_still_floor (dtuobj.h). -origobj and -origstillfloor clear it.
+int Dtu_fix_still_floor = 1;
 
 // 1 if a creature that does not fly has its feet 1.0 or more above the
 // floor (the end of a fall in 0x6C662)
@@ -2277,6 +2279,20 @@ void dtu_do_ai_frame(object *obj)
 				compute_center_point_on_side(&c,&Segments[obj->segnum],WBOTTOM);
 				new_pos = obj->pos;
 				new_pos.y = c.y + half_height;
+				// Dtu_fix_still_floor: over an open bottom side the
+				// creature stands on the floor under it, when its center
+				// stays in its segment (a shallow pool)
+				if (Dtu_fix_still_floor && Segments[obj->segnum].children[WBOTTOM] >= 0 && !is_flying(obj)) {
+					vms_vector p;
+					fix f;
+
+					if (floor_under_point(obj,&obj->pos,&f) && f < c.y) {
+						p = obj->pos;
+						p.y = f + half_height;
+						if (get_seg_masks(&p,obj->segnum,0).centermask == 0)
+							new_pos = p;
+					}
+				}
 				if (find_point_seg(&new_pos,obj->segnum) >= 0)
 					obj->pos = new_pos;
 			}
