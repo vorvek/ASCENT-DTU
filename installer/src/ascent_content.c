@@ -13,15 +13,30 @@
  *   ascent-content [--root DIR] remove PACK...
  *   ascent-content [--root DIR] verify PACK...
  *   ascent-content [--root DIR] [--url URL] repair PACK...
+ *   ascent-content [--root DIR] [--releases URL] update-check [--pre]
+ *   ascent-content [--root DIR] [--releases URL] update-program [--pre] [--version V]
  *
  * DIR is the installed game (default: the folder of this program). The
  * server address is base_url of DIR/content.ini, or URL. The server has
  * manifest.txt and the pack files (docs/install.md: the formats).
  *
+ * The program update (update.h, docs/install.md "Program updates"): the
+ * releases of GitHub (releases_url of the section [update] of content.ini,
+ * or --releases URL). update-check prints "INSTALLED <version>" and
+ * "RELEASE <version> <page> <file> <size>" or "NOUPDATE". update-program
+ * downloads the setup program of the newest release (or of version V, also
+ * an older one: a downgrade only when asked), checks its size and SHA-256
+ * against the release, and runs it on DIR (an update in place), then ends.
+ * --pre also offers pre-releases (always when the installed version is
+ * one). The window has the same check and the button "Update program".
+ *
  * The output lines: "PROGRESS <percent> <text>", "INFO <text>",
  * "PACK ..." (list) and "ERROR: <text>". The exit status: 0 done,
  * 1 usage, 2 download failed, 3 no such pack or no server address,
  * 4 SHA-256 mismatch, 5 write or extract error, 7 the pack is damaged.
+ * update-program: 0 the setup program runs, 2 download failed or no
+ * release, 3 the release has no SHA-256, 4 SHA-256 mismatch, 5 the setup
+ * program cannot start.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,8 +51,18 @@
 #include <process.h>
 
 #include "inst.h"
+#include "update.h"
 
 enum { EXIT_USAGE = 1, EXIT_DOWNLOAD, EXIT_NO_PACK, EXIT_HASH, EXIT_WRITE, EXIT_6, EXIT_DAMAGED };
+
+// The version of the program (ASCENT_VERSION of the build, installer/build.sh)
+#ifndef ASCENT_PROGRAM_VERSION
+#define ASCENT_PROGRAM_VERSION ""
+#endif
+static const char *program_version(void)
+{
+	return ASCENT_PROGRAM_VERSION[0] ? ASCENT_PROGRAM_VERSION : "dev";
+}
 
 #define MAX_PACKS 32
 
@@ -52,6 +77,10 @@ typedef struct {
 static char Root[INST_PATH];
 static char Base_url[1024];
 static char Header_name[64], Header_value[256], User_agent[128];
+static char Releases_url[1024], Release_page[512];
+// The requests to the content server carry the client header; the
+// requests to GitHub do not (they carry the Accept header of its API).
+static int Http_github;
 static pack Packs[MAX_PACKS];
 static int N_packs;
 static int Have_manifest;
@@ -121,6 +150,8 @@ static void read_config(const char *url_arg)
 	GetPrivateProfileStringA("content", "client_header", "X-Ascent-Client", Header_name, sizeof(Header_name), ini);
 	GetPrivateProfileStringA("content", "client_token", "", Header_value, sizeof(Header_value), ini);
 	GetPrivateProfileStringA("content", "user_agent", "ASCENT-Setup/1.0", User_agent, sizeof(User_agent), ini);
+	GetPrivateProfileStringA("update", "releases_url", "", Releases_url, sizeof(Releases_url), ini);
+	GetPrivateProfileStringA("update", "release_page", "", Release_page, sizeof(Release_page), ini);
 	if (url_arg)
 		snprintf(Base_url, sizeof(Base_url), "%s", url_arg);
 	if (Base_url[0] && Base_url[strlen(Base_url) - 1] != '/')
@@ -174,7 +205,11 @@ static int http_get(const char *url, http_sink *sink)
 	if (!req)
 		goto done;
 	hdr[0] = 0;
-	if (Header_name[0] && Header_value[0]) {
+	if (Http_github == 1)		// the API
+		wide("Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28", hdr, 512);
+	else if (Http_github)		// a file of a release: no extra header
+		;
+	else if (Header_name[0] && Header_value[0]) {
 		char h[400];
 		snprintf(h, sizeof(h), "%s: %s", Header_name, Header_value);
 		wide(h, hdr, 512);
@@ -686,10 +721,157 @@ static int cmd_repair(pack *p)
 }
 
 // ---------------------------------------------------------------------
+// The program update (update.h). The releases and the setup program come
+// from GitHub over HTTPS; the setup program runs only after the check of
+// its size and SHA-256 against the release.
+
+static upd_result Release;		// the result of the last check
+static int Release_rc = -1;		// -1 not checked, 0 checked, 2 failed
+
+static int io_fetch_mem(void *ctx, const char *url, char **out, size_t *len)
+{
+	http_sink s;
+	int ok;
+
+	(void) ctx;
+	memset(&s, 0, sizeof(s));
+	inst_sha256_init(&s.sha);
+	Http_github = 1;
+	ok = http_get(url, &s);
+	Http_github = 0;
+	if (ok && !s.mem)
+		s.mem = calloc(1, 1);
+	*out = s.mem;
+	*len = s.mem_len;
+	return ok && s.mem;
+}
+
+static int io_fetch_file(void *ctx, const char *url, const char *path)
+{
+	const upd_result *r = ctx;
+	http_sink s;
+	int ok;
+
+	memset(&s, 0, sizeof(s));
+	inst_sha256_init(&s.sha);
+	s.total = r ? r->asset.size : 0;
+	s.what = "the setup program";
+	if (!(s.f = fopen(path, "wb")))
+		return fail(EXIT_WRITE, "Cannot write %s.", path), 0;
+	Http_github = 2;
+	ok = http_get(url, &s);
+	Http_github = 0;
+	if (fclose(s.f))
+		ok = 0;
+	return ok;
+}
+
+static int io_run(void *ctx, const char *path, const char *args)
+{
+	wchar_t cmd[4096];
+	char line[3000];
+	STARTUPINFOW si;
+	PROCESS_INFORMATION pi;
+
+	(void) ctx;
+	snprintf(line, sizeof(line), "\"%s\" %s", path, args);
+	wide(line, cmd, 4096);
+	memset(&si, 0, sizeof(si));
+	si.cb = sizeof(si);
+	if (!CreateProcessW(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
+		return 0;
+	CloseHandle(pi.hThread);
+	CloseHandle(pi.hProcess);
+	return 1;
+}
+
+static void make_io(upd_io *io, void *ctx)
+{
+	io->ctx = ctx;
+	io->fetch_mem = io_fetch_mem;
+	io->fetch_file = io_fetch_file;
+	io->run = io_run;
+}
+
+// Pre-releases are offered when the user asks, or when the installed
+// version is a pre-release (a tester of 1.0-rc1 gets 1.0-rc2 and 1.0).
+static int want_pre(int arg)
+{
+	return arg || upd_version_is_pre(program_version());
+}
+
+static int program_check(int pre, const char *want)
+{
+	upd_io io;
+	int rc;
+
+	if (!Releases_url[0]) {
+		snprintf(Release.error, sizeof(Release.error), "No address of the releases (releases_url in content.ini).");
+		return Release_rc = fail(EXIT_NO_PACK, "%s", Release.error);
+	}
+	make_io(&io, NULL);
+	rc = upd_check(&io, Releases_url, program_version(), UPD_WINDOWS, want_pre(pre), want, &Release);
+	if (rc)
+		fail(EXIT_DOWNLOAD, "%s", Release.error);
+	return Release_rc = rc;
+}
+
+// Downloads, checks and runs the setup program of Release on the install
+// in Root (setup option /UPDATE=1: keep the game files, the packs and the
+// settings; ascent.iss). Returns 0 when the setup program runs.
+static int program_update(void)
+{
+	char dir[INST_PATH], path[INST_PATH], log[INST_PATH], args[2 * INST_PATH + 200], err[600];
+	wchar_t wtmp[MAX_PATH];
+	upd_io io;
+	int rc;
+
+	if (!Release.found)
+		return fail(EXIT_DOWNLOAD, "There is no newer release.");
+	if (!GetTempPathW(MAX_PATH, wtmp) || !WideCharToMultiByte(CP_UTF8, 0, wtmp, -1, dir, sizeof(dir), NULL, NULL))
+		return fail(EXIT_WRITE, "No folder for temporary files.");
+	inst_join(path, sizeof(path), dir, "ASCENT-DTU-update");
+	snprintf(dir, sizeof(dir), "%s", path);
+	inst_remove_tree(dir);		// the setup programs of earlier updates
+	if (!inst_mkdirs(dir))
+		return fail(EXIT_WRITE, "Cannot make the folder %s.", dir);
+	inst_join(path, sizeof(path), dir, Release.asset.name);
+	inst_join(log, sizeof(log), dir, "setup.log");
+	// /UPDATE=1: an update in place (no disc, no import, no new downloads);
+	// /RUNLAUNCHER=1: the launcher starts again at the end.
+	snprintf(args, sizeof(args), "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=1 "
+		"/DIR=\"%s\" /LOG=\"%s\"", Root, log);
+	progress(0, "Downloading ASCENT-DTU %s", Release.release.version);
+	make_io(&io, &Release);
+	rc = upd_install(&io, &Release, path, args, err, sizeof(err));
+	if (rc)
+		return fail(rc, "%s", err);
+	out("INFO the setup program of %s runs (SHA-256 %s)", Release.release.version, Release.asset.sha256);
+	progress(100, "The setup program of ASCENT-DTU %s runs.", Release.release.version);
+	return 0;
+}
+
+static void program_text(char *text, int size)
+{
+	const char *v = program_version();
+
+	if (Release_rc < 0)
+		snprintf(text, size, "Program: ASCENT-DTU %s. Checking for a new release...", v);
+	else if (Release_rc)
+		snprintf(text, size, "Program: ASCENT-DTU %s. The releases cannot be checked now.", v);
+	else if (Release.found)
+		snprintf(text, size, "Program: ASCENT-DTU %s. A new release is available: %s (%.10s).", v,
+			Release.release.version, Release.release.published);
+	else
+		snprintf(text, size, "Program: ASCENT-DTU %s, the newest release.", v);
+}
+
+// ---------------------------------------------------------------------
 // The window
 
-enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR };
-static HWND List, Status, Bar, Buttons[5];
+enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR, ID_PROGRAM, ID_UPDATE };
+static HWND List, Status, Bar, Buttons[5], Program, Update_button;
+static int Pre_arg;
 static volatile LONG Busy;
 static int Job_cmd, Job_pack, Job_rc;
 static HFONT Font;
@@ -760,8 +942,14 @@ static void set_buttons(void)
 	EnableWindow(Buttons[1], !busy && p && p->installed[0]);
 	EnableWindow(Buttons[2], !busy && p && p->installed[0]);
 	EnableWindow(Buttons[3], !busy);
+	EnableWindow(Update_button, !busy && Release_rc == 0 && Release.found);
 	for (i = 0; i < 4; i++)
 		InvalidateRect(Buttons[i], NULL, FALSE);
+	{
+		char text[300];
+		program_text(text, sizeof(text));
+		SetWindowTextA(Program, text);
+	}
 }
 
 static unsigned __stdcall job_thread(void *arg)
@@ -769,10 +957,17 @@ static unsigned __stdcall job_thread(void *arg)
 	(void) arg;
 	Last_error[0] = 0;
 	if (Job_cmd == ID_REFRESH) {
+		char err[sizeof(Last_error)];
 		read_installed();
 		Job_rc = load_manifest();
 		read_installed();
-	} else if (Job_cmd == ID_INSTALL)
+		// the program: its own result, the message of the packs stays
+		snprintf(err, sizeof(err), "%s", Last_error);
+		program_check(Pre_arg, NULL);
+		snprintf(Last_error, sizeof(Last_error), "%s", err);
+	} else if (Job_cmd == ID_UPDATE)
+		Job_rc = program_update();
+	else if (Job_cmd == ID_INSTALL)
 		Job_rc = cmd_install(&Packs[Job_pack]);
 	else if (Job_cmd == ID_REMOVE)
 		Job_rc = cmd_remove(&Packs[Job_pack]);
@@ -796,7 +991,18 @@ static void start_job(int cmd)
 
 	if (Busy)
 		return;
-	if (cmd != ID_REFRESH) {
+	if (cmd == ID_UPDATE) {
+		char q[600];
+		if (!Release.found)
+			return;
+		snprintf(q, sizeof(q), "Download and install ASCENT-DTU %s (now %s)?\n\n"
+			"The setup program of the release is checked (SHA-256) and then updates this installation in place. "
+			"Your settings, saves, game files and downloaded packs stay.\n\n"
+			"Save and close the game first: the setup program closes ASCENT-DTU and this window.",
+			Release.release.version, program_version());
+		if (MessageBoxA(Main_wnd, q, "ASCENT-DTU Content", MB_YESNO | MB_ICONQUESTION) != IDYES)
+			return;
+	} else if (cmd != ID_REFRESH) {
 		if (sel < 0)
 			return;
 		memset(&it, 0, sizeof(it));
@@ -814,7 +1020,9 @@ static void start_job(int cmd)
 	Job_cmd = cmd;
 	Busy = 1;
 	SendMessageA(Bar, PBM_SETPOS, 0, 0);
-	SetWindowTextA(Status, cmd == ID_REFRESH ? "Asking the server for the list of packs..." : "Working...");
+	if (cmd == ID_REFRESH)
+		Release_rc = -1;
+	SetWindowTextA(Status, cmd == ID_REFRESH ? "Asking the servers for the packs and the releases..." : "Working...");
 	set_buttons();
 	CloseHandle((HANDLE) _beginthreadex(NULL, 0, job_thread, NULL, 0, NULL));
 }
@@ -841,7 +1049,10 @@ static void layout(void)
 	bw = MulDiv(100, dpi, 96);
 	GetClientRect(Main_wnd, &r);
 	w = r.right; h = r.bottom;
-	MoveWindow(List, m, m, w - 2 * m, h - 4 * m - 3 * bh, TRUE);
+	// the program on top: its line and the button "Update program"
+	MoveWindow(Program, m, m + bh / 5, w - 3 * m - bw * 3 / 2, bh, TRUE);
+	MoveWindow(Update_button, w - m - bw * 3 / 2, m, bw * 3 / 2, bh, TRUE);
+	MoveWindow(List, m, 2 * m + bh, w - 2 * m, h - 5 * m - 4 * bh, TRUE);
 	MoveWindow(Status, m, h - 3 * m - 3 * bh + m / 2, w - 2 * m, bh, TRUE);
 	MoveWindow(Bar, m, h - 2 * m - 2 * bh + m / 2, w - 2 * m, bh * 2 / 3, TRUE);
 	for (i = 0; i < 5; i++)
@@ -884,6 +1095,9 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		Buttons[2] = make("BUTTON", "Check / re&pair", BS_PUSHBUTTON, ID_REPAIR);
 		Buttons[3] = make("BUTTON", "Re&fresh", BS_PUSHBUTTON, ID_REFRESH);
 		Buttons[4] = make("BUTTON", "Close", BS_PUSHBUTTON, ID_CLOSE);
+		Program = make("STATIC", "", SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS, ID_PROGRAM);
+		Update_button = make("BUTTON", "&Update program", BS_PUSHBUTTON, ID_UPDATE);
+		EnableWindow(Update_button, FALSE);
 		layout();
 		read_installed();
 		fill_list();
@@ -895,7 +1109,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		return 0;
 	case WM_GETMINMAXINFO:
 		((MINMAXINFO *) lp)->ptMinTrackSize.x = 640;
-		((MINMAXINFO *) lp)->ptMinTrackSize.y = 360;
+		((MINMAXINFO *) lp)->ptMinTrackSize.y = 400;
 		return 0;
 	case WM_NOTIFY:
 		if (((NMHDR *) lp)->idFrom == ID_LIST && ((NMHDR *) lp)->code == LVN_ITEMCHANGED)
@@ -903,7 +1117,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		return 0;
 	case WM_COMMAND:
 		switch (LOWORD(wp)) {
-		case ID_INSTALL: case ID_REMOVE: case ID_REPAIR: case ID_REFRESH:
+		case ID_INSTALL: case ID_REMOVE: case ID_REPAIR: case ID_REFRESH: case ID_UPDATE:
 			start_job(LOWORD(wp));
 			break;
 		case ID_CLOSE:
@@ -918,6 +1132,11 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_APP_DONE: {
 		char text[1200];
 		Busy = 0;
+		if (Job_cmd == ID_UPDATE && Job_rc == 0) {
+			// the setup program runs and replaces this program: close
+			DestroyWindow(w);
+			return 0;
+		}
 		if (Job_cmd == ID_REFRESH && Job_rc)
 			snprintf(text, sizeof(text), "The server cannot be reached: %s The installed packs can still be checked and removed.", Last_error);
 		else if (Job_rc)
@@ -975,7 +1194,7 @@ static int run_window(void)
 	if (get_dpi)
 		dpi = (int) get_dpi();
 	w = CreateWindowExA(0, wc.lpszClassName, "ASCENT-DTU Content", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-		MulDiv(760, dpi, 96), MulDiv(420, dpi, 96), NULL, NULL, wc.hInstance, NULL);
+		MulDiv(760, dpi, 96), MulDiv(460, dpi, 96), NULL, NULL, wc.hInstance, NULL);
 	ShowWindow(w, SW_SHOWDEFAULT);		// the show state of the caller (STARTUPINFO)
 	while (GetMessageA(&m, NULL, 0, 0) > 0) {
 		if (!IsDialogMessageA(w, &m)) {
@@ -990,14 +1209,49 @@ static int run_window(void)
 
 static void usage(void)
 {
-	out("Usage: ascent-content [--root DIR] [--url URL] [list | download PACK FILE | install PACK... |\n"
-		"       remove PACK... | verify PACK... | repair PACK...]\n"
+	out("Usage: ascent-content [--root DIR] [--url URL] [--releases URL] [--pre]\n"
+		"       [list | download PACK FILE | install PACK... | remove PACK... | verify PACK... |\n"
+		"       repair PACK... | update-check | update-program [--version V]]\n"
 		"Without a command the program opens its window.");
+}
+
+// update-check and update-program
+static int cmd_program(const char *cmd, int argc, char **argv, int first)
+{
+	const char *want = NULL;
+	int i, rc;
+
+	for (i = first; i < argc; i++) {
+		if (!strcmp(argv[i], "--version") && i + 1 < argc) want = argv[++i];
+		else if (!strcmp(argv[i], "--pre")) Pre_arg = 1;
+		else {
+			usage();
+			return EXIT_USAGE;
+		}
+	}
+	if (want && !strcmp(cmd, "update-check")) {
+		usage();
+		return EXIT_USAGE;
+	}
+	out("INSTALLED %s", program_version());
+	if ((rc = program_check(Pre_arg, want)) != 0)
+		return rc;
+	if (!Release.found) {
+		if (want)
+			return fail(EXIT_DOWNLOAD, "There is no release %s with a setup program for Windows.", want);
+		out("NOUPDATE");
+		return 0;
+	}
+	out("RELEASE %s %s %s %lld", Release.release.version, Release.release.page[0] ? Release.release.page : "-",
+		Release.asset.name, (long long) Release.asset.size);
+	if (!strcmp(cmd, "update-check"))
+		return 0;
+	return program_update();
 }
 
 int main(int argc, char **argv)
 {
-	const char *url = NULL, *cmd = NULL;
+	const char *url = NULL, *cmd = NULL, *releases = NULL;
 	int i, first = 0, rc = 0;
 
 	// A program of the Windows subsystem has no console. The output goes
@@ -1014,6 +1268,8 @@ int main(int argc, char **argv)
 	for (i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) snprintf(Root, sizeof(Root), "%s", argv[++i]);
 		else if (!strcmp(argv[i], "--url") && i + 1 < argc) url = argv[++i];
+		else if (!strcmp(argv[i], "--releases") && i + 1 < argc) releases = argv[++i];
+		else if (!strcmp(argv[i], "--pre")) Pre_arg = 1;
 		else if (argv[i][0] == '-' && argv[i][1] == '-') {
 			usage();
 			return EXIT_USAGE;
@@ -1024,8 +1280,12 @@ int main(int argc, char **argv)
 		}
 	}
 	read_config(url);
+	if (releases)
+		snprintf(Releases_url, sizeof(Releases_url), "%s", releases);
 	if (!cmd)
 		return run_window();
+	if (!strcmp(cmd, "update-check") || !strcmp(cmd, "update-program"))
+		return cmd_program(cmd, argc, argv, first);
 
 	read_installed();
 	if (!strcmp(cmd, "list")) {

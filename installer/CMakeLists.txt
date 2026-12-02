@@ -66,6 +66,9 @@ target_link_options(ascent-import PRIVATE ${TOOL_LINK_OPTIONS})
 add_executable(ascent-content WIN32 src/ascent_content.c res/tools.rc)
 target_link_libraries(ascent-content PRIVATE ascent_inst winhttp comctl32 shell32)
 target_link_options(ascent-content PRIVATE ${TOOL_LINK_OPTIONS})
+# The installed version for the program update (ASCENT_VERSION of
+# engine/main/CMakeLists.txt, given by installer/build.sh; empty: "dev")
+target_compile_definitions(ascent-content PRIVATE ASCENT_PROGRAM_VERSION="${ASCENT_VERSION}")
 
 # The game: the icon and the manifest; in the release build no console.
 target_sources(ascent PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/res/ascent.rc)
