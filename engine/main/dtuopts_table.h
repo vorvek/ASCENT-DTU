@@ -38,6 +38,10 @@
 #define DTU_LBL_SCALE		4
 #define DTU_LBL_COUNT		5
 
+// The lines of Graphics from this one on (the index in the menu, "Improved
+// occlusion") need the GPU renderer: with the software renderer they are dark
+#define DTU_OPT_GFX_FIRST_GPU	4
+
 #define DTU_OPT_LABELS_ONOFF	LN("Off"), LN("On")
 #define DTU_OPT_LABELS_RENDERER	LN("Software"), LN("GPU")
 #define DTU_OPT_LABELS_SHADER	LN("Off"), LN("Subtle"), LN("VGA")

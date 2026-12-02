@@ -1793,7 +1793,7 @@ static struct { char *text; int *value; int min, max; char **labels; } Gfx_item[
 	DTU_OPT_TABLE(GFX_LINE, DTU_OPT_NO_HEADING)
 };
 #define N_GFX	((int) (sizeof(Gfx_item) / sizeof(Gfx_item[0])))
-#define GFX_FIRST_GPU	4	// the items from here on need the GPU renderer (from "Improved occlusion", dtuopts_table.h)
+#define GFX_FIRST_GPU	DTU_OPT_GFX_FIRST_GPU	// the items from here on need the GPU renderer (dtuopts_table.h)
 // The note with the software renderer. The lines are short: the box of
 // newmenu is no wider than 320 pixels.
 #define GFX_NOTE_1	LN("The software renderer")

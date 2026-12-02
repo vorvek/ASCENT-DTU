@@ -29,7 +29,7 @@
     {
       "name": "release",
       "configurePreset": "release",
-      "targets": [ "ascent", "ascent-import", "ascent-content" ]
+      "targets": [ "ascent", "ascent-import", "ascent-content", "ascent-launcher" ]
     }
   ],
   "testPresets": [

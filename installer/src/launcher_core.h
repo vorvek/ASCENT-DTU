@@ -1,0 +1,65 @@
+/*
+ * ASCENT: the part of the launcher (ascent_launcher.c) without a window:
+ * the settings of ascent.cfg from the one table of the settings
+ * (engine/main/dtuopts_table.h), the text catalog of the program, and
+ * content.ini. New, not in the DOS game. docs/install.md, "The launcher".
+ */
+#ifndef LAUNCHER_CORE_H
+#define LAUNCHER_CORE_H
+
+#include "inst.h"
+
+// ---------------------------------------------------------------------
+// The settings
+
+// One line of the table: a setting (key != NULL) or the heading of a group
+typedef struct {
+	const char *key;		// the name in ascent.cfg; NULL for a heading
+	int def, min, max;
+	int menu;				// DTU_MENU_IMPR, DTU_MENU_GFX, DTU_MENU_NONE
+	int labels;				// DTU_LBL_*
+	const char *text;		// English
+} lc_opt;
+
+extern const lc_opt Lc_opts[];
+extern const int Lc_n_opts;
+// The value names of a choice (DTU_LBL_*): n names from min
+const char *lc_label(int labels, int i);
+int lc_n_labels(int labels);
+
+#define LC_MAX_OPTS	64
+#define LC_LANG_EN	0
+#define LC_LANG_ES	1
+
+typedef struct {
+	int value[LC_MAX_OPTS];		// by the index in Lc_opts (a heading has none)
+	int lang;					// LC_LANG_EN, LC_LANG_ES
+} lc_settings;
+
+// The settings as the game reads them (dtuopts.c): the defaults of the
+// table, then default.cfg of the installation (install_cfg, may be NULL),
+// then ascent.cfg of the user. Values out of range are clamped.
+void lc_settings_load(lc_settings *s, const char *install_cfg, const char *user_cfg);
+// Writes ascent.cfg: each line of the file stays (the keys of the
+// controls, unknown keys), the lines of the settings and Language get the
+// values of s, and the settings that the file does not have are added.
+// 1 if written.
+int lc_settings_save(const lc_settings *s, const char *user_cfg);
+
+int lc_opt_index(const char *key);		// -1 if not in the table
+const char *lc_lang_code(int lang);		// "en", "es"
+int lc_lang_from_code(const char *code);	// -1 if unknown
+
+// ---------------------------------------------------------------------
+// The text of the program in Spanish: the catalog of the program
+// (engine/lang/es_port.catalog, docs/formats/lang.md), as UTF-8.
+
+void lc_catalog_load(const char *text);	// the text of the catalog
+// The text in the language lang (UTF-8): the translation of en, or en.
+const char *lc_tr(int lang, const char *en);
+
+// ---------------------------------------------------------------------
+// content.ini (the [section] key=value format). 1 if found.
+int lc_ini_get(const char *path, const char *section, const char *key, char *out, int size);
+
+#endif

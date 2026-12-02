@@ -3607,3 +3607,83 @@ tr: No se puede soltar ni vender.
 id: port.hidden_curses
 en: Hidden curses
 tr: Maldiciones ocultas
+
+id: port.a_new_release_of_ascent_dtu_is_available
+en: A new release of ASCENT-DTU is available: %s (installed: %s).
+tr: Hay una nueva versión de ASCENT-DTU: %s (instalada: %s).
+
+id: port.development_build
+en: (development build)
+tr: (versión de desarrollo)
+
+id: port.version_s
+en: Version %s
+tr: Versión %s
+
+id: port.check_for_updates_at_start_once_a_day
+en: Check for updates at start (once a day)
+tr: Buscar actualizaciones al iniciar (una vez al día)
+
+id: port.play
+en: &Play
+tr: &Jugar
+
+id: port.check_for_updates
+en: Check for &updates
+tr: Buscar act&ualizaciones
+
+id: port.close
+en: &Close
+tr: &Cerrar
+
+id: port.update
+en: &Update...
+tr: &Actualizar...
+
+id: port.the_settings_cannot_be_written_to_s
+en: The settings cannot be written to %s.
+tr: No se puede guardar la configuración en %s.
+
+id: port.cannot_start_s
+en: Cannot start %s.
+tr: No se puede iniciar %s.
+
+id: port.downloading
+en: Downloading
+tr: Descargando
+
+id: port.play_2
+en: Play
+tr: Jugar
+
+id: port.release_page
+en: Release page
+tr: Página de la versión
+
+id: port.do_not_check_again
+en: Do not check again
+tr: No volver a buscar
+
+id: port.to_update_run_ascent_dtu_update_in_a_ter
+en: To update, run "ascent-dtu --update" in a terminal, or download the Linux release from the release page, unpack it and run "./setup.sh --update".
+tr: Para actualizar, ejecuta "ascent-dtu --update" en un terminal, o descarga la versión para Linux desde la página de la versión, descomprímela y ejecuta "./setup.sh --update".
+
+id: port.the_check_for_updates_at_start_is_on
+en: The check for updates at start is on.
+tr: La búsqueda de actualizaciones al iniciar está activada.
+
+id: port.the_check_for_updates_at_start_is_off
+en: The check for updates at start is off.
+tr: La búsqueda de actualizaciones al iniciar está desactivada.
+
+id: port.installed
+en: Installed:
+tr: Instalada:
+
+id: port.this_is_the_newest_release
+en: This is the newest release.
+tr: Es la versión más reciente.
+
+id: port.new_release
+en: New release:
+tr: Nueva versión:

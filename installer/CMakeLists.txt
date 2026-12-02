@@ -54,6 +54,36 @@ add_executable(test_update test/test_update.c)
 target_link_libraries(test_update PRIVATE ascent_inst)
 add_test(NAME test_update COMMAND test_update ${TEST_UPDATE_DIR})
 
+# The launcher (docs/install.md, "The launcher"): the settings of the one
+# table of the settings (engine/main/dtuopts_table.h), the text of the
+# program in Spanish (engine/lang/es_port.catalog, as for the game) and the
+# check for a new release. Windows: a window; Linux: a message box of SDL3.
+set(LAUNCHER_LANG_C ${CMAKE_CURRENT_BINARY_DIR}/launcher_lang_es.c)
+add_custom_command(OUTPUT ${LAUNCHER_LANG_C}
+  COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog -DOUT=${LAUNCHER_LANG_C}
+    -DNAME=Lang_port_es -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+  DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+  VERBATIM)
+add_library(launcher_core STATIC src/launcher_core.c ${LAUNCHER_LANG_C})
+target_include_directories(launcher_core PUBLIC src ${CMAKE_SOURCE_DIR}/engine/main)
+target_link_libraries(launcher_core PUBLIC ascent_inst)
+if(WIN32)
+  add_executable(ascent-launcher WIN32 src/ascent_launcher.c res/tools.rc)
+  target_link_libraries(ascent-launcher PRIVATE launcher_core comctl32 shell32)
+  target_link_options(ascent-launcher PRIVATE -static -static-libgcc)
+else()
+  add_executable(ascent-launcher src/ascent_launcher.c)
+  target_link_libraries(ascent-launcher PRIVATE launcher_core SDL3::SDL3)
+endif()
+target_compile_definitions(ascent-launcher PRIVATE ASCENT_PROGRAM_VERSION="${ASCENT_VERSION}")
+
+# The test of the launcher: ascent.cfg from the table, the catalog
+set(TEST_LAUNCHER_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_launcher_tmp)
+file(MAKE_DIRECTORY ${TEST_LAUNCHER_DIR})
+add_executable(test_launcher test/test_launcher.c)
+target_link_libraries(test_launcher PRIVATE launcher_core)
+add_test(NAME test_launcher COMMAND test_launcher ${TEST_LAUNCHER_DIR})
+
 if(NOT WIN32)
   return()
 endif()
@@ -79,7 +109,7 @@ endif()
 # The install rules. ascent is not in the default build: build it first
 # (the build preset "release" does).
 get_filename_component(ASCENT_CC_DIR ${CMAKE_C_COMPILER} DIRECTORY)
-install(TARGETS ascent ascent-import ascent-content
+install(TARGETS ascent ascent-import ascent-content ascent-launcher
   RUNTIME_DEPENDENCIES
     PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
     POST_EXCLUDE_REGEXES ".*[Ss]ystem32/.*" ".*[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/.*"
