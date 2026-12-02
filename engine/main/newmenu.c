@@ -1113,8 +1113,10 @@ void draw_item( bkg * b, newmenu_item *item, int is_current )
 
 // ASCENT: new. The scrolling list of newmenu_do3. The box of newmenu is no
 // higher than 200 pixels (and no wider than 320), in both forms of the
-// interface. Descent 1 and 1.3 cut off the items below it, and the cursor
-// went out of the box when it moved to them. The port's own menus (the
+// interface (the limits of Descent 1; Newmenu_max_h, newmenu.h, raises the
+// height). Descent 1 cut off the items below it, and the cursor went out of
+// the box when it moved to them. The newmenu_do3 of 1.3 (0x63FB2) has no
+// limit. The port's own menus (the
 // Improvements) have more items than the box holds. When the items are
 // higher than the box, the list scrolls: it shows the items that fit and
 // keeps the current item in view, with the headings (text items) just above
@@ -1295,6 +1297,7 @@ static void nm_scroll_end( nm_scroll *s )
 }
 
 char *Newmenu_allowed_chars=NULL;
+int Newmenu_max_h = 0;		// ASCENT: see newmenu.h
 
 // ASCENT: the test of char_allowed with the ranges p (NULL: any). DTU 1.3
 // (0x63EE0) never allows '&'. A Latin-1 character above 127 is allowed
@@ -1570,7 +1573,10 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 	h += 30;
 
 	if ( w > 320 ) w = 320;
-	if ( h > 200 ) h = 200;
+	// ASCENT: Newmenu_max_h (newmenu.h) lets a box be higher than 200,
+	// up to the height of the screen
+	if ( h > (Newmenu_max_h > 0 ? Newmenu_max_h : 200) ) h = Newmenu_max_h > 0 ? Newmenu_max_h : 200;
+	if ( h > grd_curcanv->cv_bitmap.bm_h ) h = grd_curcanv->cv_bitmap.bm_h;
 
 	x = (grd_curcanv->cv_bitmap.bm_w-w)/2;
 	y = (grd_curcanv->cv_bitmap.bm_h-h)/2;

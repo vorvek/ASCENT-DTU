@@ -809,6 +809,17 @@ Decisions of the port (P):
   of earlier builds of the port, keep the lists of the level). The level state
   goes to `SAVE\` (docs/re/levelstate.md), the stock of the market to
   `THESTORE.<S>`.
+- The slot menus of a game that runs (Alt+F2, Alt+F3, the ESC menu, the
+  death menu) are newmenu boxes. The port kept the box limit of Descent 1
+  (no higher than 200 pixels); the newmenu_do3 of 1.3 (0x63FB2) has none.
+  The load menu (0xBA647: the title, a text item of four empty lines, ten
+  slots) needs 209 pixels, so its last slot was cut off and the list
+  scrolled in a box with empty space (log: `box 220 x 200, scrolls`). The
+  slot menus now set `Newmenu_max_h` (newmenu.h) to 400 in the high
+  resolution, the height of the stone picture of the box (FEBGND 86, 640 x
+  400): the box is 209 high and all ten slots show (`box 220 x 209, fits`).
+  In the low resolution the screen is 200 high and the list still scrolls.
+  The other menus of newmenu keep the limit of 200.
 - The loads of the ESC menu and of the death menu end the game; the front
   end then starts the level of the save (the executable starts it inside
   game()).

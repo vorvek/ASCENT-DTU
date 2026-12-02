@@ -200,6 +200,11 @@ int newmenu_get_filename( char * title, char * filespec, char * filename, int al
 extern int Max_linear_depth_objects;
 
 extern char *Newmenu_allowed_chars;
+// ASCENT: the highest box of newmenu_do3 in pixels; 0: 200, the limit of
+// Descent 1. The newmenu_do3 of DTU 1.3 (0x63FB2) has no limit. The slot
+// menus of the game set it (dtufe.c) so that the ten slots fit; the box
+// stays in the screen and in the stone picture of the box.
+extern int Newmenu_max_h;
 // ASCENT: 1 if c may be typed in an input item with the allowed ranges p
 // (pairs of first and last character, NULL: any), as char_allowed
 int nm_char_allowed(const char *p, int c);

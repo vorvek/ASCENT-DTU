@@ -2426,18 +2426,27 @@ static int slot_menu_nm(int save, char desc[10][24])
 			slot[i].type = NM_TYPE_TEXT;
 		slot[i].text = desc[i];
 	}
+	// ASCENT: the box of newmenu was no higher than 200 pixels (Descent 1).
+	// The load menu, with its four empty lines, needs about 209, so its
+	// last slot was cut off and the list scrolled. The newmenu_do3 of 1.3
+	// (0x63FB2) has no limit. The box may now be as high as the stone
+	// picture of the box (640 x 400 in high resolution).
+	Newmenu_max_h = Dtu_hires ? 400 : 200;
 	if (save)
-		return newmenu_do(NULL, fe_text(796), 10, m, NULL);
-	if (!n_valid) {
+		choice = newmenu_do(NULL, fe_text(796), 10, m, NULL);
+	else if (!n_valid) {
 		nm_messagebox(NULL, 1, fe_text(34), fe_text(797));	// "No saved games were found"
-		return -1;
+		choice = -1;
+	} else {
+		// 0xBA7FF: a text item of four empty lines first, the item width
+		// 190, the first slot is the current item
+		m[0].type = NM_TYPE_TEXT;
+		m[0].text = "\n\n\n\n";
+		choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
+		choice = choice > 0 ? choice - 1 : -1;
 	}
-	// 0xBA7FF: a text item of four empty lines first, the item width 190,
-	// the first slot is the current item
-	m[0].type = NM_TYPE_TEXT;
-	m[0].text = "\n\n\n\n";
-	choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
-	return choice > 0 ? choice - 1 : -1;
+	Newmenu_max_h = 0;
+	return choice;
 }
 
 // The whole file of a slot, or NULL
