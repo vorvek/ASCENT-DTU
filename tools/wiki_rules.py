@@ -3480,7 +3480,8 @@ WEAPON_NOTES = {
         "Improved Invisibility and Infravision with no end, and Find/Remove "
         "Traps and Climb Walls 95%. It is in the game files but the player cannot get it: no level, "
         "shop, script or creature gives it. It is not the Flamesword of the story, which is a "
-        "separate quest item.",
+        "separate quest item. With 5d50 damage and these powers it is probably a test item of the "
+        "developers, and the name may be a pun: the Sword of Win.",
     69: "Attacks twice as fast while it is in the hand: a swing of 0.5 s. It is no Haste: you do not "
         "move faster, and with Haste the swing stays 0.5 s. The original 1.3 game gives it no power; "
         "ASCENT corrects this.",
