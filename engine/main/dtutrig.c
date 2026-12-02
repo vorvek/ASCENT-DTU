@@ -44,6 +44,7 @@
 #include "dtudragon.h"
 #include "dtuscript.h"		// ASCENT: the key of the door of Xabash
 #include "dtulich.h"
+#include "dtuasborn.h"
 #include "dtutrig.h"
 #include "dtustate.h"
 #include "dtulog.h"		// ASCENT: the session log
@@ -1745,6 +1746,26 @@ int dtu_trig_place_at_arrival(void)
 //------------------------------------------------------------------------
 // Frame
 
+// ASCENT: "The body of Asborn" (dtuasborn.h). The floor of the segment of
+// the Crystal Rose of DROW5 fires trigger 19 (the floor of segment 431,
+// message 14, "You have found the tattered remains of Asborn"), so a
+// player who comes to the rose from another side of the garden gets the
+// text. The trigger switches itself off: the text shows once, at the first
+// of the two segments. The record must be the one of DROW5.TIG.
+static void asborn_rose_floor(object *obj)
+{
+	dtu_trigger *t;
+
+	if (Level_index != DTU_ASBORN_LEVEL || obj->segnum != DTU_ASBORN_ROSE_SEG || Dtu_num_triggers <= DTU_ASBORN_TRIGGER ||
+			!dtu_asborn_on())
+		return;
+	t = &Dtu_triggers[DTU_ASBORN_TRIGGER];
+	if (t->seg != DTU_ASBORN_TRIGGER_SEG || t->side != WBOTTOM || t->say_index != DTU_ASBORN_SAY || !t->on)
+		return;
+	tlog("the body of Asborn: the floor of seg %d fires trigger %d", DTU_ASBORN_ROSE_SEG, DTU_ASBORN_TRIGGER);
+	dtu_trig_fire(DTU_ASBORN_TRIGGER, DTU_ACT_PLAYER, obj);
+}
+
 void dtu_trig_frame(void)
 {
 	object *obj = ConsoleObject;
@@ -1793,6 +1814,7 @@ void dtu_trig_frame(void)
 		// frame touched. Only the segment of the player passes the floor
 		// test of 0x95019.
 		dtu_trig_touch(obj->segnum, WBOTTOM, DTU_ACT_PLAYER, obj);
+		asborn_rose_floor(obj);
 	}
 }
 

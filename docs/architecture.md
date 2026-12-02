@@ -192,7 +192,11 @@ Tamaramagil" (`Dtu_restored_dragon`, `dtudragon.c`, `re/dragon.md`), then
 thief gear" (`Dtu_class_gear`) and "Hidden curses"
 (`Dtu_hidden_curses`, `dtuchar.c`: the Cursed Scroll is a "Magic Scroll"
 until the first read, global flag 252; `HiddenCurses` of `ascent.cfg`;
-`-nohiddencurses`, `-noimprovements` and `-origitems` clear it for a run).
+`-nohiddencurses`, `-noimprovements` and `-origitems` clear it for a run)
+and "The body of Asborn" (`Dtu_asborn_body`, `dtuasborn.c`: message 14 of
+DROW5 at the segment of the Crystal Rose and a body with the model of
+Durnan from `PORTAL.EGG`; `AsbornBody` of `ascent.cfg`; `-noasborn`,
+`-origobj` and `-noimprovements` clear it for a run; `re/quests.md`).
 
 The experience and combat log improvements (`dtuxp.h`):
 

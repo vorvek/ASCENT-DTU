@@ -229,6 +229,10 @@ extern int Dtu_lich_phylactery;
 // -origitems and -origscript clear it for one run. The variable
 // Dtu_class_gear is declared in dtugear.h. The new item lines need the new
 // gear too; a change takes effect at the next load of a level.
+// "The body of Asborn": message 14 of DROW5 at the segment of the Crystal
+// Rose too, and a body on the floor there (dtuasborn.h). AsbornBody of
+// ascent.cfg; -origobj, -noasborn and -noimprovements clear it for one run.
+// The variable Dtu_asborn_body is declared in dtuasborn.h.
 
 // Rulebook items: the values and the class limits of some item lines take
 // the value of the AD&D 2nd edition rulebooks (the table of dtuitemfix.c,

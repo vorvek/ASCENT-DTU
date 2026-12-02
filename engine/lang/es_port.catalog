@@ -4066,3 +4066,7 @@ tr: Las criaturas no te ven hasta que realizas una acción hostil: un ataque o u
 id: port.until_a_hostile_action
 en: Until a hostile action
 tr: Hasta una acción hostil
+
+id: port.the_body_of_asborn
+en: The body of Asborn
+tr: El cuerpo de Asborn

@@ -774,6 +774,59 @@ static int egg_is_model_header( const ubyte *data, int size, int ofs )
 	return 0;
 }
 
+// One bitmap header h of an archive (data, size; the data of the entries
+// starts at data_start): the bitmap, its name (with #N for a frame of an
+// animation) and the flags of the file. Returns 0 if the data is not valid:
+// the bitmap is then the bogus bitmap.
+static int egg_bitmap( const ubyte *data, int size, int data_start, const ubyte *h, grs_bitmap *bm, char *name, int *disk_flags )
+{
+	int dflags = h[8];
+	int width = h[9];
+	int height = h[10];
+	int flags = h[11];
+	int offset = egg_get_int( h+13 ) + data_start;
+	char name_read[16];
+	int ok;
+
+	memcpy( name_read, h, 8 );
+	name_read[8] = 0;
+	if ( dflags & DBM_FLAG_ABM )
+		sprintf( name, "%s#%d", name_read, dflags & 63 );
+	else
+		strcpy( name, name_read );
+
+	if ( dflags & DBM_FLAG_LARGE )
+		width += 256;
+
+	memset( bm, 0, sizeof(grs_bitmap) );
+	bm->bm_w = bm->bm_rowsize = width;
+	bm->bm_h = height;
+	bm->avg_color = h[12];
+	bm->bm_flags = 0;
+	if ( flags & BM_FLAG_TRANSPARENT ) bm->bm_flags |= BM_FLAG_TRANSPARENT;
+	if ( flags & BM_FLAG_SUPER_TRANSPARENT ) bm->bm_flags |= BM_FLAG_SUPER_TRANSPARENT;
+	if ( flags & BM_FLAG_NO_LIGHTING ) bm->bm_flags |= BM_FLAG_NO_LIGHTING;
+	if ( flags & BM_FLAG_RLE ) bm->bm_flags |= BM_FLAG_RLE;
+	// Bit 16 of the file (BM_FLAG_PAGED_OUT) is not copied: the data is
+	// in memory. Bit 64 has no place in the 8 flag bits of the 2d
+	// library. piggy_get_bitmap_disk_flags() returns all the bits.
+	*disk_flags = flags;
+
+	ok = (offset >= data_start && offset < size && width > 0 && height > 0);
+	if ( ok )	{
+		if ( flags & BM_FLAG_RLE )
+			ok = piggy_check_rle( data+offset, size-offset, width, height );
+		else
+			ok = (offset + width*height <= size);
+	}
+
+	if ( ok )
+		bm->bm_data = (ubyte *) data + offset;
+	else
+		*bm = bogus_bitmap;
+	return ok;
+}
+
 // Load one EGG archive (NAME.EGG, or the packed NAME.COW) and add its
 // bitmaps, sounds and polygon models to the tables. Returns the number of
 // the archive (0 for the first one), or -1 if the file is missing or not
@@ -864,49 +917,10 @@ int piggy_load_egg( char * filename )
 	// Bitmaps
 	h = data + 12;
 	for (i=0; i<n_bitmaps; i++, h += DISK_BITMAP_HEADER_SIZE )	{
-		int dflags = h[8];
-		int width = h[9];
-		int height = h[10];
-		int flags = h[11];
-		int offset = egg_get_int( h+13 ) + data_start;
-		int ok;
+		int flags;
 
-		memcpy( temp_name_read, h, 8 );
-		temp_name_read[8] = 0;
-		if ( dflags & DBM_FLAG_ABM )
-			sprintf( temp_name, "%s#%d", temp_name_read, dflags & 63 );
-		else
-			strcpy( temp_name, temp_name_read );
-
-		if ( dflags & DBM_FLAG_LARGE )
-			width += 256;
-
-		memset( &temp_bitmap, 0, sizeof(grs_bitmap) );
-		temp_bitmap.bm_w = temp_bitmap.bm_rowsize = width;
-		temp_bitmap.bm_h = height;
-		temp_bitmap.avg_color = h[12];
-		temp_bitmap.bm_flags = 0;
-		if ( flags & BM_FLAG_TRANSPARENT ) temp_bitmap.bm_flags |= BM_FLAG_TRANSPARENT;
-		if ( flags & BM_FLAG_SUPER_TRANSPARENT ) temp_bitmap.bm_flags |= BM_FLAG_SUPER_TRANSPARENT;
-		if ( flags & BM_FLAG_NO_LIGHTING ) temp_bitmap.bm_flags |= BM_FLAG_NO_LIGHTING;
-		if ( flags & BM_FLAG_RLE ) temp_bitmap.bm_flags |= BM_FLAG_RLE;
-		// Bit 16 of the file (BM_FLAG_PAGED_OUT) is not copied: the data is
-		// in memory. Bit 64 has no place in the 8 flag bits of the 2d
-		// library. piggy_get_bitmap_disk_flags() returns all the bits.
-
-		ok = (offset >= data_start && offset < size && width > 0 && height > 0);
-		if ( ok )	{
-			if ( flags & BM_FLAG_RLE )
-				ok = piggy_check_rle( data+offset, size-offset, width, height );
-			else
-				ok = (offset + width*height <= size);
-		}
-
-		if ( ok )
-			temp_bitmap.bm_data = data + offset;
-		else	{
+		if ( !egg_bitmap( data, size, data_start, h, &temp_bitmap, temp_name, &flags ) )	{
 			// The bitmap is not valid. Show the bogus bitmap in its place.
-			temp_bitmap = bogus_bitmap;
 			egg->bad_bitmaps++;
 			dtu_log( "EGG archive '%s': bitmap %d '%s' is not valid\n", filename, i, temp_name );
 		}
@@ -1059,6 +1073,84 @@ int piggy_load_egg_model( char * filename, char * model_name )
 		dtu_log( "EGG archive '%s': model '%s' loaded as model %d\n", filename, model_name, mn );
 	}
 	return mn;
+}
+
+// ASCENT: some bitmaps of an archive that is not loaded, by name (the body
+// of Asborn in DROW5, dtuasborn.h: the textures of durnan.pof of
+// PORTAL.EGG). The file stays in memory as one more archive that has only
+// these bitmaps (piggy_free_all() releases it with the others). A name that
+// a loaded archive has already keeps that bitmap. Returns the number of
+// bitmaps added, or -1 if the file is missing or not valid.
+int piggy_load_egg_bitmaps( char * filename, char ** names, int n_names )
+{
+	egg_file *egg;
+	ubyte *data;
+	const ubyte *h;
+	int size, n_bitmaps, n_sounds, n_models, i, k, n = 0, first;
+
+	piggy_init();
+	if ( Num_eggs >= MAX_EGG_FILES )
+		return -1;
+	data = dtu_load_file( filename, &size );
+	if ( data == NULL )
+		return -1;
+	if ( size < 12 ) {
+		free( data );
+		return -1;
+	}
+	n_bitmaps = egg_get_int( data );
+	n_sounds = egg_get_int( data+4 );
+	n_models = egg_get_int( data+8 );
+	if ( n_bitmaps < 0 || n_sounds < 0 || n_models < 0 ||
+		  n_bitmaps > MAX_BITMAP_FILES || n_sounds > MAX_SOUND_FILES || n_models > MAX_POLYGON_MODELS ||
+		  12 + n_bitmaps*DISK_BITMAP_HEADER_SIZE > size ) {
+		free( data );
+		return -1;
+	}
+	{
+		int sound_header_size = DISK_SOUND_HEADER_SIZE, data_start;
+
+		// the old sound headers, as piggy_load_egg()
+		if ( n_sounds > 0 && n_models > 0 &&
+			  !egg_is_model_header( data, size, 12 + n_bitmaps*DISK_BITMAP_HEADER_SIZE + n_sounds*DISK_SOUND_HEADER_SIZE ) &&
+			  egg_is_model_header( data, size, 12 + n_bitmaps*DISK_BITMAP_HEADER_SIZE + n_sounds*DISK_SOUND_HEADER_SIZE_OLD ) )
+			sound_header_size = DISK_SOUND_HEADER_SIZE_OLD;
+		data_start = 12 + n_bitmaps*DISK_BITMAP_HEADER_SIZE + n_sounds*sound_header_size + n_models*DISK_MODEL_HEADER_SIZE;
+		first = Num_bitmap_files;
+		h = data + 12;
+		for (i=0; i<n_bitmaps && data_start <= size; i++, h += DISK_BITMAP_HEADER_SIZE ) {
+			grs_bitmap bm;
+			char name[16];
+			int flags;
+
+			if ( !egg_bitmap( data, size, data_start, h, &bm, name, &flags ) || Num_bitmap_files >= MAX_BITMAP_FILES )
+				continue;
+			for (k=0; k<n_names; k++ )
+				if ( !stricmp( name, names[k] ) )
+					break;
+			if ( k >= n_names || hashtable_search( &AllBitmapsNames, name ) >= 0 )
+				continue;
+			GameBitmapDiskFlags[Num_bitmap_files] = flags;
+			piggy_register_bitmap( &bm, name, 1 );
+			n++;
+		}
+	}
+	if ( n == 0 ) {
+		free( data );
+		return 0;
+	}
+	egg = &Eggs[Num_eggs++];
+	memset( egg, 0, sizeof(*egg) );
+	strncpy( egg->name, filename, 15 );
+	egg->data = data;
+	egg->size = size;
+	egg->n_bitmaps = n;
+	egg->first_bitmap = first;
+	egg->first_sound = Num_sound_files;
+	egg->first_model = N_polygon_models;
+	Piggy_generation++;
+	dtu_log( "EGG archive '%s': %d of %d named bitmaps added\n", filename, n, n_names );
+	return n;
 }
 
 int piggy_get_num_eggs()

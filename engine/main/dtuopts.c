@@ -177,6 +177,7 @@ void dtu_opts_load(void)
 		Dtu_kill_xp_message = 0;		// ASCENT: dtuxp.h
 		Dtu_restored_dragon = 0;		// ASCENT: dtudragon.h
 		Dtu_lich_phylactery = 0;		// ASCENT: dtulich.h
+		Dtu_asborn_body = 0;		// ASCENT: dtuasborn.h
 	}
 	// ASCENT: dtuxp.h. -killxpmessage and -nokillxpmessage set the kill line
 	// with the experience for one run, -maxhplevelup and -nomaxhplevelup
