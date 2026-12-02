@@ -2919,22 +2919,32 @@ plural: Llaves de la cámara de Xabash
 id: tbl.fix.spell_mirror_image
 en: Mirror Image
 tr: Imagen Múltiple
+gender: f
+plural: Imágenes Múltiples
 
 id: tbl.fix.spell_minor_globe_of_invulnerability
 en: Minor Globe of Invulnerability
 tr: Globo Menor de Invulnerabilidad
+gender: m
+plural: Globos Menores de Invulnerabilidad
 
 id: tbl.fix.spell_spiritual_hammer
 en: Spiritual Hammer
 tr: Martillo Espiritual
+gender: m
+plural: Martillos Espirituales
 
 id: tbl.fix.spell_flame_strike
 en: Flame Strike
 tr: Columna de Llamas
+gender: f
+plural: Columnas de Llamas
 
 id: tbl.fix.spell_mind_blast
 en: Mind Blast
 tr: Descarga Mental
+gender: f
+plural: Descargas Mentales
 
 id: port.a_mirror_image_takes_the_attack_images_l
 en: A mirror image takes the attack. Images left: %d.
@@ -3040,6 +3050,7 @@ id: tbl.fix.dressing_altar_of_velsharoon
 en: an altar of Velsharoon
 tr: un altar de Velsharoon
 gender: m
+plural: altares de Velsharoon
 
 id: port.s_s_a_spiritual_hammer_for_d_minutes
 en: %s %s a Spiritual Hammer for %d minutes.
