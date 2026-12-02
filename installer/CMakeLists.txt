@@ -24,7 +24,9 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h.tmp
 configure_file(${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h.tmp ${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h COPYONLY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/patch13.txt)
 
-add_library(ascent_inst STATIC src/inst.c)
+# update.c: the program update (versions, the releases of GitHub, the check
+# of the download). It has no network code: the programs give it.
+add_library(ascent_inst STATIC src/inst.c src/update.c)
 target_include_directories(ascent_inst PUBLIC src)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(ascent_inst PRIVATE -Wall -Wno-unused-function)
@@ -43,6 +45,14 @@ add_executable(test_inst test/test_inst.c)
 target_include_directories(test_inst PRIVATE test)
 target_link_libraries(test_inst PRIVATE ascent_inst)
 add_test(NAME test_inst COMMAND test_inst ${TEST_INST_DIR})
+
+# The test of the program update: the versions, the JSON of the releases,
+# and the download, check and start with local files (no network).
+set(TEST_UPDATE_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_update_tmp)
+file(MAKE_DIRECTORY ${TEST_UPDATE_DIR})
+add_executable(test_update test/test_update.c)
+target_link_libraries(test_update PRIVATE ascent_inst)
+add_test(NAME test_update COMMAND test_update ${TEST_UPDATE_DIR})
 
 if(NOT WIN32)
   return()
