@@ -13,6 +13,9 @@
  *   ascent-content [--root DIR] remove PACK...
  *   ascent-content [--root DIR] verify PACK...
  *   ascent-content [--root DIR] [--url URL] repair PACK...
+ * The window: --lang en|es (the launcher gives its language), else the
+ * rule of the launcher (lc_ui_lang, launcher_core.h). The output of the
+ * commands stays English: the setup program and the launcher read it.
  *   ascent-content [--root DIR] [--releases URL] update-check [--pre]
  *   ascent-content [--root DIR] [--releases URL] update-program [--pre] [--version V] [--no-launcher]
  *
@@ -49,9 +52,20 @@
 #include <winhttp.h>
 #include <commctrl.h>
 #include <process.h>
+#include <shlobj.h>
 
 #include "inst.h"
 #include "update.h"
+#include "launcher_core.h"		// the language and the catalog, as the launcher
+
+// The texts of the window: English, or Spanish from the catalog of the
+// program (engine/lang/es_port.catalog). LN marks them for
+// tools/lang_extract.py and test_launcher. The console output stays English
+// (the setup program reads it): Ui_lang is Spanish only in the window.
+#define LN(s)	(s)
+static int Ui_lang = LC_LANG_EN;
+#define T(s)	lc_tr(Ui_lang, s)
+extern const unsigned char Lang_port_es[];
 
 enum { EXIT_USAGE = 1, EXIT_DOWNLOAD, EXIT_NO_PACK, EXIT_HASH, EXIT_WRITE, EXIT_6, EXIT_DAMAGED };
 
@@ -112,7 +126,7 @@ static int fail(int code, const char *fmt, ...)
 {
 	va_list a;
 	va_start(a, fmt);
-	vsnprintf(Last_error, sizeof(Last_error), fmt, a);
+	vsnprintf(Last_error, sizeof(Last_error), T(fmt), a);
 	va_end(a);
 	out("ERROR: %s", Last_error);
 	return code;
@@ -124,7 +138,7 @@ static void progress(int percent, const char *fmt, ...)
 	char text[256];
 
 	va_start(a, fmt);
-	vsnprintf(text, sizeof(text), fmt, a);
+	vsnprintf(text, sizeof(text), T(fmt), a);
 	va_end(a);
 	if (percent < 0) percent = 0;
 	if (percent > 100) percent = 100;
@@ -189,7 +203,7 @@ static int http_get(const char *url, http_sink *sink)
 	uc.lpszHostName = host; uc.dwHostNameLength = 256;
 	uc.lpszUrlPath = path; uc.dwUrlPathLength = 2048;
 	if (!WinHttpCrackUrl(wurl, 0, 0, &uc))
-		return fail(EXIT_DOWNLOAD, "The address %s is not valid.", url), 0;
+		return fail(EXIT_DOWNLOAD, LN("The address %s is not valid."), url), 0;
 	wide(User_agent, wua, 128);
 	ses = WinHttpOpen(wua, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (!ses)
@@ -220,7 +234,7 @@ static int http_get(const char *url, http_sink *sink)
 	WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX,
 		&status, &len, WINHTTP_NO_HEADER_INDEX);
 	if (status != 200) {
-		fail(EXIT_DOWNLOAD, "The server answered %lu for %s.", (unsigned long) status, url);
+		fail(EXIT_DOWNLOAD, LN("The server answered %lu for %s."), (unsigned long) status, url);
 		status = 0xFFFFFFFF;
 		goto done;
 	}
@@ -245,7 +259,7 @@ static int http_get(const char *url, http_sink *sink)
 		inst_sha256_add(&sink->sha, buf, got);
 		if (sink->f) {
 			if (fwrite(buf, 1, got, sink->f) != got) {
-				fail(EXIT_WRITE, "Cannot write the download of %s (disk full?).", url);
+				fail(EXIT_WRITE, LN("Cannot write the download of %s (disk full?)."), url);
 				status = 0xFFFFFFFF;
 				goto done;
 			}
@@ -264,13 +278,13 @@ static int http_get(const char *url, http_sink *sink)
 		}
 		sink->done += got;
 		if (sink->what && sink->total > 0)
-			progress((int) (sink->done * 100 / sink->total), "Downloading %s: %lld of %lld MB", sink->what,
+			progress((int) (sink->done * 100 / sink->total), LN("Downloading %s: %lld of %lld MB"), sink->what,
 				(long long) (sink->done >> 20), (long long) (sink->total >> 20));
 	}
 	ok = 1;
 done:
 	if (!ok && status != 0xFFFFFFFF)
-		fail(EXIT_DOWNLOAD, "Cannot download %s (error %lu). Check the Internet connection.", url, (unsigned long) GetLastError());
+		fail(EXIT_DOWNLOAD, LN("Cannot download %s (error %lu). Check the Internet connection."), url, (unsigned long) GetLastError());
 	if (req) WinHttpCloseHandle(req);
 	if (con) WinHttpCloseHandle(con);
 	if (ses) WinHttpCloseHandle(ses);
@@ -298,6 +312,31 @@ static pack *add_pack(const char *name)
 	memset(p, 0, sizeof(*p));
 	snprintf(p->name, sizeof(p->name), "%s", name);
 	return p;
+}
+
+// The title of a pack in the language of the window: the packs that the
+// program knows by their name (shorter than the titles of manifest.txt, which
+// are English), else the title of the manifest.
+static const char *pack_title(const pack *p)
+{
+	static const struct { const char *name, *title; } known[] = {
+		{ "patch13",  LN("Files of the 1.3 patch") },
+		{ "textures", LN("Upscaled textures") },
+		{ "ui",       LN("Upscaled interface pictures") },
+		{ "movies",   LN("Upscaled movies") },
+		{ "lang_es",  LN("Spanish text and pictures") },
+		{ "music",    LN("Replacement music") },
+		{ "models",   LN("Improved character and monster models") },
+		// the pack of the port sounds (removed on 2026-11-23): an installation
+		// of that time can still have it
+		{ "sounds",   LN("Port sounds") },
+	};
+	int i;
+
+	for (i = 0; i < (int) (sizeof(known) / sizeof(known[0])); i++)
+		if (!inst_stricmp(p->name, known[i].name))
+			return T(known[i].title);
+	return p->title[0] ? p->title : p->name;
 }
 
 static void state_path(char *out, int size, const char *name)
@@ -356,7 +395,7 @@ static int load_manifest(void)
 	char url[1200], *line, *next;
 
 	if (!Base_url[0])
-		return fail(EXIT_NO_PACK, "No content server is set (base_url in content.ini).");
+		return fail(EXIT_NO_PACK, LN("No content server is set (base_url in content.ini)."));
 	memset(&s, 0, sizeof(s));
 	inst_sha256_init(&s.sha);
 	snprintf(url, sizeof(url), "%smanifest.txt", Base_url);
@@ -405,33 +444,33 @@ static int download_pack(pack *p, const char *to)
 	int ok;
 
 	if (!p->sha256[0])
-		return fail(EXIT_NO_PACK, "The server has no pack %s.", p->name);
+		return fail(EXIT_NO_PACK, LN("The server has no pack %s."), p->name);
 	snprintf(part, sizeof(part), "%s.part", to);
 	memset(&s, 0, sizeof(s));
 	inst_sha256_init(&s.sha);
 	s.total = p->size;
-	s.what = p->title[0] ? p->title : p->name;
+	s.what = pack_title(p);
 	s.f = fopen(part, "wb");
 	if (!s.f)
-		return fail(EXIT_WRITE, "Cannot write %s.", part);
+		return fail(EXIT_WRITE, LN("Cannot write %s."), part);
 	snprintf(url, sizeof(url), "%s%s", Base_url, p->file);
 	ok = http_get(url, &s);
 	if (fclose(s.f))
 		ok = 0;
 	if (!ok) {
 		remove(part);
-		return Last_error[0] ? EXIT_DOWNLOAD : fail(EXIT_DOWNLOAD, "Cannot download %s.", url);
+		return Last_error[0] ? EXIT_DOWNLOAD : fail(EXIT_DOWNLOAD, LN("Cannot download %s."), url);
 	}
 	inst_sha256_hex(&s.sha, hex);
 	if (s.done != p->size || strcmp(hex, p->sha256)) {
 		remove(part);
-		return fail(EXIT_HASH, "The download of %s is damaged: SHA-256 %s, size %lld; expected %s, size %lld.",
+		return fail(EXIT_HASH, LN("The download of %s is damaged: SHA-256 %s, size %lld; expected %s, size %lld."),
 			p->name, hex, (long long) s.done, p->sha256, (long long) p->size);
 	}
 	remove(to);
 	if (rename(part, to) != 0) {
 		remove(part);
-		return fail(EXIT_WRITE, "Cannot write %s.", to);
+		return fail(EXIT_WRITE, LN("Cannot write %s."), to);
 	}
 	out("INFO downloaded %s (%lld bytes, SHA-256 %s)", p->file, (long long) p->size, hex);
 	return 0;
@@ -491,14 +530,14 @@ static int cmd_remove(pack *p)
 
 	state_path(sp, sizeof(sp), p->name);
 	if (!inst_is_file(sp))
-		return fail(EXIT_NO_PACK, "The pack %s is not installed.", p->name);
-	progress(0, "Removing %s", p->title[0] ? p->title : p->name);
+		return fail(EXIT_NO_PACK, LN("The pack %s is not installed."), p->name);
+	progress(0, LN("Removing %s"), pack_title(p));
 	remove_files(p, sp);
 	remove(sp);
 	target_dir(p, tdir, sizeof(tdir));
 	RemoveDirectoryA(tdir);			// only if it is empty
 	p->installed[0] = 0;
-	progress(100, "Removed %s", p->name);
+	progress(100, LN("Removed %s"), pack_title(p));
 	out("INFO removed %s", p->name);
 	return 0;
 }
@@ -508,7 +547,7 @@ static void on_extract(int64_t n, void *arg)
 	int64_t *d = arg;
 	d[0] += n;
 	if (d[1] > 0 && (d[0] - n) * 100 / d[1] != d[0] * 100 / d[1])
-		progress((int) (d[0] * 100 / d[1]), "Installing");
+		progress((int) (d[0] * 100 / d[1]), LN("Installing"));
 }
 
 // A hash of a file with its identity: the hard links of a pack are
@@ -558,7 +597,7 @@ static int cmd_verify(pack *p, int quiet)
 
 	state_path(sp, sizeof(sp), p->name);
 	if (!(f = fopen(sp, "r")))
-		return fail(EXIT_NO_PACK, "The pack %s is not installed.", p->name);
+		return fail(EXIT_NO_PACK, LN("The pack %s is not installed."), p->name);
 	target_dir(p, tdir, sizeof(tdir));
 	while (fgets(line, sizeof(line), f))
 		if (strlen(line) > 68 && line[64] == ' ')
@@ -581,13 +620,13 @@ static int cmd_verify(pack *p, int quiet)
 			bad++;
 		}
 		if (++n % 64 == 0 || n == total)
-			progress(total ? n * 100 / total : 100, "Checking %s: %d of %d files", p->name, n, total);
+			progress(total ? n * 100 / total : 100, LN("Checking %s: %d of %d files"), p->name, n, total);
 	}
 	fclose(f);
 	p->state = bad ? 2 : 1;
 	if (bad) {
 		if (!quiet)
-			fail(EXIT_DAMAGED, "The pack %s has %d damaged or missing files of %d.", p->name, bad, n);
+			fail(EXIT_DAMAGED, LN("The pack %s has %d damaged or missing files of %d."), p->name, bad, n);
 		return EXIT_DAMAGED;
 	}
 	out("INFO %s: %d files are good", p->name, n);
@@ -606,10 +645,10 @@ static int cmd_install(pack *p)
 	if (!Have_manifest && (rc = load_manifest()) != 0)
 		return rc;
 	if (!p->sha256[0])
-		return fail(EXIT_NO_PACK, "The server has no pack %s.", p->name);
+		return fail(EXIT_NO_PACK, LN("The server has no pack %s."), p->name);
 	inst_join(dl_dir, sizeof(dl_dir), Root, "content/download");
 	if (!inst_mkdirs(dl_dir))
-		return fail(EXIT_WRITE, "Cannot make the folder %s.", dl_dir);
+		return fail(EXIT_WRITE, LN("Cannot make the folder %s."), dl_dir);
 	inst_join(zip_path, sizeof(zip_path), dl_dir, p->file);
 	if ((rc = download_pack(p, zip_path)) != 0) {
 		RemoveDirectoryA(dl_dir);		// only if it is empty
@@ -617,7 +656,7 @@ static int cmd_install(pack *p)
 	}
 	if (!inst_zip_open(&z, zip_path)) {
 		remove(zip_path);
-		return fail(EXIT_WRITE, "The pack %s is not a ZIP archive.", p->file);
+		return fail(EXIT_WRITE, LN("The pack %s is not a ZIP archive."), p->file);
 	}
 	i = inst_zip_find(&z, "_files.txt");
 	files = i >= 0 ? inst_zip_read(&z, i, NULL) : NULL;
@@ -626,7 +665,7 @@ static int cmd_install(pack *p)
 	if (!files) {
 		inst_zip_close(&z);
 		remove(zip_path);
-		return fail(EXIT_WRITE, "The pack %s has no file list.", p->file);
+		return fail(EXIT_WRITE, LN("The pack %s has no file list."), p->file);
 	}
 	// A new version replaces the files of the old one.
 	state_path(sp, sizeof(sp), p->name);
@@ -651,7 +690,7 @@ static int cmd_install(pack *p)
 		// The CRC of the ZIP entry is checked here; the SHA-256 of the file
 		// list is checked at the end (cmd_verify).
 		if (!inst_zip_extract(&z, i, to, hex, on_extract, prog))
-			rc = fail(EXIT_WRITE, "Cannot extract %s of the pack %s (disk full?).", name, p->name);
+			rc = fail(EXIT_WRITE, LN("Cannot extract %s of the pack %s (disk full?)."), name, p->name);
 	}
 	inst_zip_close(&z);
 	// The duplicates: hard links (or copies) of a file of the pack.
@@ -675,11 +714,11 @@ static int cmd_install(pack *p)
 				*d = '/';
 			}
 			if (!inst_link_or_copy(b, a)) {
-				rc = fail(EXIT_WRITE, "Cannot make %s (disk full?).", a);
+				rc = fail(EXIT_WRITE, LN("Cannot make %s (disk full?)."), a);
 				break;
 			}
 			if (++n % 500 == 0)
-				progress(100, "Installing %s: %d links", p->name, n);
+				progress(100, LN("Installing %s: %d links"), p->name, n);
 		}
 	}
 	free(links);
@@ -692,9 +731,9 @@ static int cmd_install(pack *p)
 		st = fopen(sp, "w");
 		if (!st || fprintf(st, "version=%s\ntarget=%s\ntitle=%s\n%s", p->version, p->target, p->title, files) < 0) {
 			if (st) fclose(st);
-			rc = fail(EXIT_WRITE, "Cannot write %s.", sp);
+			rc = fail(EXIT_WRITE, LN("Cannot write %s."), sp);
 		} else if (fclose(st))
-			rc = fail(EXIT_WRITE, "Cannot write %s.", sp);
+			rc = fail(EXIT_WRITE, LN("Cannot write %s."), sp);
 	}
 	free(files);
 	if (rc)
@@ -702,10 +741,10 @@ static int cmd_install(pack *p)
 	// The check of what was written (the file list has the SHA-256 of
 	// each file).
 	if ((rc = cmd_verify(p, 1)) != 0)
-		return fail(EXIT_HASH, "The files of %s do not match the file list of the pack.", p->name);
+		return fail(EXIT_HASH, LN("The files of %s do not match the file list of the pack."), p->name);
 	snprintf(p->installed, sizeof(p->installed), "%s", p->version);
 	out("INFO installed %s version %s", p->name, p->version);
-	progress(100, "Installed %s", p->title[0] ? p->title : p->name);
+	progress(100, LN("Installed %s"), pack_title(p));
 	return 0;
 }
 
@@ -756,9 +795,9 @@ static int io_fetch_file(void *ctx, const char *url, const char *path)
 	memset(&s, 0, sizeof(s));
 	inst_sha256_init(&s.sha);
 	s.total = r ? r->asset.size : 0;
-	s.what = "the setup program";
+	s.what = T(LN("the setup program"));
 	if (!(s.f = fopen(path, "wb")))
-		return fail(EXIT_WRITE, "Cannot write %s.", path), 0;
+		return fail(EXIT_WRITE, LN("Cannot write %s."), path), 0;
 	Http_github = 2;
 	ok = http_get(url, &s);
 	Http_github = 0;
@@ -807,7 +846,7 @@ static int program_check(int pre, const char *want)
 	int rc;
 
 	if (!Releases_url[0]) {
-		snprintf(Release.error, sizeof(Release.error), "No address of the releases (releases_url in content.ini).");
+		snprintf(Release.error, sizeof(Release.error), "%s", T(LN("No address of the releases (releases_url in content.ini).")));
 		return Release_rc = fail(EXIT_NO_PACK, "%s", Release.error);
 	}
 	make_io(&io, NULL);
@@ -828,14 +867,14 @@ static int program_update(void)
 	int rc;
 
 	if (!Release.found)
-		return fail(EXIT_DOWNLOAD, "There is no newer release.");
+		return fail(EXIT_DOWNLOAD, LN("There is no newer release."));
 	if (!GetTempPathW(MAX_PATH, wtmp) || !WideCharToMultiByte(CP_UTF8, 0, wtmp, -1, dir, sizeof(dir), NULL, NULL))
-		return fail(EXIT_WRITE, "No folder for temporary files.");
+		return fail(EXIT_WRITE, LN("No folder for temporary files."));
 	inst_join(path, sizeof(path), dir, "ASCENT-DTU-update");
 	snprintf(dir, sizeof(dir), "%s", path);
 	inst_remove_tree(dir);		// the setup programs of earlier updates
 	if (!inst_mkdirs(dir))
-		return fail(EXIT_WRITE, "Cannot make the folder %s.", dir);
+		return fail(EXIT_WRITE, LN("Cannot make the folder %s."), dir);
 	inst_join(path, sizeof(path), dir, Release.asset.name);
 	inst_join(log, sizeof(log), dir, "setup.log");
 	// /UPDATE=1: an update in place (no disc, no import, no new downloads);
@@ -843,13 +882,13 @@ static int program_update(void)
 	// --no-launcher, for a scripted update).
 	snprintf(args, sizeof(args), "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=%d "
 		"/DIR=\"%s\" /LOG=\"%s\"", No_launcher ? 0 : 1, Root, log);
-	progress(0, "Downloading ASCENT-DTU %s", Release.release.version);
+	progress(0, LN("Downloading ASCENT-DTU %s"), Release.release.version);
 	make_io(&io, &Release);
 	rc = upd_install(&io, &Release, path, args, err, sizeof(err));
 	if (rc)
 		return fail(rc, "%s", err);
 	out("INFO the setup program of %s runs (SHA-256 %s)", Release.release.version, Release.asset.sha256);
-	progress(100, "The setup program of ASCENT-DTU %s runs.", Release.release.version);
+	progress(100, LN("The setup program of ASCENT-DTU %s runs."), Release.release.version);
 	return 0;
 }
 
@@ -858,14 +897,14 @@ static void program_text(char *text, int size)
 	const char *v = program_version();
 
 	if (Release_rc < 0)
-		snprintf(text, size, "Program: ASCENT-DTU %s. Checking for a new release...", v);
+		snprintf(text, size, T(LN("Program: ASCENT-DTU %s. Checking for a new release...")), v);
 	else if (Release_rc)
-		snprintf(text, size, "Program: ASCENT-DTU %s. The releases cannot be checked now.", v);
+		snprintf(text, size, T(LN("Program: ASCENT-DTU %s. The releases cannot be checked now.")), v);
 	else if (Release.found)
-		snprintf(text, size, "Program: ASCENT-DTU %s. A new release is available: %s (%.10s).", v,
+		snprintf(text, size, T(LN("Program: ASCENT-DTU %s. A new release is available: %s (%.10s).")), v,
 			Release.release.version, Release.release.published);
 	else
-		snprintf(text, size, "Program: ASCENT-DTU %s, the newest release.", v);
+		snprintf(text, size, T(LN("Program: ASCENT-DTU %s, the newest release.")), v);
 }
 
 // ---------------------------------------------------------------------
@@ -874,6 +913,7 @@ static void program_text(char *text, int size)
 enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR, ID_PROGRAM, ID_UPDATE };
 static HWND List, Status, Bar, Buttons[5], Program, Update_button;
 static int Pre_arg;
+static int Lang_arg = -1;		// --lang en|es: the language of the window (the launcher gives its own)
 static volatile LONG Busy;
 static int Job_cmd, Job_pack, Job_rc;
 static HFONT Font;
@@ -899,15 +939,15 @@ static void fill_list(void)
 		memset(&it, 0, sizeof(it));
 		it.mask = LVIF_TEXT | LVIF_PARAM;
 		it.iItem = row;
-		it.pszText = p->title[0] ? p->title : p->name;
+		it.pszText = (char *) pack_title(p);
 		it.lParam = i;
 		SendMessageA(List, LVM_INSERTITEMA, 0, (LPARAM) &it);
 		fmt_size(p->size, size, sizeof(size));
-		if (!p->installed[0]) snprintf(status, sizeof(status), p->sha256[0] ? "Not installed" : "-");
-		else if (p->state == 2) snprintf(status, sizeof(status), "Damaged");
-		else if (p->sha256[0] && strcmp(p->installed, p->version)) snprintf(status, sizeof(status), "Update available");
-		else if (p->state == 1) snprintf(status, sizeof(status), "Installed, checked");
-		else snprintf(status, sizeof(status), "Installed");
+		if (!p->installed[0]) snprintf(status, sizeof(status), "%s", p->sha256[0] ? T(LN("Not installed")) : "-");
+		else if (p->state == 2) snprintf(status, sizeof(status), "%s", T(LN("Damaged")));
+		else if (p->sha256[0] && strcmp(p->installed, p->version)) snprintf(status, sizeof(status), "%s", T(LN("Update available")));
+		else if (p->state == 1) snprintf(status, sizeof(status), "%s", T(LN("Installed, checked")));
+		else snprintf(status, sizeof(status), "%s", T(LN("Installed")));
 		it.mask = LVIF_TEXT;
 		it.iSubItem = 1; it.pszText = p->installed[0] ? p->installed : "-";
 		SendMessageA(List, LVM_SETITEMA, 0, (LPARAM) &it);
@@ -980,7 +1020,7 @@ static unsigned __stdcall job_thread(void *arg)
 			if (Job_rc == 0)
 				Packs[Job_pack].state = 1;
 		} else if (Job_rc == EXIT_DAMAGED)
-			snprintf(Last_error, sizeof(Last_error), "The pack is damaged, and the server cannot be reached to repair it.");
+			snprintf(Last_error, sizeof(Last_error), "%s", T(LN("The pack is damaged, and the server cannot be reached to repair it.")));
 	}
 	PostMessageA(Main_wnd, WM_APP_DONE, 0, 0);
 	return 0;
@@ -997,12 +1037,12 @@ static void start_job(int cmd)
 		char q[600];
 		if (!Release.found)
 			return;
-		snprintf(q, sizeof(q), "Download and install ASCENT-DTU %s (now %s)?\n\n"
+		snprintf(q, sizeof(q), T(LN("Download and install ASCENT-DTU %s (now %s)?\n\n"
 			"The setup program of the release is checked (SHA-256) and then updates this installation in place. "
 			"Your settings, saves, game files and downloaded packs stay.\n\n"
-			"Save and close the game first: the setup program closes ASCENT-DTU and this window.",
+			"Save and close the game first: the setup program closes ASCENT-DTU and this window.")),
 			Release.release.version, program_version());
-		if (MessageBoxA(Main_wnd, q, "ASCENT-DTU Content", MB_YESNO | MB_ICONQUESTION) != IDYES)
+		if (MessageBoxA(Main_wnd, q, T(LN("ASCENT-DTU Content")), MB_YESNO | MB_ICONQUESTION) != IDYES)
 			return;
 	} else if (cmd != ID_REFRESH) {
 		if (sel < 0)
@@ -1014,8 +1054,8 @@ static void start_job(int cmd)
 		Job_pack = (int) it.lParam;
 		if (cmd == ID_REMOVE) {
 			char q[300];
-			snprintf(q, sizeof(q), "Remove %s?", Packs[Job_pack].title);
-			if (MessageBoxA(Main_wnd, q, "ASCENT-DTU Content", MB_YESNO | MB_ICONQUESTION) != IDYES)
+			snprintf(q, sizeof(q), T(LN("Remove %s?")), pack_title(&Packs[Job_pack]));
+			if (MessageBoxA(Main_wnd, q, T(LN("ASCENT-DTU Content")), MB_YESNO | MB_ICONQUESTION) != IDYES)
 				return;
 		}
 	}
@@ -1024,7 +1064,7 @@ static void start_job(int cmd)
 	SendMessageA(Bar, PBM_SETPOS, 0, 0);
 	if (cmd == ID_REFRESH)
 		Release_rc = -1;
-	SetWindowTextA(Status, cmd == ID_REFRESH ? "Asking the servers for the packs and the releases..." : "Working...");
+	SetWindowTextA(Status, cmd == ID_REFRESH ? T(LN("Asking the servers for the packs and the releases...")) : T(LN("Working...")));
 	set_buttons();
 	CloseHandle((HANDLE) _beginthreadex(NULL, 0, job_thread, NULL, 0, NULL));
 }
@@ -1048,7 +1088,7 @@ static void layout(void)
 		dpi = (int) get_dpi(Main_wnd);
 	m = MulDiv(10, dpi, 96);
 	bh = MulDiv(26, dpi, 96);
-	bw = MulDiv(100, dpi, 96);
+	bw = MulDiv(130, dpi, 96);		// room for "Comprobar / reparar"
 	GetClientRect(Main_wnd, &r);
 	w = r.right; h = r.bottom;
 	// the program on top: its line and the button "Update program"
@@ -1060,7 +1100,7 @@ static void layout(void)
 	for (i = 0; i < 5; i++)
 		MoveWindow(Buttons[i], i < 4 ? m + i * (bw + m) : w - m - bw, h - m - bh, bw, bh, TRUE);
 	{
-		int cw[5] = { 300, 80, 80, 80, 150 }, k, total = 0;
+		int cw[5] = { 330, 75, 75, 75, 170 }, k, total = 0;
 		for (k = 0; k < 5; k++) total += cw[k];
 		for (k = 0; k < 5; k++)
 			SendMessageA(List, LVM_SETCOLUMNWIDTH, k, MulDiv(cw[k], w - 2 * m - MulDiv(24, dpi, 96), total));
@@ -1071,7 +1111,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
 	switch (msg) {
 	case WM_CREATE: {
-		static const char *cols[5] = { "Pack", "Installed", "Available", "Download", "Status" };
+		static const char *cols[5] = { LN("Pack"), LN("Installed"), LN("Available"), LN("Download"), LN("Status") };
 		NONCLIENTMETRICSA ncm;
 		int i;
 		Main_wnd = w;
@@ -1085,20 +1125,20 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 			LVCOLUMNA c;
 			memset(&c, 0, sizeof(c));
 			c.mask = LVCF_TEXT | LVCF_WIDTH;
-			c.pszText = (char *) cols[i];
+			c.pszText = (char *) T(cols[i]);
 			c.cx = 100;
 			SendMessageA(List, LVM_INSERTCOLUMNA, i, (LPARAM) &c);
 		}
 		Status = make("STATIC", "", SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS, ID_STATUS);
 		Bar = make(PROGRESS_CLASSA, "", 0, ID_BAR);
 		SendMessageA(Bar, PBM_SETRANGE32, 0, 100);
-		Buttons[0] = make("BUTTON", "&Install", BS_PUSHBUTTON, ID_INSTALL);
-		Buttons[1] = make("BUTTON", "&Remove", BS_PUSHBUTTON, ID_REMOVE);
-		Buttons[2] = make("BUTTON", "Check / re&pair", BS_PUSHBUTTON, ID_REPAIR);
-		Buttons[3] = make("BUTTON", "Re&fresh", BS_PUSHBUTTON, ID_REFRESH);
-		Buttons[4] = make("BUTTON", "Close", BS_PUSHBUTTON, ID_CLOSE);
+		Buttons[0] = make("BUTTON", T(LN("&Install")), BS_PUSHBUTTON, ID_INSTALL);
+		Buttons[1] = make("BUTTON", T(LN("&Remove")), BS_PUSHBUTTON, ID_REMOVE);
+		Buttons[2] = make("BUTTON", T(LN("Check / re&pair")), BS_PUSHBUTTON, ID_REPAIR);
+		Buttons[3] = make("BUTTON", T(LN("Re&fresh")), BS_PUSHBUTTON, ID_REFRESH);
+		Buttons[4] = make("BUTTON", T(LN("Close")), BS_PUSHBUTTON, ID_CLOSE);
 		Program = make("STATIC", "", SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS, ID_PROGRAM);
-		Update_button = make("BUTTON", "&Update program", BS_PUSHBUTTON, ID_UPDATE);
+		Update_button = make("BUTTON", T(LN("&Update program")), BS_PUSHBUTTON, ID_UPDATE);
 		EnableWindow(Update_button, FALSE);
 		layout();
 		read_installed();
@@ -1110,7 +1150,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		layout();
 		return 0;
 	case WM_GETMINMAXINFO:
-		((MINMAXINFO *) lp)->ptMinTrackSize.x = 640;
+		((MINMAXINFO *) lp)->ptMinTrackSize.x = 740;
 		((MINMAXINFO *) lp)->ptMinTrackSize.y = 400;
 		return 0;
 	case WM_NOTIFY:
@@ -1140,25 +1180,25 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 			return 0;
 		}
 		if (Job_cmd == ID_REFRESH && Job_rc)
-			snprintf(text, sizeof(text), "The server cannot be reached: %s The installed packs can still be checked and removed.", Last_error);
+			snprintf(text, sizeof(text), T(LN("The server cannot be reached: %s The installed packs can still be checked and removed.")), Last_error);
 		else if (Job_rc)
-			snprintf(text, sizeof(text), "%s", Last_error[0] ? Last_error : "The operation failed.");
+			snprintf(text, sizeof(text), "%s", Last_error[0] ? Last_error : T(LN("The operation failed.")));
 		else if (Job_cmd == ID_REPAIR)
-			snprintf(text, sizeof(text), "%s: all files are good.", Packs[Job_pack].title);
+			snprintf(text, sizeof(text), T(LN("%s: all files are good.")), pack_title(&Packs[Job_pack]));
 		else if (Job_cmd == ID_REFRESH)
-			snprintf(text, sizeof(text), "Select a pack. The game uses the packs at its next start.");
+			snprintf(text, sizeof(text), "%s", T(LN("Select a pack. The game uses the packs at its next start.")));
 		else
-			snprintf(text, sizeof(text), "Done.");
+			snprintf(text, sizeof(text), "%s", T(LN("Done.")));
 		SetWindowTextA(Status, text);
 		SendMessageA(Bar, PBM_SETPOS, Job_rc ? 0 : 100, 0);
 		fill_list();
 		set_buttons();
 		if (Job_rc && Job_cmd != ID_REFRESH)
-			MessageBoxA(w, text, "ASCENT-DTU Content", MB_OK | MB_ICONWARNING);
+			MessageBoxA(w, text, T(LN("ASCENT-DTU Content")), MB_OK | MB_ICONWARNING);
 		return 0;
 	}
 	case WM_CLOSE:
-		if (Busy && MessageBoxA(w, "A download or an installation is running. Stop it and close?", "ASCENT-DTU Content",
+		if (Busy && MessageBoxA(w, T(LN("A download or an installation is running. Stop it and close?")), T(LN("ASCENT-DTU Content")),
 				MB_YESNO | MB_ICONQUESTION) != IDYES)
 			return 0;
 		DestroyWindow(w);
@@ -1168,6 +1208,11 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		return 0;
 	}
 	return DefWindowProcA(w, msg, wp, lp);
+}
+
+static const char *ui_tr(const char *en)
+{
+	return T(en);
 }
 
 static int run_window(void)
@@ -1181,6 +1226,23 @@ static int run_window(void)
 	UINT (WINAPI *get_dpi)(void) = u ? (UINT (WINAPI *)(void)) GetProcAddress(u, "GetDpiForSystem") : NULL;
 
 	Gui = 1;
+	// The language: as the launcher (lc_ui_lang): Language= of ascent.cfg of
+	// the player, else of default.cfg of the installation, else the language
+	// of the setup program (SetupLanguage= of default.cfg).
+	{
+		wchar_t wa[MAX_PATH];
+		char a[INST_PATH], user[INST_PATH], user_cfg[INST_PATH], inst_cfg[INST_PATH];
+		user_cfg[0] = 0;
+		if (SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, wa) == S_OK
+				&& WideCharToMultiByte(CP_UTF8, 0, wa, -1, a, sizeof(a), NULL, NULL)) {
+			inst_join(user, sizeof(user), a, "ASCENT-DTU");
+			inst_join(user_cfg, sizeof(user_cfg), user, "ascent.cfg");
+		}
+		inst_join(inst_cfg, sizeof(inst_cfg), Root, "default.cfg");
+		Ui_lang = Lang_arg >= 0 ? Lang_arg : lc_ui_lang(inst_cfg, user_cfg[0] ? user_cfg : NULL);
+		lc_catalog_load((const char *) Lang_port_es);
+		Upd_tr = ui_tr;
+	}
 	icc.dwSize = sizeof(icc);
 	icc.dwICC = ICC_LISTVIEW_CLASSES | ICC_PROGRESS_CLASS | ICC_STANDARD_CLASSES;
 	InitCommonControlsEx(&icc);
@@ -1195,8 +1257,8 @@ static int run_window(void)
 	RegisterClassExA(&wc);
 	if (get_dpi)
 		dpi = (int) get_dpi();
-	w = CreateWindowExA(0, wc.lpszClassName, "ASCENT-DTU Content", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-		MulDiv(760, dpi, 96), MulDiv(460, dpi, 96), NULL, NULL, wc.hInstance, NULL);
+	w = CreateWindowExA(0, wc.lpszClassName, T(LN("ASCENT-DTU Content")), WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+		MulDiv(840, dpi, 96), MulDiv(460, dpi, 96), NULL, NULL, wc.hInstance, NULL);
 	ShowWindow(w, SW_SHOWDEFAULT);		// the show state of the caller (STARTUPINFO)
 	while (GetMessageA(&m, NULL, 0, 0) > 0) {
 		if (!IsDialogMessageA(w, &m)) {
@@ -1241,7 +1303,7 @@ static int cmd_program(const char *cmd, int argc, char **argv, int first)
 		return rc;
 	if (!Release.found) {
 		if (want)
-			return fail(EXIT_DOWNLOAD, "There is no release %s with a setup program for Windows.", want);
+			return fail(EXIT_DOWNLOAD, LN("There is no release %s with a setup program for Windows."), want);
 		out("NOUPDATE");
 		return 0;
 	}
@@ -1273,6 +1335,8 @@ int main(int argc, char **argv)
 		else if (!strcmp(argv[i], "--url") && i + 1 < argc) url = argv[++i];
 		else if (!strcmp(argv[i], "--releases") && i + 1 < argc) releases = argv[++i];
 		else if (!strcmp(argv[i], "--pre")) Pre_arg = 1;
+		else if (!strcmp(argv[i], "--lang") && i + 1 < argc && lc_lang_from_code(argv[i + 1]) >= 0)
+			Lang_arg = lc_lang_from_code(argv[++i]);
 		else if (argv[i][0] == '-' && argv[i][1] == '-') {
 			usage();
 			return EXIT_USAGE;
@@ -1310,7 +1374,7 @@ int main(int argc, char **argv)
 		if ((rc = load_manifest()) != 0)
 			return rc;
 		if (!(p = find_pack(argv[first])) || !p->sha256[0])
-			return fail(EXIT_NO_PACK, "The server has no pack %s.", argv[first]);
+			return fail(EXIT_NO_PACK, LN("The server has no pack %s."), argv[first]);
 		return download_pack(p, argv[first + 1]);
 	}
 	if (first >= argc) {
@@ -1323,7 +1387,7 @@ int main(int argc, char **argv)
 	for (i = first; i < argc && !rc; i++) {
 		pack *p = find_pack(argv[i]);
 		if (!p)
-			return fail(EXIT_NO_PACK, "There is no pack %s.", argv[i]);
+			return fail(EXIT_NO_PACK, LN("There is no pack %s."), argv[i]);
 		if (!strcmp(cmd, "install")) rc = cmd_install(p);
 		else if (!strcmp(cmd, "remove")) rc = cmd_remove(p);
 		else if (!strcmp(cmd, "verify")) rc = cmd_verify(p, 0);

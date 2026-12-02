@@ -9,6 +9,15 @@
 #include "update.h"
 #include "inst.h"
 
+// The messages: English, or the language of the program (Upd_tr). LN marks
+// them for tools/lang_extract.py.
+#define LN(s)	(s)
+const char *(*Upd_tr)(const char *en);
+static const char *TR(const char *en)
+{
+	return Upd_tr ? Upd_tr(en) : en;
+}
+
 // ---------------------------------------------------------------------
 // Versions
 
@@ -473,25 +482,25 @@ int upd_check(const upd_io *io, const char *releases_url, const char *installed,
 
 	memset(res, 0, sizeof(*res));
 	if (!upd_url_ok(releases_url)) {
-		snprintf(res->error, sizeof(res->error), "The address of the releases is not https: %s", releases_url ? releases_url : "");
+		snprintf(res->error, sizeof(res->error), TR(LN("The address of the releases is not https: %s")), releases_url ? releases_url : "");
 		return 2;
 	}
 	if (!io->fetch_mem(io->ctx, releases_url, &text, &len)) {
 		free(text);
-		snprintf(res->error, sizeof(res->error), "The list of the releases cannot be read (%s).", releases_url);
+		snprintf(res->error, sizeof(res->error), TR(LN("The list of the releases cannot be read (%s).")), releases_url);
 		return 2;
 	}
 	list = calloc(UPD_MAX_RELEASES, sizeof(*list));
 	if (!list) {
 		free(text);
-		snprintf(res->error, sizeof(res->error), "Out of memory.");
+		snprintf(res->error, sizeof(res->error), TR(LN("Out of memory.")));
 		return 2;
 	}
 	n = upd_parse_releases(text, list, UPD_MAX_RELEASES);
 	free(text);
 	if (n < 0) {
 		free(list);
-		snprintf(res->error, sizeof(res->error), "The list of the releases is not valid.");
+		snprintf(res->error, sizeof(res->error), TR(LN("The list of the releases is not valid.")));
 		return 2;
 	}
 	r = upd_pick(list, n, installed, platform, pre, want);
@@ -512,17 +521,17 @@ int upd_install(const upd_io *io, const upd_result *res, const char *path, const
 
 	err[0] = 0;
 	if (!res->found)
-		return snprintf(err, err_size, "No release."), 2;
+		return snprintf(err, err_size, TR(LN("No release."))), 2;
 	if (strlen(res->asset.sha256) != 64)
-		return snprintf(err, err_size, "The release %s has no SHA-256 for %s: it cannot be checked, so it is not installed.",
+		return snprintf(err, err_size, TR(LN("The release %s has no SHA-256 for %s: it cannot be checked, so it is not installed.")),
 			res->release.version, res->asset.name), 3;
 	if (!upd_url_ok(res->asset.url))
-		return snprintf(err, err_size, "The address of %s is not https.", res->asset.name), 3;
+		return snprintf(err, err_size, TR(LN("The address of %s is not https.")), res->asset.name), 3;
 	snprintf(part, sizeof(part), "%s.part", path);
 	remove(part);
 	if (!io->fetch_file(io->ctx, res->asset.url, part)) {
 		remove(part);
-		return snprintf(err, err_size, "Cannot download %s.", res->asset.url), 2;
+		return snprintf(err, err_size, TR(LN("Cannot download %s.")), res->asset.url), 2;
 	}
 	// The check of the file on the disk, right before it runs
 	size = inst_file_size(part);
@@ -530,23 +539,23 @@ int upd_install(const upd_io *io, const upd_result *res, const char *path, const
 		snprintf(hex, sizeof(hex), "-");
 	if (size != res->asset.size || strcmp(hex, res->asset.sha256)) {
 		remove(part);
-		return snprintf(err, err_size, "The download of %s is damaged or not the file of the release "
-			"(size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.",
+		return snprintf(err, err_size, TR(LN("The download of %s is damaged or not the file of the release "
+			"(size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.")),
 			res->asset.name, (long long) size, hex, (long long) res->asset.size, res->asset.sha256), 4;
 	}
 	remove(path);
 	if (rename(part, path) != 0) {
 		remove(part);
-		return snprintf(err, err_size, "Cannot write %s.", path), 2;
+		return snprintf(err, err_size, TR(LN("Cannot write %s.")), path), 2;
 	}
 	// The name changed, the content did not: check it once more (another
 	// program could have written the folder between the two).
 	if (!inst_sha256_file(path, hex) || strcmp(hex, res->asset.sha256)) {
 		remove(path);
-		return snprintf(err, err_size, "The file %s changed after the check: it was deleted and not run.", path), 4;
+		return snprintf(err, err_size, TR(LN("The file %s changed after the check: it was deleted and not run.")), path), 4;
 	}
 	if (!io->run(io->ctx, path, args))
-		return snprintf(err, err_size, "Cannot start %s.", path), 5;
+		return snprintf(err, err_size, TR(LN("Cannot start %s.")), path), 5;
 	return 0;
 }
 

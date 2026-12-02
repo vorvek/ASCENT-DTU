@@ -654,19 +654,33 @@ begin
       mbError, MB_OK, IDOK);
 end;
 
-// The Spanish setup program with the Spanish text makes Spanish the default
-// language of the game: default.cfg in the installation folder (dtuopts.c).
-// The game reads it before ascent.cfg of the user, so a language that the
-// player chose stays.
-procedure SetDefaultLanguage(const Code: String);
+// default.cfg in the installation folder (dtuopts.c): SetupLanguage= is the
+// language of this setup program (en or es), for the launcher and the
+// content window before the player chooses a language (the game does not
+// read it). The Spanish setup program with the Spanish text also makes
+// Spanish the default language of the game: Language=es. The game reads
+// default.cfg before ascent.cfg of the user, so a language that the player
+// chose stays.
+procedure WriteDefaultCfg(GameSpanish: Boolean);
+var
+  Text: String;
 begin
-  if not SaveStringToFile(ExpandConstant('{app}\default.cfg'), 'Language=' + Code + #13#10, False) then
+  if ActiveLanguage() = 'spanish' then
+    Text := 'SetupLanguage=es' + #13#10
+  else
+    Text := 'SetupLanguage=en' + #13#10;
+  if GameSpanish then
+    Text := Text + 'Language=es' + #13#10;
+  if not SaveStringToFile(ExpandConstant('{app}\default.cfg'), Text, False) then
     Log('Cannot write default.cfg');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  GameSpanish: Boolean;
 begin
   if CurStep = ssPostInstall then begin
+    GameSpanish := False;
     if ExpandConstant('{param:CONTENTURL|}') <> '' then
       SetIniString('content', 'base_url', ExpandConstant('{param:CONTENTURL|}'), ExpandConstant('{app}\content.ini'));
     if WizardIsTaskSelected('hdtextures') or WizardIsTaskSelected('hdmovies') or WizardIsTaskSelected('langes')
@@ -675,7 +689,7 @@ begin
       try
         if WizardIsTaskSelected('langes') then
           if InstallPacks('lang_es', 'PackLangEs') and (ActiveLanguage() = 'spanish') then
-            SetDefaultLanguage('es');
+            GameSpanish := True;
         if WizardIsTaskSelected('hdtextures') then
           InstallPacks('textures ui', 'PackTextures');
         if WizardIsTaskSelected('hdmovies') then
@@ -688,6 +702,7 @@ begin
         ProgressPage.Hide();
       end;
     end;
+    WriteDefaultCfg(GameSpanish);
   end;
 end;
 
