@@ -20,6 +20,10 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: The version of the Linux tarball (ASCENT_VERSION), for a release
+        default: "1.0"
 
 jobs:
   windows:
@@ -91,6 +95,8 @@ jobs:
         run: shellcheck -s sh installer/linux/setup.sh installer/build-linux.sh
       - name: Release tarball
         if: matrix.cc == 'gcc'
+        env:
+          ASCENT_VERSION: ${{ inputs.version || '1.0' }}
         run: sh installer/build-linux.sh
       - name: Keep the tarball
         if: matrix.cc == 'gcc'
