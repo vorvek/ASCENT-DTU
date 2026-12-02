@@ -42,6 +42,19 @@ Play
 Saves and settings: ~/.local/share/ASCENT-DTU. The game reads save games
 of the DOS version 1.3.
 
+Updates
+-------
+
+At start, at most once a day, ascent-dtu asks GitHub for a newer release
+and shows a message when there is one. To update the program (the game
+files, the downloaded packs and the settings stay):
+
+    ascent-dtu --update
+
+or download the Linux release from the release page, unpack it and run
+./setup.sh --update in its folder. ascent-dtu --check shows the newest
+release; ascent-dtu --updates off turns the check at start off.
+
 Remove
 ------
 
