@@ -86,6 +86,16 @@ const upd_release *upd_pick(const upd_release *r, int n, const char *installed, 
 // (the tests). 1 if it may.
 int upd_url_ok(const char *url);
 
+// "Update all" of the content window: the packs to update, in the order of
+// the list. A pack is updated when it is installed (installed[i] not ""),
+// listed (not the patch of the setup program), the server has it (has_sha)
+// and its version there differs from the installed one (the status "Update
+// available"). A pack that is not installed is never installed. out gets
+// the indices; returns their number. The program comes after the packs (the
+// caller), because its setup program closes the window.
+int upd_update_all_packs(int n, const char *const *installed, const char *const *available, const int *has_sha,
+	const int *listed, int *out);
+
 // ---------------------------------------------------------------------
 // The flow, with the functions of the caller
 

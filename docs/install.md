@@ -683,8 +683,19 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
 
 - Without a command it opens a window: the list of the packs of the server and of the
   installed packs (version installed, version available, size, status), and the buttons
-  Install, Remove, Check / repair, Refresh. It works without the server for the check
-  and the removal of installed packs. The pack `patch13` (target `data`) is not listed.
+  Install, Remove, Check / repair, Refresh (Spanish "Recargar lista", so that it does
+  not start with "Actualizar" as the two update buttons), Update all, Close. It works
+  without the server for the check and the removal of installed packs. The pack
+  `patch13` (target `data`) is not listed.
+- Update all ("Actualizar todo"; command `update-all [--no-launcher]`, English output):
+  each installed pack whose version on the server differs (the status "Update
+  available", `upd_update_all_packs` of `update.c`, tested by `test_update`), then the
+  program when a newer release exists, last, because its setup program closes the
+  window. It never installs a pack that is not installed. One progress bar and one
+  result message for the run; a pack that fails does not stop the others, and the
+  program then waits ("click Update all again"). The button is dark when there is
+  nothing to update, and the line under the list says "Everything is up to date."
+  instead of "Select a pack to update, or click Update all.".
 - The window is in English or Spanish, by the rule of the launcher (`lc_ui_lang` of
   `launcher_core.h`): `Language=` of `ascent.cfg` of the player, else `Language=` of
   `default.cfg`, else `SetupLanguage=` of `default.cfg` (the language of the setup

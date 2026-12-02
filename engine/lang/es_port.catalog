@@ -3862,7 +3862,7 @@ tr: Programa: ASCENT-DTU %s. Ahora no se pueden consultar las versiones.
 
 id: port.re_fresh
 en: Re&fresh
-tr: Ac&tualizar lista
+tr: &Recargar lista
 
 id: port.remove_s
 en: Remove %s?
@@ -3879,10 +3879,6 @@ tr: Quitando %s
 id: port.replacement_music
 en: Replacement music
 tr: Música de reemplazo
-
-id: port.select_a_pack_the_game_uses_the_packs_at
-en: Select a pack. The game uses the packs at its next start.
-tr: Elige un paquete. El juego usa los paquetes la próxima vez que se inicia.
 
 id: port.spanish_text_and_pictures
 en: Spanish text and pictures
@@ -3999,3 +3995,28 @@ tr: Trabajando...
 id: port.the_setup_program
 en: the setup program
 tr: el programa de instalación
+
+
+id: port.select_a_pack_to_update_or_click_update_
+en: Select a pack to update, or click Update all.
+tr: Elige un paquete para actualizar o haz clic en Actualizar todo.
+
+id: port.update_all
+en: Update &all
+tr: Actualizar &todo
+
+id: port.could_not_update_s_s
+en: Could not update: %s (%s).
+tr: No se ha podido actualizar: %s (%s).
+
+id: port.the_program_is_updated_after_the_packs_c
+en: The program is updated after the packs: click Update all again.
+tr: El programa se actualiza después de los paquetes: vuelve a hacer clic en Actualizar todo.
+
+id: port.updated_s
+en: Updated: %s.
+tr: Actualizado: %s.
+
+id: port.everything_is_up_to_date
+en: Everything is up to date.
+tr: Todo está actualizado.

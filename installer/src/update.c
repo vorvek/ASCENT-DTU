@@ -458,6 +458,18 @@ const upd_release *upd_pick(const upd_release *r, int n, const char *installed, 
 	return best;
 }
 
+int upd_update_all_packs(int n, const char *const *installed, const char *const *available, const int *has_sha,
+	const int *listed, int *out)
+{
+	int i, k = 0;
+
+	for (i = 0; i < n; i++)
+		if (listed[i] && has_sha[i] && installed[i] && installed[i][0] && available[i] && available[i][0]
+				&& strcmp(installed[i], available[i]))
+			out[k++] = i;
+	return k;
+}
+
 int upd_url_ok(const char *url)
 {
 	if (!url)
