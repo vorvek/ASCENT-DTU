@@ -526,11 +526,13 @@ int upd_install(const upd_io *io, const upd_result *res, const char *path, const
 	}
 	// The check of the file on the disk, right before it runs
 	size = inst_file_size(part);
-	if (size != res->asset.size || !inst_sha256_file(part, hex) || strcmp(hex, res->asset.sha256)) {
+	if (!inst_sha256_file(part, hex))
+		snprintf(hex, sizeof(hex), "-");
+	if (size != res->asset.size || strcmp(hex, res->asset.sha256)) {
 		remove(part);
 		return snprintf(err, err_size, "The download of %s is damaged or not the file of the release "
-			"(size %lld, expected %lld): it was deleted and not run.",
-			res->asset.name, (long long) size, (long long) res->asset.size), 4;
+			"(size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.",
+			res->asset.name, (long long) size, hex, (long long) res->asset.size, res->asset.sha256), 4;
 	}
 	remove(path);
 	if (rename(part, path) != 0) {

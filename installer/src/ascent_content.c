@@ -14,7 +14,7 @@
  *   ascent-content [--root DIR] verify PACK...
  *   ascent-content [--root DIR] [--url URL] repair PACK...
  *   ascent-content [--root DIR] [--releases URL] update-check [--pre]
- *   ascent-content [--root DIR] [--releases URL] update-program [--pre] [--version V]
+ *   ascent-content [--root DIR] [--releases URL] update-program [--pre] [--version V] [--no-launcher]
  *
  * DIR is the installed game (default: the folder of this program). The
  * server address is base_url of DIR/content.ini, or URL. The server has
@@ -726,6 +726,7 @@ static int cmd_repair(pack *p)
 // its size and SHA-256 against the release.
 
 static upd_result Release;		// the result of the last check
+static int No_launcher;			// update-program --no-launcher
 static int Release_rc = -1;		// -1 not checked, 0 checked, 2 failed
 
 static int io_fetch_mem(void *ctx, const char *url, char **out, size_t *len)
@@ -838,9 +839,10 @@ static int program_update(void)
 	inst_join(path, sizeof(path), dir, Release.asset.name);
 	inst_join(log, sizeof(log), dir, "setup.log");
 	// /UPDATE=1: an update in place (no disc, no import, no new downloads);
-	// /RUNLAUNCHER=1: the launcher starts again at the end.
-	snprintf(args, sizeof(args), "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=1 "
-		"/DIR=\"%s\" /LOG=\"%s\"", Root, log);
+	// /RUNLAUNCHER=1: the launcher starts again at the end (not with
+	// --no-launcher, for a scripted update).
+	snprintf(args, sizeof(args), "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=%d "
+		"/DIR=\"%s\" /LOG=\"%s\"", No_launcher ? 0 : 1, Root, log);
 	progress(0, "Downloading ASCENT-DTU %s", Release.release.version);
 	make_io(&io, &Release);
 	rc = upd_install(&io, &Release, path, args, err, sizeof(err));
@@ -1211,7 +1213,7 @@ static void usage(void)
 {
 	out("Usage: ascent-content [--root DIR] [--url URL] [--releases URL] [--pre]\n"
 		"       [list | download PACK FILE | install PACK... | remove PACK... | verify PACK... |\n"
-		"       repair PACK... | update-check | update-program [--version V]]\n"
+		"       repair PACK... | update-check | update-program [--version V] [--no-launcher]]\n"
 		"Without a command the program opens its window.");
 }
 
@@ -1223,6 +1225,7 @@ static int cmd_program(const char *cmd, int argc, char **argv, int first)
 
 	for (i = first; i < argc; i++) {
 		if (!strcmp(argv[i], "--version") && i + 1 < argc) want = argv[++i];
+		else if (!strcmp(argv[i], "--no-launcher")) No_launcher = 1;
 		else if (!strcmp(argv[i], "--pre")) Pre_arg = 1;
 		else {
 			usage();
