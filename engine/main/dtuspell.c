@@ -3038,6 +3038,8 @@ static int rule_reaches(int spell,object *target,int self,int T,int L,int mf)
 		// cast are the same, HUD_init_message keeps one.
 		int b = fx_bit(Spell_rule[spell].stopped_by);
 
+		dtu_spell_log("spell: the effect %s of obj %d %s stops '%s'%s",b < 32 ? Fx_name[b] : "?",(int)(target-Objects),target_name(target),
+			spell_name(spell),Msg_show ? "" : " (no message)");
 		if (Msg_show && b < 32 && Fx_expired[b])
 			HUD_init_message(LT("%s stops %s."),dtu_tr(Fx_expired[b]),spell_name(spell));
 		return 0;

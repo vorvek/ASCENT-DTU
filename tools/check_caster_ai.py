@@ -311,6 +311,25 @@ def main():
         check("player", sorted(set(stopped)) == ["Fireball", "Hold Person", "Magic Missile"] and flame is not None and len(missile) > 0,
               "the globe of the player stops %s; Flame Strike (level 5) deals %s; after Dispel Magic a Magic Missile deals %s" % (
                   ", ".join(sorted(set(stopped))) or "nothing", flame.group(1) if flame else "nothing", missile[0] if missile else "nothing"))
+        # Shield stops Magic Missile (0x8CFFF, case 33): the player with Shield
+        # against the missile and the cast of the drow mage obj 19 of FLAME,
+        # and the drow mage with Shield (the test command fxset, bit 25)
+        # against the Magic Missile of the player
+        d = os.path.join(work, "player_shield")
+        os.makedirs(d)
+        text = run(a, d, "FLAME", 260, script(["2:seed=1", "4:alone=19", "5:setlevel=9", "6:heal=500", "8:goobjsee=19.14", "9:cast=45",
+                                               "100:spellby=33.19", "200:castby=33.19"], 260, heal=False), ["-noattack"])
+        stops = len(re.findall(r"the effect Shield of obj 0 you stops 'Magic Missile'", text))
+        hits = len(re.findall(r"damage: the player takes \d+ from rmmk9", text))
+        check("player", stops == 2 and hits == 0, "Shield of the player: %d Magic Missiles stopped (2 expected), %d hits" % (stops, hits))
+        d = os.path.join(work, "creature_shield")
+        os.makedirs(d)
+        text = run(a, d, "FLAME", 200, script(["2:seed=1", "3:class=1", "4:alone=19", "5:setlevel=9", "6:heal=500", "7:give=17.33.1",
+                                               "8:goobjsee=19.14", "9:fillslots", "10:fxset=19.25", "20:armspell=33", "40:fire",
+                                               "100:fire"], 200), ["-noattack"])
+        stops = len(re.findall(r"the effect Shield of obj 19 rmmk9 stops 'Magic Missile'", text))
+        hits = len(re.findall(r"damage: obj 19 rmmk9 takes \d+ from player", text))
+        check("player", stops > 0 and hits == 0, "Shield of the drow mage: %d Magic Missiles of the player stopped, %d hits" % (stops, hits))
         d = os.path.join(work, "player_attacks")
         os.makedirs(d)
         text = run(a, d, "DROW1", 600, script(["2:seed=1", "4:alone=13", "5:setlevel=8", "8:heal=500", "10:goobjsee=13.20",

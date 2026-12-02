@@ -987,3 +987,39 @@ Xabash) with `-verbosecombat`, English and Spanish, a screenshot of the box;
 `castby=13.106` for Dispel Magic, `cast=20` and `castby=22.106` for "no effect",
 `spellby=33.106` with Shield, `-origcasterai` for Confusion and Color Spray, the
 player's Magic Missile at Xabash (armspell=33, fire) for the line of the player.
+
+## 17. Shield and Magic Missile (2026-12-02)
+
+The report (stream of 2026-12-02): the player was hit by Magic Missile with Shield up.
+
+**1.3.** Case 33 of 0x8CFFF skips a target with Shield (bit 25, `DTU_FX_SHIELD`), with
+no text (combat.md, the table of 0x8CFFF). That is the 2e rule, so it is kept. The port
+does the same in `rule_reaches` (`DTU_SR_STOPPED`, `stopped_by` = Shield) and adds the
+line "Shield stops Magic Missile." ("Escudo detiene Proyectil Mágico."). The caster AI
+gives Magic Missile no weight against a player with Shield (`case 33` of the weights).
+
+**Measured** (FLAME, the drow mage rmmk9 obj 19, 14.0 away, `-noattack`): with
+`cast=45` the missile of `spellby=33.19` and the cast of `castby=33.19` deal nothing
+("the effect Shield of obj 0 you stops 'Magic Missile'"); without Shield they deal 4
+and 2. The other way: the drow mage with Shield (`fxset=19.25`) takes nothing from the
+five missiles of the player; without it 14. Without `-noattack` and with Shield on the
+player the mage casts Burning Hands and Melf's Acid Arrows, no Magic Missile, in 30 s.
+
+**The session logs of the stream.** Each Magic Missile that hit the player came when
+the player had no Shield:
+
+- `ascent-2026-12-02_22-09-56.log` (FLAME, the drow mages): the Avatar of Lolth casts
+  Dispel Magic on the player at 1560.3, 1593.3, 1622.8 and 1654.0 ("Efectos
+  terminados: ... Escudo ...", then "Se acabó Escudo." among six other end lines).
+  All the hits (1565 to 1672) come after one of these, before a new Shield.
+- `ascent-2026-12-02_20-28-57.log` (IBBALAR): no Shield of the player before 5674.0
+  (the Dispel Magic of the player at 5611.8 lists no Shield on the player). At 5687.3
+  the Dispel Magic of the player on Ibbalar also ends the effects of the player
+  ("objetivo Tú, lanzador Tú": the area of the spell holds the player), Shield among
+  them; the hit at 5698.4 comes after that.
+- No line "Escudo detiene Proyectil Mágico." in either log.
+
+So the stop works in both directions and no code change was made to the rule. Added:
+a line of the spell log for each stop by an effect ("spell: the effect Shield of obj 0
+you stops 'Magic Missile'"), and the two runs above in `tools/check_caster_ai.py`,
+part `player`.
