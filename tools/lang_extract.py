@@ -285,6 +285,11 @@ def call_args(text, pos):
     return text[pos + 1:], len(text)
 
 
+# The files outside MAIN_SOURCES with text of the program
+PORT_EXTRA_MAIN = ['dtuopts_table.h']
+PORT_EXTRA_FILES = ['installer/src/ascent_launcher.c']
+
+
 def port_strings(engine_dir):
     """The strings of the code: [(english bytes, file:line)]"""
     out = []
@@ -299,10 +304,16 @@ def port_strings(engine_dir):
             names = [n for n in names if n in built]
     call_re = re.compile(r'\b(%s)\s*\(' % '|'.join(re.escape(n) for n, _ in CALL_RULES))
     rules = dict(CALL_RULES)
-    for name in names:
-        if name.startswith('test_') or name in ('dtusoak.c',):
+    paths = [os.path.join(main, n) for n in names if not n.startswith('test_') and n not in ('dtusoak.c',)]
+    # the one table of the settings (the menus and the launcher) and the
+    # launcher, which shows the text of the program in the language of the game
+    paths += [os.path.join(main, n) for n in PORT_EXTRA_MAIN]
+    paths += [os.path.join(engine_dir, '..', f) for f in PORT_EXTRA_FILES]
+    for path in paths:
+        if not os.path.exists(path):
             continue
-        text = open(os.path.join(main, name), encoding='latin-1').read()
+        name = os.path.basename(path)
+        text = open(path, encoding='latin-1').read()
         # no comments
         text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)
         text = re.sub(r'//[^\n]*', lambda m: ' ' * len(m.group(0)), text)

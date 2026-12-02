@@ -68,6 +68,7 @@
 #include "dtudesc.h"		// ASCENT: dtu_desc_reset
 #include "screens.h"
 #include "dtuopts.h"
+#include "dtuopts_table.h"	// ASCENT: the one table of the settings (the menus Improvements and Graphics)
 #include "dtuitemfix.h"	// ASCENT: Dtu_rulebook_items
 #include "dtugear.h"		// ASCENT: Dtu_new_gear
 #include "dtuxp.h"		// ASCENT: Dtu_max_hp_level_up
@@ -1689,27 +1690,17 @@ static void opt_reverse(fe_menu_item *it)
 // configuration file when the menu closes.
 
 // An entry with no value is the heading of a group: a text line, with an
-// empty line above it.
+// empty line above it. The lines are those of the menu DTU_MENU_IMPR of the
+// one table of the settings (dtuopts_table.h), in its order.
+#define IMPR_ROW_DTU_MENU_IMPR(text, var)	{ text, &var },
+#define IMPR_ROW_DTU_MENU_GFX(text, var)
+#define IMPR_ROW_DTU_MENU_NONE(text, var)
+#define IMPR_LINE(key, var, def, min, max, menu, labels, text)	IMPR_ROW_##menu(text, var)
+#define IMPR_HEAD_DTU_MENU_IMPR(text)		{ "", NULL }, { text, NULL },
+#define IMPR_HEAD_DTU_MENU_GFX(text)
+#define IMPR_HEADING(menu, text)	IMPR_HEAD_##menu(text)
 static struct { char *text; int *value; } Impr_switch[] = {
-	{ LN("Improved physics"),       &Dtu_improved_physics },
-	{ LN("Improved jump controls"), &Dtu_improved_jump },
-	{ LN("Crouch"),                 &Dtu_crouch },			// physics.c
-	{ LN("Improved AI"),            &Dtu_improved_ai },
-	{ LN("Caster AI"),              &Dtu_caster_ai },		// dtuopts.h, dtuspell.c
-	{ LN("Improved 3D body"),       &Dtu_improved_body },
-	{ LN("Target hint"),            &Dtu_target_hint },		// dtucombat.c
-	{ LN("Streaming safe music"),   &Dtu_safe_music },		// dtumusic.c
-	{ LN("Miss sound"),             &Dtu_miss_sound },		// dtumiss.c
-	{ LN("Rulebook items"),         &Dtu_rulebook_items },	// dtuitemfix.h: off by default
-	{ LN("Maximum HP on level up"), &Dtu_max_hp_level_up },	// dtuxp.h: off by default
-	{ LN("Verbose combat log"),     &Dtu_verbose_combat },	// dtuxp.h: off by default
-	{ "",                           NULL },
-	{ LN("Restored and new content"), NULL },				// the group of content that 1.3 does not have
-	{ LN("The dragon Tamaramagil"), &Dtu_restored_dragon },	// dtudragon.h: DROW2, at the next load of the level
-	{ LN("New gear"),               &Dtu_new_gear },		// dtugear.h: the next level
-	{ LN("The phylactery of the lich"), &Dtu_lich_phylactery },	// dtulich.h: CLAN3, at the next load of the level
-	{ LN("Gear for single class mages and thieves"), &Dtu_class_gear },	// dtugear.h: at the next load of a level
-	{ LN("Hidden curses"),          &Dtu_hidden_curses },	// dtuchar.h: the Cursed Scroll is a Magic Scroll until it is read
+	DTU_OPT_TABLE(IMPR_LINE, IMPR_HEADING)
 };
 #define N_IMPR	((int) (sizeof(Impr_switch) / sizeof(Impr_switch[0])))
 
@@ -1783,29 +1774,26 @@ void dtufe_improvements_menu(void)
 // file when the menu closes. With the software renderer the other items
 // are dark and do not change.
 
-static char *Gfx_onoff[] = { LN("Off"), LN("On") };
-static char *Gfx_renderer[] = { LN("Software"), LN("GPU") };
-static char *Gfx_shader[] = { LN("Off"), LN("Subtle"), LN("VGA") };
-// ASCENT: the internal resolution, from x1/2 (0, dtuopts.h) to x6
-static char *Gfx_scale[] = { "x1/2", "x1", "x2", "x3", "x4", "x5", "x6" };
+// The value names and the lines are those of the menu DTU_MENU_GFX of the
+// one table of the settings (dtuopts_table.h), in its order.
+static char *Gfx_onoff[] = { DTU_OPT_LABELS_ONOFF };
+static char *Gfx_renderer[] = { DTU_OPT_LABELS_RENDERER };
+static char *Gfx_shader[] = { DTU_OPT_LABELS_SHADER };
+static char *Gfx_scale[] = { DTU_OPT_LABELS_SCALE };
+#define GFX_LBL_DTU_LBL_ONOFF		Gfx_onoff
+#define GFX_LBL_DTU_LBL_RENDERER	Gfx_renderer
+#define GFX_LBL_DTU_LBL_SHADER		Gfx_shader
+#define GFX_LBL_DTU_LBL_SCALE		Gfx_scale
+#define GFX_ROW_DTU_MENU_GFX(text, var, min, max, labels)	{ text, &var, min, max, labels },
+#define GFX_ROW_DTU_MENU_IMPR(text, var, min, max, labels)
+#define GFX_ROW_DTU_MENU_NONE(text, var, min, max, labels)
+#define GFX_LINE(key, var, def, min, max, menu, labels, text)	GFX_ROW_##menu(text, var, min, max, GFX_LBL_##labels)
 
 static struct { char *text; int *value; int min, max; char **labels; } Gfx_item[] = {
-	{ LN("Renderer"),              &Dtu_gpu_renderer,       0, 1, Gfx_renderer },
-	{ LN("Animation interpolation"), &Dtu_anim_interp,      0, 1, Gfx_onoff },	// both renderers
-	{ LN("4:3 screen"),            &Dtu_fix_lowres_aspect,  0, 1, Gfx_onoff },	// both renderers (dtuopts.h)
-	{ LN("Improved lighting"),     &Dtu_improved_lighting,  0, 1, Gfx_onoff },	// both renderers (dtuopts.h)
-	{ LN("Improved occlusion"),    &Dtu_improved_occlusion, 0, 1, Gfx_onoff },
-	{ LN("Internal resolution"),   &Dtu_render_scale,       DTU_RENDER_SCALE_MIN, DTU_RENDER_SCALE_MAX, Gfx_scale },
-	{ LN("Upscaled textures"),     &Dtu_upscaled_textures,  0, 1, Gfx_onoff },
-	{ LN("Upscaled movies"),       &Dtu_upscaled_movies,    0, 1, Gfx_onoff },
-	{ LN("Improved models"),       &Dtu_improved_models,    0, 1, Gfx_onoff },
-	{ LN("Anisotropic filtering"), &Dtu_anisotropic,        0, 1, Gfx_onoff },
-	{ LN("Ambient occlusion"),     &Dtu_ambient_occlusion,  0, 1, Gfx_onoff },
-	{ LN("Shader"),                &Dtu_shader,             DTU_SHADER_OFF, DTU_SHADER_VGA, Gfx_shader },
-	{ LN("Improved infravision"),  &Dtu_improved_infravision, 0, 1, Gfx_onoff },
+	DTU_OPT_TABLE(GFX_LINE, DTU_OPT_NO_HEADING)
 };
 #define N_GFX	((int) (sizeof(Gfx_item) / sizeof(Gfx_item[0])))
-#define GFX_FIRST_GPU	4	// the items from here on need the GPU renderer
+#define GFX_FIRST_GPU	4	// the items from here on need the GPU renderer (from "Improved occlusion", dtuopts_table.h)
 // The note with the software renderer. The lines are short: the box of
 // newmenu is no wider than 320 pixels.
 #define GFX_NOTE_1	LN("The software renderer")
