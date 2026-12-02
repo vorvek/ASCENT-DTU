@@ -3,7 +3,7 @@
  * dtugear.h and docs/re/objects.md, "New gear". Not in DTUGAME.EXE 1.3.
  *
  * The tables of this file: the new table lines (Gear_lines), the wands
- * (Gear_wands), the values of two weapon lines (Gear_values), the goods of
+ * (Gear_wands), the values of some weapon lines (Gear_values), the goods of
  * the market by reward stage (Gear_market), the goods that the setting takes
  * out of a 1.3 reward stage (Gear_market_removed), the treasury of
  * Tamaramagil (Gear_dragon) and the named people that leave no gold
@@ -104,6 +104,11 @@ static const struct { int id; const char *name13; int value; } Gear_values[] = {
 	{ 71, "Flame Tongue", 6000 },
 	{ 74, "Arrows +1", 25 },			// the bows and arrows (dtugear.h): 1.3 has no value, so the
 	{ 75, "Arrows +2", 60 },			// market would sell them for 1 gold
+	// the bolts a little above the arrow of the same plus (the user,
+	// 2026-12-02; 1.3: Bolt 1, Bolt +1 and Bolt +2 both 300, Arrow none)
+	{ 31, "Bolt", 2 },
+	{ 47, "Bolt +1", 30 },
+	{ 48, "Bolt +2", 75 },
 };
 #define N_GEAR_VALUES	((int) (sizeof(Gear_values) / sizeof(Gear_values[0])))
 

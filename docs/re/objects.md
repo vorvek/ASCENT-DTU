@@ -1629,7 +1629,16 @@ YPINN.BIN; the table fixup 0x1B1B6 does not change them) become 1500, 3500,
 2026-12-01: the market sells the +3 and the +4). The Cloaks of Protection
 (armor 47 to 49: 10000, 20000 and 30000 from the table fixup 0x1B1B6) get
 the values of the amulet of their plus, 1500, 3500 and 8000 (the same table,
-a request of the user of 2026-12-02).
+a request of the user of 2026-12-02). The bolts cost a little more than the
+arrow of the same plus (`Gear_values`, a request of the user of 2026-12-02):
+Bolt (weapon 31) 2, Bolt +1 (47) 30, Bolt +2 (48) 75, against the Arrow (no
+value, 1 gold), Arrows +1 25 and Arrows +2 60. In 1.3 (YPINN.BIN and the 46
+level tables of gamedata/unpacked, no write of the table fixup) the Bolt has
+1 and the Bolt +1 and +2 both 300. Measured in the market (-testmarket,
+Charisma 13, 120 percent): Bolt 2, Bolt +1 36, Bolt +2 90, Arrows +1 30,
+Arrows +2 72; with -nonewgear 1, 360, 360, 1, 1. The Bolts of Lightning
+(49, 500) have no arrow of their kind and keep their value; the Arrows +3,
+Fire, Acid and Dispelling Arrows have no bolt.
 
 The Rod of Spellbreaking (Spanish "Vara Rompehechizos"; the Rod of Kelemvor
 until 2026-12-01) is a new weapon line at the end of the weapon table, after

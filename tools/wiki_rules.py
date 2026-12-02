@@ -2665,7 +2665,10 @@ class Pages:
                 "The setting also changes the values of the Amulets of Protection (the original game asks "
                 "1500 for each plus) and of the Cloaks of Protection (the original game asks 10000 for "
                 "each plus): " + ", ".join("%s %d" % (gd.item(15, i).name(), v)
-                                                    for i, _, v in gd.g["armor_values"]) + ". The market "
+                                                    for i, _, v in gd.g["armor_values"]) + ". The bolts cost "
+                "a little more than the arrow of the same plus (the original game asks 1 for a Bolt and 300 "
+                "for a Bolt +1 or +2): " + ", ".join("%s %d" % (gd.item(5, i).name(), v)
+                                                    for i, n13, v in gd.g["values"] if n13.startswith(("Arrows", "Bolt"))) + ". The market "
                 "price follows the value and your Charisma.", ""]
         # the market by stage
         srows = []
@@ -2967,7 +2970,8 @@ class Pages:
                 "`dtu_gear_mirror` (called from `missile_hit_object`, `dtuobj_missile.c`)."
                 % (gd.d["DTU_GEAR_FIRST_ARMOR"], gd.d["DTU_GEAR_FIRST_MISC"]),
                 "- The wands: `Gear_wands` (the lines 63 to 67 of 1.3 have `enemy_spell=-1` and no `PC_spell`); "
-                "the values of the Mace of Disruption and the Flame Tongue: `Gear_values`; the values of the "
+                "the values of the Mace of Disruption, the Flame Tongue, the Arrows +1 and +2 and the bolts: "
+                "`Gear_values`; the values of the "
                 "Amulets of Protection: `Gear_armor_values`.",
                 "- The market: `Gear_market` (stage, quantity, class, number, count), `Gear_market_removed`; "
                 "the stages are the rewards 0x879A7 of the missions (docs/re/scripts.md, section 8).",
