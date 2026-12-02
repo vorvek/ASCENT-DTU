@@ -224,6 +224,30 @@ and red edges on the water.
   GPU renderer showed a dark red disk and the software renderer a smear;
   after, both show the room behind and the creature in it in the warm ramp (the
   software one stretched); inside, no change.
+- `Dtu_fix_dim_glass` (texmerge.c, render.c, tmapfx.c `tmap_fx_effect` and
+  `tmap_fx_color`, the shader of gpu.c with `u_dimfx`; `-origfx` clears it). The
+  report of the stream of 2026-12-02: in IBBALAR the conversation with the drow in
+  the glass cell draws a big square over her. The glass is segment 527 side 5,
+  wall 56, the effect walls `cg_e` + `gg_e` (**V**, `lvl.py`), a merged bitmap,
+  so the rule is on. The light functions test the dark view of the conversation
+  window before the effect colors (0xEC4EF, see [scripts.md](scripts.md), section
+  4): when D reaches 15 every effect texel, whatever its step, takes
+  `(fade[r - 5][c] & 15) | 8` and no longer reads the screen. The glass becomes an
+  opaque lavender pane and hides the drow while she talks. **G**: the DOS game
+  shows the same (the code gives it; not compared with the DOS game). The same
+  square showed in the software renderer and in the RGB form of the GPU
+  renderer, so it is the rule of 1.3, not a defect of the GPU path. With the correction an
+  effect texel in the dark view takes its effect color from the screen (already
+  in the dark view), then the step of that color goes to the dark half of
+  palette row 0, `(e & 15) | 8`; the RGB form takes the step of the nearest
+  palette color and keeps the detail of the screen color, as `dimrgb` does. The
+  glass shows the grey view behind it. Outside the conversation nothing
+  changes. Test: the save `DEBUG` of the user (slot 9, IBBALAR), `-level YPINN
+  -chartest "20:load=9,40:talk=20"`, frame 80, the GPU renderer (RGB with
+  the settings of the user, and `ASCENT_GPU_8BIT=1`) and the software renderer:
+  before (RGB GPU and software; with `-origfx`, RGB GPU), a flat lavender rectangle where the cell is;
+  after, the room of the cell and the drow in lavender grey. Frame 45 with no
+  talk: the same image before and after (no pixel differs).
 - The upscaled textures: `tools/textures_hd.py` fills the effect texels with the
   colors around them before the upscale (`../hd_textures.md`). A set made before
   this has red around the effect texels; the game cannot remove that.

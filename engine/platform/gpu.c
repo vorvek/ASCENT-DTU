@@ -229,6 +229,7 @@ static const char *Scene_fs =
 	"uniform float u_fxrowf;\n"
 	"uniform int u_fxdy;\n"
 	"uniform int u_dim;\n"
+	"uniform int u_dimfx;\n"
 	"uniform int u_tint;\n"
 	"uniform int u_blend;\n"
 	LIGHT_GLSL
@@ -337,6 +338,15 @@ static const char *Scene_fs =
 	"	if (k == 8) return d;\n"
 	"	return fxramp(k) | ((k <= 4 ? b : d) & 15);\n"
 	"}\n"
+	// ASCENT: Dtu_fix_dim_glass (u_dimfx): in the dark view an effect texel
+	// takes its effect color e, then the step of the nearest palette color
+	// of e goes to the dark half of palette row 0, as dimrgb does
+	"vec3 dimfxrgb(vec3 e) {\n"
+	"	int i = nearidx(e);\n"
+	"	vec3 o = vpal((i & 15) | 8), p = vpal(i);\n"
+	"	float k = clamp(lum(o) / max(lum(p), 1.0 / 64.0), 0.0, 1.0);\n"
+	"	return clamp(o + (e - p) * k, 0.0, 1.0);\n"
+	"}\n"
 	"void main() {\n"
 	"	float l = v_lq.x >= 0.0 ? mix(mix(v_lq.x, v_lq.y, v_st.x), mix(v_lq.w, v_lq.z, v_st.x), v_st.y) : v_l;\n"
 	"	if (u_rgb != 0) {\n"
@@ -350,7 +360,9 @@ static const char *Scene_fs =
 	"				int a = int(texelFetch(u_tex, tc, 0).a * 255.0 + 0.5);\n"
 	"				if (a > 0 && a < 255 && (255 - a) % 8 == 0 && (255 - a) / 8 <= 8) {\n"
 	"					int fc = fxcolor((255 - a) / 8);\n"
-	"					if (u_dim != 0 && (fc & 15) <= u_dim)\n"
+	"					if (u_dim != 0 && (fc & 15) <= u_dim && u_dimfx != 0)\n"
+	"						o_color = vec4(dimfxrgb(fxrgb((255 - a) / 8)), 0.0);\n"
+	"					else if (u_dim != 0 && (fc & 15) <= u_dim)\n"
 	"						o_color = vec4(vpal(dimidx(fc, int(clamp(l * 32.0, 0.0, 31.5)))), 0.0);\n"
 	"					else\n"
 	"						o_color = vec4(fxrgb((255 - a) / 8), 0.0);\n"
@@ -385,6 +397,10 @@ static const char *Scene_fs =
 	"	if (u_mode == 0) {\n"
 	"		c = idx(texture(u_tex, v_uv));\n"
 	"		if (u_transparent != 0 && c == 255) discard;\n"
+	"		if (u_dim != 0 && c != 255 && (c & 15) <= u_dim && u_fx != 0 && u_dimfx != 0 && fxcode(c) != 0) {\n"
+	"			o_color = vec4(float((fxidx(fxcode(c)) & 15) | 8) / 255.0, 0.0, 0.0, 1.0);\n"
+	"			return;\n"
+	"		}\n"
 	"		if (u_dim != 0 && c != 255 && (c & 15) <= u_dim) {\n"
 	"			o_color = vec4(float(dimidx(c, int(clamp(l * 32.0, 0.0, 31.5)))) / 255.0, 0.0, 0.0, 1.0);\n"
 	"			return;\n"
@@ -998,7 +1014,7 @@ static SDL_Window *Gpu_window;
 static GLuint Scene_prog, Comp_prog, Down_prog, Blur_prog, Final_prog;
 static struct {
 	GLint canvas, znear, mode, lit, transparent, color, rgb, tex, fade, dest, vpal, nearc, levels, rowk;
-	GLint infra, heat, fx, fxrow, fxrowf, fxdy, dim, tint, noao, blend;
+	GLint infra, heat, fx, fxrow, fxrowf, fxdy, dim, dimfx, tint, noao, blend;
 } Su;
 static struct {
 	GLint frame, pal, view, fade, plut, vpal, nearc, levels, rowk, dst, fsize, vrect, vsize, key, vrgb;
@@ -1109,7 +1125,7 @@ static int Name_pool_n;
 
 // The batch of polygons
 typedef struct {
-	int mode, texture, lit, transparent, clamp, color, depth_write, smooth, heat, fx, fx_row, fx_fine, dim, tint, noao, blend;
+	int mode, texture, lit, transparent, clamp, color, depth_write, smooth, heat, fx, fx_row, fx_fine, dim, dimfx, tint, noao, blend;
 } draw_state;
 
 typedef struct {
@@ -1301,6 +1317,7 @@ int gpu_init(SDL_Window *window)
 	Su.fxrowf = qglGetUniformLocation(Scene_prog, "u_fxrowf");
 	Su.fxdy = qglGetUniformLocation(Scene_prog, "u_fxdy");
 	Su.dim = qglGetUniformLocation(Scene_prog, "u_dim");
+	Su.dimfx = qglGetUniformLocation(Scene_prog, "u_dimfx");
 	Su.tint = qglGetUniformLocation(Scene_prog, "u_tint");
 	Su.noao = qglGetUniformLocation(Scene_prog, "u_noao");
 	Su.blend = qglGetUniformLocation(Scene_prog, "u_blend");
@@ -2144,6 +2161,8 @@ static void apply_state(const draw_state *st)
 		qglUniform1f(Su.fxrowf, st->fx_fine > 0 ? (st->fx_fine - 1) / 256.0f : -1.0f);
 	if (!Cur_state_valid || st->dim != Cur_state.dim)
 		qglUniform1i(Su.dim, st->dim);
+	if (!Cur_state_valid || st->dimfx != Cur_state.dimfx)
+		qglUniform1i(Su.dimfx, st->dimfx);
 	if (!Cur_state_valid || st->tint != Cur_state.tint)
 		qglUniform1i(Su.tint, st->tint);
 	if (!Cur_state_valid || st->noao != Cur_state.noao)
@@ -2323,6 +2342,7 @@ void plat_gpu_draw(const plat_gpu_vertex *v, int n, const plat_gpu_material *m)
 		}
 		if (st.lit && m->dim > 0)
 			st.dim = m->dim > 15 ? 15 : m->dim;
+		st.dimfx = st.fx && st.dim && m->dim_fx;
 		st.tint = st.lit && m->tint == 0x40;
 		if (m->blend && View_rgb && !m->effects) {
 			st.blend = 1;

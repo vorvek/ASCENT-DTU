@@ -290,6 +290,11 @@ scale of the new color. Flat polygons (no texture) keep their colors, as the
 rule is in the texture mapper. A level start and a loaded game end the dark
 view at once.
 
+The effect texels (glass) are taken by the rule before the effect colors, so
+in 1.3 a glass wall becomes an opaque lavender pane at D 15. The port corrects
+it (`Dtu_fix_dim_glass`, see [effectcolors.md](effectcolors.md)): the glass
+shows the grey view behind it.
+
 The port had an extra half light of the window area (fade table row 11). It
 made the view behind the text darker than in the DOS game, so it was
 removed: the lavender grey view alone is the original look.

@@ -63,10 +63,27 @@ int tmap_fx_color_code(int c)
 	return 0;
 }
 
+// ASCENT: Dtu_fix_dim_glass (main/texmerge.c). 1.3 tests the dark view
+// before the effect colors, so at D 15 every effect texel of a merged wall
+// takes the lavender grey of its own step: the glass of a window becomes an
+// opaque lavender pane and hides what is behind it (the drow in the glass
+// cell of IBBALAR). With the correction an effect texel takes its effect
+// color from the screen, then the step of that color goes to the dark half
+// of palette row 0 as the dark view does, so the glass shows the lavender
+// grey view behind it.
+int Tmap_dim_fx_fix = 1;
+
+static int dim_takes(int c)
+{
+	return Tmap_dim && (c & 15) <= Tmap_dim;
+}
+
 // 0xEC4EF to 0xEC504: the dark view is tested before the effect colors
 int tmap_fx_effect(int c)
 {
-	return tmap_fx_color_code(c) && !(Tmap_dim && (c & 15) <= Tmap_dim);
+	if (!tmap_fx_color_code(c))
+		return 0;
+	return Tmap_dim_fx_fix || !dim_takes(c);
 }
 
 // 0xEC4EF to 0xEC523 (0x105A99 in the copy) with 0x14C4CF at 0, the value of
@@ -166,9 +183,21 @@ const ubyte *tmap_lit_fade(int linear)
 	return Tmap_tint_on ? Tint_fade : base;
 }
 
+static int fx_color(int c, int behind, int below, int linear);
+
 // The color of the effect color c (0x105A81 and 0xEC4D7 from the test of
-// 0xCF to the end of the effect colors).
+// 0xCF to the end of the effect colors). Dtu_fix_dim_glass: in the dark view
+// the result goes to the dark half of palette row 0 (Tmap_dim_fx_fix).
 int tmap_fx_color(int c, int behind, int below, int linear)
+{
+	int v = fx_color(c, behind, below, linear);
+
+	if (Tmap_dim_fx_fix && dim_takes(c))
+		v = (v & 15) | 8;
+	return v;
+}
+
+static int fx_color(int c, int behind, int below, int linear)
 {
 	int r = (Tmap_fx_row - 1) & 0xFF, s;
 

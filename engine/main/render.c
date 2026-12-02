@@ -2446,6 +2446,8 @@ void render_frame(fix eye_offset)
 
 		tmap_dim_set_view(dim);
 		G3_gpu_dim = dim;
+		// ASCENT: Dtu_fix_dim_glass (texmerge.c)
+		Tmap_dim_fx_fix = G3_gpu_dim_fx = Dtu_fix_dim_glass;
 	}
 	Render_gpu_rgb = gpu_set_options();
 	infra = dtu_infra_begin_view(Render_gpu_rgb && Dtu_gpu_renderer && plat_gpu_available());

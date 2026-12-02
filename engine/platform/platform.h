@@ -350,6 +350,9 @@ typedef struct plat_gpu_material {
 	int dim;				// TEXTURED, lit: the dark view of the conversation window (0 to 15,
 						// texmap/tmapfx.c): a texel of brightness step <= dim becomes
 						// (fade[max(row - 5, 0)][c] & 15) | 8
+	int dim_fx;			// ASCENT: TEXTURED with effects and dim (Dtu_fix_dim_glass): an effect
+						// texel takes its effect color, then the step of that color | 8,
+						// in place of the rule of dim on its own color
 	int tint;			// TEXTURED, lit: the tint of the object (texmap/tmapfx.c, 0x14C4CD). 0x40 (Detect
 						// Magic): a texel c gets the color (c & 15) | 0x20 before the light
 	int no_ao;			// TEXTURED, FLAT: the polygon gives light or is an effect (a flame, a

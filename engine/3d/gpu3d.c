@@ -47,6 +47,7 @@ int G3_gpu_fx_solid;	//3d.h
 int G3_gpu_fx_row = 25;	//3d.h
 int G3_gpu_fx_fine;		//3d.h
 int G3_gpu_dim;			//3d.h
+int G3_gpu_dim_fx = 1;	//3d.h
 int G3_gpu_tint;			//3d.h
 
 // ---------------------------------------------------------------------
@@ -891,6 +892,7 @@ static void gpu_tmap(int nv,g3s_point **pointlist,grs_bitmap *bm,int special)
 	//the dark view of the conversation window: every lit texture, the
 	//walls and the models (texmap/tmapfx.c, Tmap_dim)
 	m.dim = m.lit ? G3_gpu_dim : 0;
+	m.dim_fx = G3_gpu_dim_fx;
 	//the tint of Detect Magic (texmap/tmapfx.c, Tmap_tint): lit textures
 	m.tint = m.lit ? G3_gpu_tint : 0;
 	//ASCENT: a texture with no light gives light itself (a flame, a lamp)

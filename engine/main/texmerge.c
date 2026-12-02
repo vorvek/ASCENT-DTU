@@ -491,6 +491,19 @@ int Dtu_fix_solid_effects = 1;
 // not drawn and the glass shows earlier frames. With the correction the
 // traversal passes such a wall (render.c render_wid). -origfx clears it.
 int Dtu_fix_glass_windows = 1;
+
+// ASCENT: Dtu_fix_dim_glass. The dark view of the conversation window
+// (docs/re/scripts.md, section 4) is tested before the effect colors
+// (0xEC4EF, 0x105A99), so at its last step (D 15) an effect texel takes the
+// lavender grey of its own step and no longer shows the screen: the glass
+// of the cell in IBBALAR (segment 527 side 5, wall 56, the effect walls
+// cg_e + gg_e) becomes an opaque lavender square over the drow
+// the player talks with. With the correction the
+// effect texel takes its effect color, and then the dark view folds that
+// color into the dark half of palette row 0, so the glass shows the grey
+// view behind it (render.c gives it to texmap/tmapfx.c and to the GPU
+// renderer). -origfx clears it.
+int Dtu_fix_dim_glass = 1;
 static ubyte Texture_glass[MAX_TEXTURES];
 
 int texmerge_texture_is_glass(int t)
@@ -549,7 +562,7 @@ void texmerge_mark_wall_effects(void)
 	int i, j;
 
 	if (FindArg("-origfx"))
-		Dtu_fix_wall_effects = Dtu_fix_solid_effects = Dtu_fix_glass_windows = 0;
+		Dtu_fix_wall_effects = Dtu_fix_solid_effects = Dtu_fix_glass_windows = Dtu_fix_dim_glass = 0;
 	for (i=0; i<NumTextures; i++) {
 		Texture_glass[i] = (ubyte) bitmap_has_red_effect(&GameBitmaps[Textures[i].index]);
 		mark_wall_bitmap(&GameBitmaps[Textures[i].index]);
