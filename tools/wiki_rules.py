@@ -799,6 +799,12 @@ FIXES = [
      "fight you open doors, a blow or a missile stops at a wall or a closed door, melee creatures walk up "
      "and attack at once, and a creature that would turn hostile after a talk joins the fight of its group "
      "([[Monster-Behavior]]). In 1.3 a melee creature notices you through a closed door."),
+    ("Dtu_invis_rules (Invisibility rules)", "-originvis, -origcombat or -noimprovements", "A hostile action "
+     "(an attack, a spell missile, a spell on a creature) ends Invisibility and the Potion of Invisibility. The "
+     "Cloak of Invisibility makes you visible for one minute, then invisible again. Improved Invisibility and "
+     "the Chameleon Cloak become weak for one minute: creatures see you, but those that do not see invisible "
+     "creatures have -4 to hit you and you have +4 to saves against them. One timer for all of them; a new "
+     "cast or a potion ends it. In 1.3 a worn cloak makes you invisible again on the next frame."),
     ("Dtu_caster_ai (Caster AI)", "-origcasterai, -origobj or -noimprovements", "Each kind of caster has "
      "its own spells, protects itself when it notices you, keeps its distance and casts each round; new "
      "spells Mirror Image, Minor Globe of Invulnerability, Spiritual Hammer, Flame Strike and Mind Blast "

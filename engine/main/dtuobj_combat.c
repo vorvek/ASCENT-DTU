@@ -72,6 +72,7 @@
 #include "dtudragon.h"
 #include "dtuobj_int.h"
 #include "dtugear.h"		// ASCENT: the new gear
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 
 static void player_dies(object *player,object *attacker);
 
@@ -151,6 +152,13 @@ int dtu_hit_test_vs(object *target,object *attacker,int roll,int thac0,int *ac_o
 		if (robot_attacker && dtu_thief_hidden_from(attacker)) {
 			roll -= 4;
 			dtu_xp_hit_mod(-4,LN("hidden"));
+		}
+		// ASCENT: the weak invisibility of the invisibility rules
+		// (dtuinvis.h): armor class 4 better against a creature that does
+		// not see invisible creatures
+		else if (robot_attacker && dtu_invis_weak_vs(attacker)) {
+			roll -= DTU_INVIS_WEAK_BONUS;
+			dtu_xp_hit_mod(-DTU_INVIS_WEAK_BONUS,LN("weak invisibility"));
 		}
 	}
 	else {

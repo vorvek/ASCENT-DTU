@@ -97,6 +97,10 @@ int dtu_thief_backstab_check(object *target, int weapon);
 // 1 if the creature does not see the player: invisible or Hide In Shadows
 // (0x165C4 with 0x165F9).
 int dtu_thief_hidden_from(object *creature);
+
+// 1 if the type of the creature sees an invisible player: the flag blind,
+// or iq 130 and level 10 or more (0x165C4)
+int dtu_thief_sees_invisible(object *creature);
 // 1 if the creature does not notice the player because of Move Silently
 // (0x13D8E, 0x142BF: the player is behind the creature).
 int dtu_thief_unnoticed_by(object *creature);

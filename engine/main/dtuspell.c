@@ -49,6 +49,7 @@
 #include "dtuxp.h"		// ASCENT: the cause of a kill in the session log
 #include "dtuhold.h"		// ASCENT: Dtu_fix_player_hold
 #include "dtugear.h"		// ASCENT: the Rod of Spellbreaking of the new gear
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 #include "dtudisp.h"		// ASCENT: the message box (box_line)
 #include "dtulog.h"		// ASCENT: the session log of the casts at the player
 
@@ -1528,7 +1529,7 @@ void dtu_spell_test_save_fail(int on)
 
 int dtu_spell_save_from(object *obj,int cat,object *source)
 {
-	int need = 20, roll = rand() % 20 + 1, level, resist = 0, evil = 0;
+	int need = 20, roll = rand() % 20 + 1, level, resist = 0, evil = 0, weak = 0;
 
 	if (Priest_force_save >= 0)
 		return Priest_force_save;
@@ -1579,19 +1580,24 @@ int dtu_spell_save_from(object *obj,int cat,object *source)
 	// ASCENT: Dtu_caster_ai: the same for a creature against the player
 	else if (source && source->type == OBJ_PLAYER && obj->type == OBJ_ROBOT && (obj->dtu.m_88 & DTU_FX_PROT_EVIL) && dtu_caster_ai())
 		need -= evil = PROT_EVIL_SAVE;
+	// ASCENT: the weak invisibility of the invisibility rules (dtuinvis.h):
+	// +4 against a creature that does not see invisible creatures
+	if (obj->type == OBJ_PLAYER && source && dtu_invis_weak_vs(source))
+		need -= weak = DTU_INVIS_WEAK_BONUS;
 	// ASCENT: the penalty of the attack (Mind Blast: -4, Save_mod)
 	if (Save_mod) {
 		need += Save_mod;
 		dtu_spell_log("save: the number is %d higher (the penalty of the attack)",Save_mod);
 	}
-	dtu_spell_log("save: obj %d %s, category %d: d20 %d against %d%s%s: %s",(int)(obj-Objects),target_name(obj),cat,roll,need,
+	dtu_spell_log("save: obj %d %s, category %d: d20 %d against %d%s%s%s: %s",(int)(obj-Objects),target_name(obj),cat,roll,need,
 		resist ? " (magic resistance, the number lowered by level / 3)" : "",evil ? " (Protection From Evil, 2 lower)" : "",
-		roll >= need ? "saved" : "failed");
+		weak ? " (weak invisibility, 4 lower)" : "",roll >= need ? "saved" : "failed");
 	// ASCENT: the verbose combat log (dtuxp.h). 1.3 has no roll for magic
 	// resistance: the flag lowers the save number, shown as a bonus
 	dtu_xp_save(roll,need,roll >= need);
 	dtu_xp_save_mod(resist,LN("magic resistance"));
 	dtu_xp_save_mod(evil,LN("Protection From Evil"));
+	dtu_xp_save_mod(weak,LN("weak invisibility"));
 	dtu_xp_save_mod(-Save_mod,LN("penalty"));
 	return roll >= need;
 }
@@ -3178,8 +3184,10 @@ static fix apply_spell_rules(int spell,object *target,object *caster,int L)
 	// (0xA6505 with 1, then 0x12AD9)
 	// ASCENT: Dtu_fix_haste_friends: a friend that Haste reaches stays a friend
 	if (target->type == OBJ_ROBOT && !self && caster && caster->type == OBJ_PLAYER && !(spell == 21 && Dtu_fix_haste_friends)
-			&& !dtu_spell_peace(spell,target,caster))		// ASCENT: Dtu_fix_dispel_peace
+			&& !dtu_spell_peace(spell,target,caster)) {		// ASCENT: Dtu_fix_dispel_peace
 		dtu_creature_wake(target,1);
+		dtu_invis_hostile("a spell on a creature");		// ASCENT: the invisibility rules (dtuinvis.h)
+	}
 
 	dtu_spell_log("spell: '%s' (%d) level %d on obj %d %s (level %d)",spell_name(spell),spell,L,(int)(target-Objects),target_name(target),T);
 
@@ -3567,8 +3575,23 @@ static fix apply_spell_rules(int spell,object *target,object *caster,int L)
 			}
 			break;
 		case 24:		// Improved Invisibility: L+4 rounds
-			if (fx_set(target,rule_fx,dur = spell_time(24,L,ROLL)))
+			// ASCENT: the invisibility rules (dtuinvis.h): a new cast on the
+			// player makes the invisibility full again, and a cast over the
+			// spell gives it the new time (not over the Chameleon Cloak, which
+			// has no end)
+			if (target->type == OBJ_PLAYER && dtu_invis_rules() && (target->dtu.m_88 & rule_fx)) {
+				dur = spell_time(24,L,ROLL);
+				if (target->dtu.m_c8[0] != DTU_FX_NO_END)
+					target->dtu.m_c8[0] = GameTime + dur;
+				dtu_invis_renew();
 				say_effect(self,"%s %s invisible for %d minutes.",V_ARE,"Improved Invisibility cast on %s by %s for %d minutes.",MINUTES(dur));
+				break;
+			}
+			if (fx_set(target,rule_fx,dur = spell_time(24,L,ROLL))) {
+				if (target->type == OBJ_PLAYER)
+					dtu_invis_renew();
+				say_effect(self,"%s %s invisible for %d minutes.",V_ARE,"Improved Invisibility cast on %s by %s for %d minutes.",MINUTES(dur));
+			}
 			break;
 		case 25:		// Infravision: humans only, 2 hours and 1 hour for each level
 			if (target->type == OBJ_PLAYER && Dtu_char.pa.race != DTU_RACE_HUMAN)
@@ -3582,10 +3605,20 @@ static fix apply_spell_rules(int spell,object *target,object *caster,int L)
 			}
 			break;
 		case 26:		// Invisibility: until an attack
-			if (target->dtu.m_88 & (DTU_FX_IMP_INVIS|rule_fx))
+			if (target->dtu.m_88 & (DTU_FX_IMP_INVIS|rule_fx)) {
+				// ASCENT: the invisibility rules (dtuinvis.h): a new cast on
+				// the player makes the invisibility full again
+				if (target->type == OBJ_PLAYER && dtu_invis_rules()) {
+					dtu_invis_renew();
+					say_effect(self,"%s %s invisible.",V_ARE,"Invisibility cast on %s by %s.",0);
+				}
 				break;
-			if (fx_set(target,rule_fx,spell_time(26,L,ROLL)))
+			}
+			if (fx_set(target,rule_fx,spell_time(26,L,ROLL))) {
+				if (target->type == OBJ_PLAYER)
+					dtu_invis_renew();
 				say_effect(self,"%s %s invisible.",V_ARE,"Invisibility cast on %s by %s.",0);
+			}
 			break;
 		case 27:		// Jump: 1d3 + L rounds
 			if (fx_set(target,rule_fx,spell_time(27,L,ROLL)))
@@ -4529,8 +4562,11 @@ static void cast_now(int spell,int source)
 	}
 
 	if (spell == 4 && Dtu_fix_burning_hands) {
-		// Casting a missile ends Invisibility (0x5705B); so does the cone
-		if (player->dtu.m_88 & DTU_FX_INVISIBLE)
+		// Casting a missile ends Invisibility (0x5705B); so does the cone.
+		// ASCENT: the invisibility rules (dtuinvis.h) in place of the 1.3 end
+		if (dtu_invis_rules())
+			dtu_invis_hostile("Burning Hands");
+		else if (player->dtu.m_88 & DTU_FX_INVISIBLE)
 			fx_end(player,17);
 		burning_hands_cone(player,L,NULL);
 		return;
@@ -4551,8 +4587,11 @@ static void player_missiles(int spell,int template_w,int L,int homing)
 	fix speed = spell_fix(spell,"speed",i2f(100));
 	vms_vector dir, pos;
 
-	// Casting a missile ends Invisibility (0x5705B)
-	if (player->dtu.m_88 & DTU_FX_INVISIBLE)
+	// Casting a missile ends Invisibility (0x5705B). ASCENT: the
+	// invisibility rules (dtuinvis.h) in place of the 1.3 end
+	if (dtu_invis_rules())
+		dtu_invis_hostile("a spell missile");
+	else if (player->dtu.m_88 & DTU_FX_INVISIBLE)
 		fx_end(player,17);
 	if (spell == 6)
 		color_spray_begin(player);		// ASCENT: Dtu_fix_color_spray

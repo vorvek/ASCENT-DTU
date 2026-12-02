@@ -4026,3 +4026,43 @@ tr: Actualizado: %s.
 id: port.everything_is_up_to_date
 en: Everything is up to date.
 tr: Todo está actualizado.
+
+id: port.invisibility_rules
+en: Invisibility rules
+tr: Reglas de invisibilidad
+
+id: port.weak_invisibility
+en: weak invisibility
+tr: invisibilidad débil
+
+id: port.s_invisible
+en: %s: invisible.
+tr: %s: invisible.
+
+id: port.s_hostile_action_invisibility_lost
+en: %s: hostile action! Invisibility lost.
+tr: %s: ¡acción hostil! Se pierde la invisibilidad.
+
+id: port.s_hostile_action_invisibility_lost_for_o
+en: %s: hostile action! Invisibility lost for one minute.
+tr: %s: ¡acción hostil! Se pierde la invisibilidad durante un minuto.
+
+id: port.s_hostile_action_weak_invisibility_4_ac_
+en: %s: hostile action! Weak invisibility (-4 AC, +4 to saves) for one minute.
+tr: %s: ¡acción hostil! Invisibilidad débil (-4 CA, +4 a salvaciones) durante un minuto.
+
+id: port.creatures_do_not_see_you_a_hostile_actio
+en: Creatures do not see you. A hostile action makes it weak for one minute: they see you, but those that do not see invisible creatures have -4 to hit you, and you have +4 to saving throws against them.
+tr: Las criaturas no te ven. Una acción hostil la debilita durante un minuto: te ven, pero las que no ven criaturas invisibles tienen -4 para golpearte, y tú tienes +4 a las tiradas de salvación contra ellas.
+
+id: port.creatures_do_not_see_you_a_hostile_actio_2
+en: Creatures do not see you. A hostile action makes you visible for one minute.
+tr: Las criaturas no te ven. Una acción hostil te hace visible durante un minuto.
+
+id: port.creatures_do_not_see_you_until_a_hostile
+en: Creatures do not see you until a hostile action: an attack, or a spell on a creature.
+tr: Las criaturas no te ven hasta que realizas una acción hostil: un ataque o un conjuro sobre una criatura.
+
+id: port.until_a_hostile_action
+en: Until a hostile action
+tr: Hasta una acción hostil

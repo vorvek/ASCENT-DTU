@@ -31,6 +31,7 @@ int Dtu_improved_jump = 1;
 int Dtu_crouch = 1;
 int Dtu_improved_ai = 1;
 int Dtu_caster_ai = 1;
+int Dtu_invis_rules = 1;		// ASCENT: dtuinvis.h
 int Dtu_render_scale = 3;
 int Dtu_improved_occlusion = 1;
 int Dtu_improved_body = 1;

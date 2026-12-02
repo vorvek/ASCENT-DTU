@@ -61,6 +61,7 @@
 	X("MissSound",           Dtu_miss_sound,           1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Miss sound")) \
 	X("RulebookItems",       Dtu_rulebook_items,       0, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Rulebook items")) \
 	X("MaxHpOnLevelUp",      Dtu_max_hp_level_up,      0, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Maximum HP on level up")) \
+	X("InvisibilityRules",   Dtu_invis_rules,          1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Invisibility rules")) \
 	X("VerboseCombatLog",    Dtu_verbose_combat,       0, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Verbose combat log")) \
 	H(DTU_MENU_IMPR, LN("Restored and new content")) \
 	X("RestoredDragon",      Dtu_restored_dragon,      1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("The dragon Tamaramagil")) \

@@ -500,6 +500,9 @@ int dtu_char_class_xp(int k, int *cls, int *level, int *xp, int *next);
 // The log of the option -charlog FILE.
 void dtu_char_log(char *format, ...);
 
+// ASCENT: the armor id of the item in the cloak place, -1 for none
+int dtu_char_cloak_id(void);
+
 //------------------------------------------------------------------------
 // Items, potions, choices (docs/re/combat.md B6)
 

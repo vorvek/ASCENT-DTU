@@ -37,6 +37,7 @@
 #include "dtuspell.h"
 #include "dtutrig.h"
 #include "dtuthief.h"
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 #include "args.h"
 #include "dtufile.h"		// ASCENT: dtu_log()
 #include "dtucombat.h"		// ASCENT: dtu_combat_view_state (Dtu_fix_climb_weapon)
@@ -1014,19 +1015,29 @@ void dtu_thief_frame(void)
 // level 10 or more see the player.
 int dtu_thief_hidden_from(object *c)
 {
+	if (!c || c->type != OBJ_ROBOT || c->id >= N_robot_types)
+		return 0;
+	// ASCENT: dtu_invis_player_hidden: the bits, and with the invisibility
+	// rules (dtuinvis.h) no hostile action in the last minute
+	if (!(Dtu_thief_bits & DTU_TS_HIDDEN) && !dtu_invis_player_hidden())
+		return 0;
+	if (c->dtu.m_88 & DTU_FX_BLIND)
+		return 0;
+	return !dtu_thief_sees_invisible(c);
+}
+
+// The type of the creature sees the invisible player (0x165C4): the flag
+// blind, or iq 130 and level (0xAE3BB) 10 or more
+int dtu_thief_sees_invisible(object *c)
+{
 	int level;
-	object *p = ConsoleObject;
 
 	if (!c || c->type != OBJ_ROBOT || c->id >= N_robot_types)
 		return 0;
-	if (!(Dtu_thief_bits & DTU_TS_HIDDEN) && !(p && (p->dtu.m_88 & (DTU_FX_IMP_INVIS|DTU_FX_INVISIBLE))))
-		return 0;
-	if ((Monster_info[c->id].flags & MONSTER_F_BLIND) || (c->dtu.m_88 & DTU_FX_BLIND))
-		return 0;
+	if (Monster_info[c->id].flags & MONSTER_F_BLIND)
+		return 1;
 	level = Monster_info[c->id].max_hit_points / 8;
-	if (Monster_info[c->id].iq >= 130 && level >= 10)
-		return 0;
-	return 1;
+	return Monster_info[c->id].iq >= 130 && level >= 10;
 }
 
 // 0x142BF: the player is behind the creature and moves silently

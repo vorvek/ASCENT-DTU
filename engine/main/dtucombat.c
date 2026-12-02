@@ -48,6 +48,7 @@
 #include "dtugear.h"		// ASCENT: the Dagger of Venom
 #include "dtuopts.h"
 #include "dtuthief.h"
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 #include "text.h"
 #include "key.h"
 #include "dtuscroll.h"		// ASCENT: the scroll text screen skips the animation
@@ -1196,7 +1197,10 @@ static void start_attack(void)
 		Smack = 0;
 		View_goal = DAS_ATTACK;
 	}
-	if (ConsoleObject->dtu.m_88 & DTU_FX_INVISIBLE) {
+	// ASCENT: the invisibility rules (dtuinvis.h) in place of the 1.3 end
+	if (dtu_invis_rules())
+		dtu_invis_hostile("a weapon attack");
+	else if (ConsoleObject->dtu.m_88 & DTU_FX_INVISIBLE) {
 		ConsoleObject->dtu.m_88 &= ~DTU_FX_INVISIBLE;
 		ConsoleObject->dtu.m_c8[0] = 0;
 	}

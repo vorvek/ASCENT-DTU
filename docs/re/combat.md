@@ -1503,6 +1503,57 @@ the doubling repeats with each change of the equipment (a defect). The
 `pc_spell=`, `set_strength=` and similar keywords of the lines are not read
 by this code; the numbers above are.
 
+### Invisibility rules (ASCENT, not in 1.3)
+
+What 1.3 does (checked in the decompilation, 2026-12-02): a weapon attack
+(0x44300, item type 5) and a spell missile of the player (0x56FF6) set the
+shared timer +0xC8 to 0 when bit 17 is on. They do not clear a bit. The next
+0x9002C sees the timer past, clears bits 16 and 17, shows "Invisibility
+expired.", plays sound 161 and calls 0xAFB55, which sets the counter
+0x1458B4 to 0 and calls 0xB08A8: a worn cloak 44 or 46 sets its bit again
+with 0x3FFFFFFF. A worn cloak keeps the player invisible through a fight,
+with one frame of sight per attack. Improved Invisibility (bit 16 alone) is
+not ended by attacks. 0x165C4 hides the player from a creature unless its
+type is `blind` or it has iq above 129 and level (0xAE3BB: hit points >> 3,
+1 to 18) above 9.
+
+The port (`Dtu_invis_rules`, the menu line "Invisibility rules",
+`engine/main/dtuinvis.c`; a decision of the user of 2026-12-02; off with
+`-originvis`, `-origcombat` or `-noimprovements`), for the player only:
+
+| Source | After a hostile action |
+|---|---|
+| Invisibility (spell 26), Potion of Invisibility (misc 83) | ends |
+| Cloak of Invisibility (armor 46) | visible for one minute, then invisible again |
+| Improved Invisibility (spell 24), Chameleon Cloak (armor 44) | weak invisibility for one minute, then full |
+
+- A hostile action: a weapon attack (the accepted attack request), a spell
+  missile, Burning Hands, a spell of the player on a creature that wakes it
+  as hostile (the call of `dtu_creature_wake(target, 1)` in the spell
+  function).
+- Weak invisibility: the creatures see the player (0x165C4 is false), but a
+  creature whose type does not see invisible creatures has -4 to hit the
+  player (`dtu_hit_test_vs`, armor class 4 better) and the player has +4 to
+  the saving throws against it (`dtu_spell_save_from` with the creature as
+  the source).
+- One timer for all sources: each hostile action starts the minute again.
+  A change of the cloak keeps it. A cast of spell 24 or 26 on the player and
+  a Potion of Invisibility end it; a cast of 24 over Improved Invisibility
+  gives the spell its new time (over the Chameleon Cloak the timer stays
+  0x3FFFFFFF), and a potion over Improved Invisibility does not change the
+  shared timer.
+- The save: the seconds left (1 to 60, 0 for none) at player record offset
+  0x47. 1.3 writes the end time of a spell in the hand there (0x43A5A,
+  `energy` of the player record) and has no reader of it. A value outside 1
+  to 60 (a save of 1.3) reads as 0.
+- The messages: "NAME: invisible." when a cloak is put on and when the
+  minute ends; "NAME: hostile action! Invisibility lost for one minute."
+  (Cloak of Invisibility), "NAME: hostile action! Weak invisibility (-4 AC,
+  +4 to saves) for one minute." (Chameleon Cloak, Improved Invisibility),
+  "Invisibility: hostile action! Invisibility lost." (the spell, the potion).
+- The creatures keep the rules of 1.3.
+- Test: `tools/check_invis.py` (ctest `check_invis`).
+
 0x396B2(force), the potion timers: called each frame with 0 (0x438C4 in the
 frame 0x435A6, 0x43A51), with 1 by Dispel Magic and the Potion of Anti-Magic
 (0x38B07). A timer ends when GameTime is above it or with force:

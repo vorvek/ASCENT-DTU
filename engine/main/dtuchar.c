@@ -59,6 +59,7 @@
 #include "dtufe.h"		// ASCENT: the class mask of the front end (Dtu_fix_level_thief)
 #include "dtuhold.h"		// ASCENT: Dtu_fix_player_hold
 #include "dtugear.h"		// ASCENT: the new gear
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 
 #define DTU_WEAK __attribute__((weak))
 
@@ -622,6 +623,11 @@ static int armor_id(dtu_item_ref ref)
 	return (e && e->type == OBJ_ARMOR) ? e->id : -1;
 }
 
+int dtu_char_cloak_id(void)
+{
+	return armor_id(Dtu_char.slot[DTU_SLOT_CLOAK]);
+}
+
 // ASCENT: the item bits (Worn_fx) of one item in one slot (0xAFB55 with
 // the jump tables 0xAFAE5, 0xAFAF5, 0xAFB25); slot DTU_N_SLOTS is the hand.
 // worn_item_bits and the description window (dtu_char_item_fx) use it.
@@ -751,6 +757,11 @@ static void worn_effects(void)
 			dtu_spell_clear_effect(p, Worn_fx[i]);
 	if (bits != Worn_bits)
 		dtu_char_log("worn items: effect bits 0x%04x (were 0x%04x)", bits, Worn_bits);
+	// ASCENT: the invisibility rules (dtuinvis.h): a cloak that is put on
+	// says so. Item bits 12 and 13: the Chameleon Cloak and the Cloak of
+	// Invisibility.
+	if ((bits & ~Worn_bits) & ((1 << 12) | (1 << 13)))
+		dtu_invis_cloak_on(dtu_char_cloak_id());
 	Worn_bits = bits;
 	// 0xB08A8: the effects of the worn items, with no end. Infravision only
 	// for a human (0xB0968).
@@ -2510,7 +2521,11 @@ static int use_misc(dtu_inv_item *e)
 			HUD_init_message("%s", game_text(968, "You have infravision for some time."));		// ASCENT: 0x391A7, TEX 968
 			break;
 		case 0x53:		// the second "Potion of Agility": Invisibility for 30 to 60 rounds
-			effect_on_player(u->fx, use_time(u));
+			// ASCENT: the invisibility rules (dtuinvis.h): the invisibility is
+			// full again. Improved Invisibility keeps the shared timer +0xC8.
+			if (!(dtu_invis_rules() && ConsoleObject && (ConsoleObject->dtu.m_88 & DTU_FX_IMP_INVIS)))
+				effect_on_player(u->fx, use_time(u));
+			dtu_invis_renew();
 			spell_vclip(26);
 			HUD_init_message("%s", game_text(969, "You are invisible for now."));		// ASCENT: 0x3923E, TEX 969
 			break;
@@ -3636,6 +3651,7 @@ static void clear_character(void)
 	memset(&Dtu_char, 0, sizeof(Dtu_char));
 	Have_loaded_record = 0;
 	memset(&Potion, 0, sizeof(Potion));		// ASCENT: no potion of the game before a load
+	dtu_invis_reset();		// ASCENT: dtuinvis.h
 	Last_hot_key = -1;
 	Dtu_char.current.n = -1;
 	for (i = 0; i < DTU_N_HOT_KEYS; i++) { Dtu_char.hot_key[i].list = 0; Dtu_char.hot_key[i].n = -1; }
@@ -3794,6 +3810,8 @@ int dtu_char_load_save(char *filename)
 	Dtu_char.portrait = get_s32(p + DTU_P_PORTRAIT);
 	Dtu_char.pa.hit_points = get_s32(p + DTU_P_HIT_POINTS) >> 16;
 	Potion.gem_uses = p[DTU_P_GEM_USES];
+	// ASCENT: the minute of the invisibility rules (dtuinvis.h), seconds left
+	dtu_invis_from_record(get_s32(p + DTU_P_INVIS_EXPOSED));
 	// ASCENT: 0xBA911: the four potion timers of the save are seconds left.
 	// The level start makes them end times (potion_timers_from_save).
 	for (i = 0; i < 4; i++) {
@@ -3953,6 +3971,9 @@ void dtu_char_pack(ubyte *record)
 
 	record[DTU_P_THAC0] = Dtu_char.thac0;
 	record[DTU_P_GEM_USES] = (ubyte) Potion.gem_uses;
+	// ASCENT: the minute of the invisibility rules (dtuinvis.h), seconds
+	// left. 1.3 writes the end of a spell in the hand here and never reads it.
+	put_s32(record + DTU_P_INVIS_EXPOSED, dtu_invis_record_seconds());
 	// ASCENT: 0xBA87E: the four potion timers as whole seconds left, 0 for
 	// none or past
 	{
@@ -4794,6 +4815,9 @@ static void run_command(char *cmd, char *value)
 		dtu_char_log("test: weapon %d missile obj %d from obj %d at the player", a, o, b);
 	}
 	else if (!strcmp(cmd, "gametime"))	GameTime = i2f(a);		// ASCENT: test: gametime=S, the game time (Dtu_fix_time_wrap)
+	else if (!strcmp(cmd, "invis"))		// ASCENT: test: the state of the invisibility rules (dtuinvis.h, tools/check_invis.py)
+		dtu_char_log("invis: bits 0x%x hidden %d weak %d exposed %d cloak %d", (unsigned) (ConsoleObject->dtu.m_88 & (DTU_FX_IMP_INVIS|DTU_FX_INVISIBLE)),
+			dtu_invis_player_hidden(), dtu_invis_player_weak(), dtu_invis_record_seconds(), dtu_char_cloak_id());
 	else if (!strcmp(cmd, "fxstate")) {		// ASCENT: test: the effect bits of the player
 		dtu_char_log("fx: bits 0x%08x, game time %.1f", (unsigned) ConsoleObject->dtu.m_88, f2fl(GameTime));
 		dtu_spell_log_timers(ConsoleObject);
@@ -4919,6 +4943,7 @@ void dtu_char_level_start(void)
 	if (Dtu_char.pa.hit_points < 1)
 		Dtu_char.pa.hit_points = Dtu_char.pa.max_hit_points;
 	set_hit_points(Dtu_char.pa.hit_points);
+	dtu_invis_level_start();		// ASCENT: the minute of the invisibility rules from a save
 	// ASCENT: the potion timers of a loaded save (0xBA911: now + seconds)
 	{
 		fix *t[4];
@@ -5175,6 +5200,7 @@ void dtu_char_frame(void)
 	dtu_char_potions_end(0);		// 0x396B2 from the frame 0x435A6
 	regen_frame();				// ASCENT: the Ring of Regeneration (dtugear.h)
 	dtu_gear_displace_frame();	// ASCENT: the Cloak of Displacement (dtugear.h)
+	dtu_invis_frame();			// ASCENT: the invisibility rules (dtuinvis.h)
 	dtu_gear_poison_frame();		// ASCENT: the Dagger of Venom (dtugear.h)
 	if (Gear_lost)
 		gear_lost_effects();		// ASCENT: dtugear.h

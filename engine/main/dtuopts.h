@@ -82,6 +82,14 @@ extern int Dtu_improved_ai;
 // - The drow priestesses use their model with a weapon.
 extern int Dtu_caster_ai;
 
+// "Invisibility rules" (dtuinvis.h, a decision of the user of 2026-12-02):
+// a hostile action breaks the invisibility of the player, the Cloak of
+// Invisibility waits one minute, and Improved Invisibility and the
+// Chameleon Cloak become weak for one minute. Off (and with the options
+// -originvis, -origcombat and -noimprovements): the rules of 1.3, where a
+// worn cloak makes the player invisible again on the next frame.
+extern int Dtu_invis_rules;
+
 // The 3D view is rendered at this multiple of the original view size,
 // from 1 to 6. The interface is not scaled by it. Default 3. ASCENT: 0 is
 // "x1/2": half the shown size in each direction (320x240 for the full

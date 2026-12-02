@@ -50,6 +50,7 @@
 #include "dtugear.h"		// ASCENT: the Pearls of Power of the class gear
 #include "dtuhold.h"		// ASCENT: the Potion of Freedom and a hold
 #include "dtugear.h"		// ASCENT: the Rod of Spellbreaking
+#include "dtuinvis.h"		// ASCENT: the invisibility rules
 
 #define TEXT_MAX	2048
 
@@ -319,6 +320,9 @@ static void shield_lines(int ac, int ac_missile);
 // render.c and dtuobj_item.c (Detect Magic), physics.c and controls.c (Feather
 // Fall, Fly, Jump, Levitate), dtuspell.c (Free Action, Haste, the casts),
 // dtuthief.c (Spider Climb, Find Traps), dtudisp.c (Infravision).
+// ASCENT: 1 while fx_explain describes a worn item (the invisibility rules)
+static int Explain_worn;
+
 static void fx_explain(int mask)
 {
 	static const short mind[5] = { 7, 14, 22, 44, 46 };
@@ -345,9 +349,15 @@ static void fx_explain(int mask)
 			LT("You move twice as fast; a melee attack comes once each 1.5 swing times."));
 	if (mask & DTU_FX_INFRAVISION)
 		line(LT("Lets you turn on infravision. Only a human needs it: the other races have it."));
-	if (mask & DTU_FX_IMP_INVIS)
+	// ASCENT: the invisibility rules (dtuinvis.h)
+	if ((mask & DTU_FX_IMP_INVIS) && dtu_invis_rules())
+		line(LT("Creatures do not see you. A hostile action makes it weak for one minute: they see you, but those that do not see invisible creatures have -4 to hit you, and you have +4 to saving throws against them."));
+	else if (mask & DTU_FX_IMP_INVIS)
 		line(LT("Creatures do not see you, even while you attack."));
-	if (mask & DTU_FX_INVISIBLE)
+	if ((mask & DTU_FX_INVISIBLE) && dtu_invis_rules())
+		line(Explain_worn ? LT("Creatures do not see you. A hostile action makes you visible for one minute.")
+			: LT("Creatures do not see you until a hostile action: an attack, or a spell on a creature."));
+	else if (mask & DTU_FX_INVISIBLE)
 		line(LT("Creatures do not see you until you make a weapon attack or cast a spell missile."));
 	if (mask & DTU_FX_INVULNERABLE)
 		line(LT("Creatures below level 4 and weapons that are not magic cannot hurt you, spells deal you no damage, and your armor class is 2 better."));
@@ -389,8 +399,11 @@ static void fx_line(int type, int id, int hand)
 		line(hand ? LT("In the hand: %s.") : LT("While worn: %s."), fx_names(buf, sizeof(buf), fx));
 	// ASCENT: what the effects do, for an item with one or two (a longer
 	// list would not fit in the window)
-	if (fx && fx_count(fx) <= 2)
+	if (fx && fx_count(fx) <= 2) {
+		Explain_worn = !hand;
 		fx_explain(fx);
+		Explain_worn = 0;
+	}
 	// the armor class of the effects Armor, Magical Vestment and Shield
 	if (fx & DTU_FX_SHIELD)
 		shield_lines(dtu_spell_fx_ac(fx), dtu_spell_fx_ac_vs(fx, 1));
@@ -940,7 +953,7 @@ int dtu_desc_spell_text(int spell, int L, char *out, int size)
 	else if (f.kind == DTU_SK_RARY)
 		strcpy(a, Dtu_fix_rary_manual ? LT("Until the next rest") : LT("Until Dispel Magic"));
 	else if (f.time_hi < 0 && f.fx == DTU_FX_INVISIBLE)
-		strcpy(a, LT("Until you attack"));
+		strcpy(a, dtu_invis_rules() ? LT("Until a hostile action") : LT("Until you attack"));		// ASCENT: dtuinvis.h
 	else if (f.time_hi < 0)
 		strcpy(a, LT("No end"));
 	else if (f.time_hi == 0)
