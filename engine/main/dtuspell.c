@@ -104,6 +104,7 @@ static int Hold_undead_count = 0;
 static int Hold_undead_hd = 0;
 int Dtu_fix_haste_friends = 1;		// ASCENT: dtuspell.h
 int Dtu_fix_dispel_peace = 1;		// ASCENT: dtuspell.h
+int Dtu_fix_dispel_self = 1;		// ASCENT: dtuspell.h
 int Dtu_fix_hold_undead_hd = 1;
 int Dtu_fix_haste_count = 1;
 
@@ -4018,6 +4019,13 @@ int dtu_spell_area(int spell,vms_vector *pos,int segnum,object *caster,int level
 			continue;
 		if (spell == 6 && o != caster && !color_spray_reaches(o,caster,level))
 			continue;
+		// ASCENT: Dtu_fix_dispel_self: the Dispel Magic of the player spares
+		// the player in its area (a creature's own Dispel Magic still ends
+		// its effects: 1.3 casts it to end its own ailments)
+		if (Dtu_fix_dispel_self && (spell == 13 || spell == 55) && o == caster && o == ConsoleObject) {
+			dtu_spell_log("spell: the Dispel Magic of the player spares the player (Dtu_fix_dispel_self)");
+			continue;
+		}
 		Area_depth++;		// ASCENT: Mirror Image does not fool an area
 		apply_spell(spell,o,caster,level);
 		Area_depth--;
