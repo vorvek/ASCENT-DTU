@@ -2426,12 +2426,8 @@ static int slot_menu_nm(int save, char desc[10][24])
 			slot[i].type = NM_TYPE_TEXT;
 		slot[i].text = desc[i];
 	}
-	// ASCENT: the box of newmenu was no higher than 200 pixels (Descent 1).
-	// The load menu, with its four empty lines, needs about 209, so its
-	// last slot was cut off and the list scrolled. The newmenu_do3 of 1.3
-	// (0x63FB2) has no limit. The box may now be as high as the stone
-	// picture of the box (640 x 400 in high resolution).
-	Newmenu_max_h = Dtu_hires ? 400 : 200;
+	// ASCENT: the load menu, with its four empty lines, is 209 pixels
+	// high; nm_max_h of newmenu.c lets the box of a game be that high
 	if (save)
 		choice = newmenu_do(NULL, fe_text(796), 10, m, NULL);
 	else if (!n_valid) {
@@ -2445,7 +2441,6 @@ static int slot_menu_nm(int save, char desc[10][24])
 		choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
 		choice = choice > 0 ? choice - 1 : -1;
 	}
-	Newmenu_max_h = 0;
 	return choice;
 }
 
