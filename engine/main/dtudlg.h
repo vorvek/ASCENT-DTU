@@ -39,6 +39,14 @@ void dtu_dlg_start_choice(void);
 // clears the texts and the replies (0xB23C6).
 int dtu_dlg_poll(void);
 
+// ASCENT: Dtu_fix_script_empty_say (dtuscript.c). 1 if the text area has a
+// text.
+int dtu_dlg_has_text(void);
+// ASCENT: Dtu_fix_script_empty_say. The text area is empty and the last
+// choice was Enter on a wait with no reply: the texts that the Enter
+// cleared come back. Returns 1 if they did.
+int dtu_dlg_restore_text(void);
+
 // ASCENT: Dtu_fix_script_wait (dtuscript.c). While statement EC waits with
 // the window open: returns 1 if a key or a click came, and then the key
 // buffer is empty, so no key of the wait goes on to the next choice.

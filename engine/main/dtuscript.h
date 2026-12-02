@@ -33,6 +33,11 @@ extern int Dtu_fix_script_run_mode;
 // gives them to the next choices, which pass their texts unseen).
 // -origscript clears it.
 extern int Dtu_fix_script_wait;
+// 1 (default): an empty SAY with replies shows again the texts that the
+// last Enter cleared, and an empty SAY with no reply and an empty window
+// does not wait (1.3 shows an empty text area or an empty window).
+// -origscript and -origemptysay clear it.
+extern int Dtu_fix_script_empty_say;
 // 1 (default): THIEF0 script 54 (Devlin) goes on to label 800 after "Good
 // work Mishad." as its other branches of the same result do (1.3: the run
 // ends and label 800 is never reached). -origscript clears it.

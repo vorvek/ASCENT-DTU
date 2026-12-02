@@ -64,6 +64,8 @@
 static int Dlg_open = 0;					// 0x145534
 static char Dlg_text[DLG_TEXT_SIZE];		// the texts, each with a kind byte in front
 static int Dlg_text_len = 0;
+static char Dlg_prev[DLG_TEXT_SIZE];		// ASCENT: the texts that Enter on a wait with no reply cleared
+static int Dlg_prev_len = 0;
 static char Dlg_reply[DLG_MAX_REPLIES][800];
 static int Dlg_n_replies = 0;			// 0x1465AC
 static int Dlg_waiting = 0;
@@ -215,6 +217,7 @@ void dtu_dlg_open(void)
 		dtu_display_select_mode(DTU_IM_MAIN);
 	Dlg_open = 1;
 	Dlg_text_len = 0;
+	Dlg_prev_len = 0;
 	Dlg_text[0] = 0;
 	Dlg_n_replies = 0;
 	Dlg_waiting = 0;
@@ -230,6 +233,7 @@ void dtu_dlg_close(void)
 	Dlg_open = 0;
 	Dlg_waiting = 0;
 	Dlg_text_len = 0;
+	Dlg_prev_len = 0;
 	Dlg_n_replies = 0;
 }
 
@@ -256,6 +260,23 @@ void dtu_dlg_add_text(const char *text, int narration)
 	Dlg_text[Dlg_text_len++] = 0;
 	if (Dtu_script_log)
 		printf("dlg: %s \"%s\"\n", narration ? "narration" : "speech", text);
+}
+
+int dtu_dlg_has_text(void)
+{
+	return Dlg_open && Dlg_text_len > 0;
+}
+
+int dtu_dlg_restore_text(void)
+{
+	if (!Dlg_open || Dlg_text_len > 0 || Dlg_prev_len <= 0)
+		return 0;
+	memcpy(Dlg_text, Dlg_prev, Dlg_prev_len);
+	Dlg_text_len = Dlg_prev_len;
+	Dlg_prev_len = 0;
+	if (Dtu_script_log)
+		printf("dlg: the texts of the last wait again\n");
+	return 1;
 }
 
 void dtu_dlg_add_reply(const char *text)
@@ -387,6 +408,12 @@ static int chosen(int result)
 {
 	if (Dtu_script_log)
 		printf("dlg: choice %d\n", result);
+	// ASCENT: Dtu_fix_script_empty_say (dtu_dlg_restore_text)
+	Dlg_prev_len = 0;
+	if (Dlg_n_replies == 0 && Dlg_text_len > 0) {
+		memcpy(Dlg_prev, Dlg_text, Dlg_text_len);
+		Dlg_prev_len = Dlg_text_len;
+	}
 	Dlg_text_len = 0;
 	Dlg_n_replies = 0;
 	Dlg_waiting = 0;

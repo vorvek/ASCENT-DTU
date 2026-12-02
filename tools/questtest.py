@@ -544,6 +544,22 @@ TESTS = [
     # IBBALAR: the use action on the altar of Cyric (object 2, scenery,
     # script 294). The altar stands under the center of segment 424 and is
     # solid (Dtu_improved_physics), so the player stands 10.0 away from it.
+    # FLAME script 320 (Lolth): three talks bring var to 2, the third plays
+    # FLAM1.MVE (sound 0xFFFF), and 0xA9A5B runs the script again after the
+    # movie: var 3, the walk to segment 483 and "So, you think you've won?".
+    T("flame_lolth_movie_rerun", "FLAME", "20:talk=36,150:talk=36,300:talk=36,880:obj=36",
+      [r"sound 65535 volume 0\s+script: FLAM1\.MVE: the script of obj 36 runs again\s+script: end of script 320 of obj 36\s+"
+       r"script: run script 320 of obj 36", r"teleport obj 0 to seg 483 facing 2[\s\S]*So, you think you've won\?",
+       r"f880 +obj 36: .* var 3 "], frames=900, extra=["-noattack"]),
+    # IBBALAR script 291 (Thashasa): the greeting waits for Enter, then an
+    # empty SAY has the replies (Dtu_fix_script_empty_say: the greeting again
+    # above them; -origemptysay: an empty text area, as 1.3).
+    T("ibbalar_thashasa_empty_say", "IBBALAR", "40:talkscript=291",
+      [r"Hail wanderer![^\n]*\s+dlg: choice 0\s+(dlg: reply \d\) [^\n]*\s+)+dlg: the texts of the last wait again\s+"
+       r"script: empty SAY: the texts of the last wait above the replies"], frames=150, dlg="1"),
+    T("ibbalar_thashasa_empty_say_orig", "IBBALAR", "40:talkscript=291",
+      [r"Hail wanderer![^\n]*\s+dlg: choice 0\s+dlg: reply 1\) "], reject=[r"the texts of the last wait"],
+      frames=150, dlg="1", extra=["-origemptysay"]),
     T("ibbalar_altar", "IBBALAR", "20:goseg=424,21:goobjh=2.10,60:aim=2,62:activate", [r"run script 294 of obj 2"],
       frames=120),
 

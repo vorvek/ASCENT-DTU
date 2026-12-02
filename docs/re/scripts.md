@@ -783,6 +783,28 @@ Settings (globals in dtuscript.c):
   the run with him at peace. Tests: questtest `beholder_xabash_who`,
   `beholder_xabash_who_orig`, `beholder_xabash_scroll`. `-origscript`
   clears it.
+- `Dtu_fix_script_empty_say` (1): the empty SAY (`CD 00 [replies] CE`).
+  GABE 1.3 has 177 of them in 54 scripts (`tools/script.py dis
+  GABE.RLH`): 103 wait after a NARRATE, the others are the head of a reply
+  list after "SAY text, WAIT_REPLY" (Thashasa, IBBALAR script 291, labels
+  999, 12 and others) or a pause with nothing before it (Shebru, IBBALAR
+  script 295 label 500 after `TELEPORT_SELF`; Lolth, FLAME script 320,
+  `var == 2` before FLAM1.MVE and the branch after it). Enter on a wait with
+  no reply clears the texts (0xB23C6), so 1.3 shows such a reply list under
+  an empty text area, and such a pause as an empty window with "Press
+  Enter..." (the "empty replies" that the user reported on 2026-12-02, in
+  English and Spanish alike: the strings are empty in the data, no text of
+  the catalog is missing). With the setting: an empty SAY with replies
+  shows again the texts that the last Enter cleared (`dtu_dlg_restore_text`,
+  only after a wait with no reply: after a reply the list stays as in
+  1.3), and an empty SAY with no reply into a window with no text does not
+  open the window and does not wait. No text is added. Saves of the user
+  2026-12-02 (slot 9 IBBALAR, slot 1 FLAME): `-chartest
+  "20:load=9,40:talkscript=291"` logs "the texts of the last wait above the
+  replies"; `talkscript=295` with `objflag=20.6` (the glass broken), replies
+  1, 1 (Ibbalar) logs "no wait" after `teleport NPC to seg 140`.
+  `-origscript` and `-origemptysay` clear it. Tests: questtest
+  `ibbalar_thashasa_empty_say`, `ibbalar_thashasa_empty_say_orig`.
 
 The records of the CD (gamedata/cd/DTU/GABE.RLH) and of the 1.3 install
 differ (`tools/script.py dis`, 2026-12-01): script 160 has 4405 bytes on

@@ -148,6 +148,18 @@ int Dtu_fix_mirt_points = 1;
 // are dropped. 0 (-origscript): the rule of the executable.
 int Dtu_fix_script_wait = 1;
 
+// ASCENT: an empty SAY (CD 00 [replies] CE) is a pause or the head of a
+// reply list in 177 places of GABE 1.3. Enter on a wait with no reply
+// clears the texts (0xB23C6), so after "SAY text, WAIT_REPLY" the next
+// "SAY empty" shows its replies under an empty text area (Thashasa, script
+// 291 label 12), and an empty SAY with no reply and no narration before it
+// shows an empty window that waits for Enter (Shebru, script 295 label 500;
+// Lolth, script 320 before and after FLAM1.MVE). 1 (default): an empty SAY
+// with replies shows again the texts that the last Enter cleared, and an
+// empty SAY with no reply and nothing in the window does not wait (and
+// does not open the window). 0 (-origscript, -origemptysay): as 1.3.
+int Dtu_fix_script_empty_say = 1;
+
 // ASCENT: THIEF0 script 54 (Devlin), label 300, the branch "resume obj 48
 // == 1" (0x142D): Mishad has killed the last goblins, Devlin says "Good
 // work Mishad." and sets VAR obj 6 = 13, and the run ends there. The other
@@ -357,6 +369,8 @@ void dtu_script_init(void)
 		Dtu_fix_script_run_mode = Dtu_fix_script_wait = Dtu_fix_script_devlin = Dtu_fix_script_names = 0;
 	if (FindArg("-origscript"))
 		Dtu_fix_script_daland = Dtu_fix_script_guard_key = Dtu_fix_script_xabash = 0;
+	if (FindArg("-origscript") || FindArg("-origemptysay"))
+		Dtu_fix_script_empty_say = 0;
 	// 0xA6467: "gabe.rlh", the fourth letter is the language. The port
 	// has the English text.
 	Gab_rlh = dtu_load_file("GABE.RLH", &Gab_rlh_size);
@@ -912,6 +926,7 @@ static int Warp_prison_now = 0;			// 1 while do_warp() runs that warp
 // ASCENT: what goes on after script 0x1FD (the talk of WEAPON 13) when it
 // had to wait: 1 the talk with an object (0xAC262), 2 a warp (0x59E9D)
 static int After_kind = 0, After_obj = -1, After_sig = 0;
+static int After_mode = 0;			// After_kind 3: the run mode
 static int After_level = -1, After_seg = -1, After_value = 0, After_prison = 0;
 
 // dtuobj.c: behavior 0x80 and AI mode 0 of a creature (0xAA61E)
@@ -2266,11 +2281,16 @@ static int sc_exec(sc_run *r)
 			}
 			exit_label(r);
 			return SC_DONE;
-		case 0xCD:								// 0xA8CBC
+		case 0xCD: {							// 0xA8CBC
+			int empty;
 			text(r, t);
-			if (!dtu_dlg_is_open())
+			// ASCENT: Dtu_fix_script_empty_say. An empty SAY into a window
+			// with no text: the window opens only when the SAY has replies.
+			empty = Dtu_fix_script_empty_say && !t[0] && !dtu_dlg_has_text();
+			if (!dtu_dlg_is_open() && !empty)
 				dtu_dlg_open();
-			dtu_dlg_add_text(t, 0);
+			if (!empty)
+				dtu_dlg_add_text(t, 0);
 			r->n_replies = 0;
 			while (1) {
 				if (at_end(r))
@@ -2290,11 +2310,19 @@ static int sc_exec(sc_run *r)
 					int lab = num(r);
 					text(r, t);
 					if (r->n_replies < SC_MAX_REPLIES) {
+						if (!dtu_dlg_is_open())
+							dtu_dlg_open();		// ASCENT: an empty SAY did not open it
 						r->reply_label[r->n_replies++] = lab;
 						dtu_dlg_add_reply(t);
 					}
 				}
 				else if (b == 0xCE) {				// 0xA7ADC
+					if (empty && r->n_replies == 0) {
+						slog("empty SAY with no reply and no text: no wait (Dtu_fix_script_empty_say)");
+						break;
+					}
+					if (empty && dtu_dlg_restore_text())
+						slog("empty SAY: the texts of the last wait above the replies (Dtu_fix_script_empty_say)");
 					dtu_dlg_start_choice();
 					r->pending_reply = 1;
 					return SC_WAIT;
@@ -2304,13 +2332,31 @@ static int sc_exec(sc_run *r)
 					return SC_DONE;
 				}
 			}
+			break;
+		}
 		case 0xD3: {
 			int snd = num(r), vol = num(r);
 			if (peek(r) == 0xD8) r->p++;
 			slog("sound %d volume %d", snd, vol);
 			if (snd == 0xFFFF) {
-				dtumovie_flame();		// ASCENT: 0xA9A5B, the movie FLAM1.MVE (dtumovie.c)
-				break;
+				// 0xA9A5B: the window closes, the movie FLAM1.MVE plays
+				// (dtumovie.c), then 0xAC055 runs the script of the object
+				// again, skipped movie or not (script 320, Lolth: VAR = 3
+				// comes before the sound, so the new run is the branch of
+				// the walk to the sword and "So, you think you've won?").
+				// ASCENT: the run ends here and the new run starts in the
+				// next frame (dtu_script_frame, After_kind 3).
+				object *o = run_obj(r);
+				dtu_dlg_close();
+				dtumovie_flame();
+				if (o) {
+					After_kind = 3;
+					After_obj = r->objnum;
+					After_sig = o->signature;
+					After_mode = r->mode;
+					slog("FLAM1.MVE: the script of obj %d runs again", r->objnum);
+				}
+				return SC_DONE;
 			}
 			sound(snd, vol);
 			break;
@@ -3042,7 +3088,12 @@ int dtu_script_frame(void)
 		int kind = After_kind;
 
 		After_kind = 0;
-		if (dtu_script_gflag(0xA0))
+		if (kind == 3) {
+			// ASCENT: 0xA9A5B after FLAM1.MVE: the script of the object again
+			object *o = obj_num(After_obj);
+			if (o && o->signature == After_sig && !obj_dead(After_obj))
+				dtu_script_run(o, After_mode);
+		} else if (dtu_script_gflag(0xA0))
 			slog("WEAPON 13: global flag 0xA0, the %s is dropped", kind == 1 ? "talk" : "warp");
 		else if (kind == 1) {
 			object *o = obj_num(After_obj);
