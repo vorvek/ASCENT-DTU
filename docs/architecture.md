@@ -175,12 +175,15 @@ Improvements settings of `dtuopts.h` (`Dtu_improved_physics`,
 `Dtu_improved_jump`, `Dtu_improved_ai`, `Dtu_caster_ai`, the GPU and upscale
 settings, and others). They are in `ascent.cfg`, the menus change them, and
 `-noimprovements` turns them all off. To add one, add the variable to
-`dtuopts.c` and `dtuopts.h` and a line to the table `Opts[]` of
-`dtuopts.c`.
+`dtuopts.h` (and its definition to the file of its system) and a line to
+the one table of the settings, `DTU_OPT_TABLE` of `dtuopts_table.h`: the
+key of `ascent.cfg`, the default, the range, the menu, the value names and
+the text. That table feeds the file (`dtuopts.c`), the Improvements and
+Graphics menus (`dtufe.c`) and the launcher (`installer/src/ascent_launcher.c`).
 
 Content that 1.3 does not have, or has in its data but not in its levels,
 is in the group "Restored and new content" of the Improvements menu
-(`Impr_switch` of `dtufe.c`: a line with no value is the heading of a
+(a heading `H` of `DTU_OPT_TABLE` in `dtuopts_table.h` starts a
 group). Each line is a setting of `dtuopts.h`, on by default, and with the
 line off the level is as 1.3 ships it. The first one is "The dragon
 Tamaramagil" (`Dtu_restored_dragon`, `dtudragon.c`, `re/dragon.md`), then

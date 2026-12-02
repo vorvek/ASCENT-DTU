@@ -2,6 +2,7 @@
 # ASCENT-DTU setup for Linux (docs/install.md).
 #
 #   ./setup.sh [options]              install
+#   ./setup.sh --update [--prefix DIR] update the program of an installation
 #   ./setup.sh --uninstall [--purge]  remove an installation
 #
 # The setup copies the program, makes the data folder from the game disc
@@ -57,6 +58,9 @@ Options (each one answers a question of the setup):
   --url URL          another content server (the folder of manifest.txt)
   --patch PATH       the 1.3 patch archive or folder, instead of the download
 
+  --update           update the program of the installation in the folder
+                     (--prefix): the game files, the downloaded packs, the
+                     language and the settings stay; no disc, no download
   --uninstall        remove the installation (asks first; --yes does not ask)
   --purge            with --uninstall: also remove the saves and settings
   --help             this text
@@ -195,6 +199,7 @@ OPT_URL=${ASCENT_CONTENT_URL:-}
 OPT_PATCH=
 OPT_UNINSTALL=no
 OPT_PURGE=no
+OPT_UPDATE=no
 
 need_arg() {
 	[ "$2" -ge 2 ] || die "The option $1 needs a value."
@@ -219,6 +224,7 @@ while [ $# -gt 0 ]; do
 		--patch) need_arg "$1" $#; OPT_PATCH=$2; shift 2 ;;
 		--yes|-y) OPT_YES=yes; shift ;;
 		--uninstall) OPT_UNINSTALL=yes; shift ;;
+		--update) OPT_UPDATE=yes; shift ;;
 		--purge) OPT_PURGE=yes; shift ;;
 		--help|-h) usage; exit 0 ;;
 		*) usage >&2; die "Unknown option: $1" ;;
@@ -386,7 +392,7 @@ fi
 # ---------------------------------------------------------------------
 # Install: the program files of the release
 
-for f in ascent ascent-import content.ini; do
+for f in ascent ascent-import ascent-launcher content.ini; do
 	[ -f "$HERE/$f" ] || die "$HERE has no $f. Run setup.sh in the unpacked release folder."
 done
 IMPORT=$HERE/ascent-import
@@ -450,6 +456,12 @@ set_mode_dirs
 RECORD=$PREFIX/$RECORD_NAME
 UPDATE=no
 [ ! -f "$RECORD" ] || UPDATE=yes
+# --update: the program only. The installation must have its game files.
+if [ "$OPT_UPDATE" = yes ]; then
+	if [ "$UPDATE" = no ] || [ -z "$(find "$PREFIX/data" -maxdepth 1 -iname dtu.msn 2>/dev/null | head -n 1)" ]; then
+		die "$PREFIX has no installation of ASCENT-DTU with its game files to update. Run the setup without --update."
+	fi
+fi
 
 # ---------------------------------------------------------------------
 # 2. The game disc
@@ -477,33 +489,40 @@ check_source() {
 	fi
 }
 
-say ""
-say "The setup needs the game disc of Descent to Undermountain: a mounted CD,"
-say "a copy of the disc in a folder, a disc image (.iso, or .cue with .bin),"
-say "or a .zip archive with the disc or a disc image in it (it is not unpacked)."
-say "An installed game is not enough: it does not have all the files."
-while :; do
-	ask "Game disc" "$OPT_SOURCE"
-	OPT_SOURCE=
-	if [ -z "$ANSWER" ]; then
-		problem="Give the path of the game disc."
-	else
-		SOURCE=$(abspath "$ANSWER")
-		if [ ! -e "$SOURCE" ]; then
-			problem="$SOURCE does not exist."
+if [ "$OPT_UPDATE" = no ]; then
+	say ""
+	say "The setup needs the game disc of Descent to Undermountain: a mounted CD,"
+	say "a copy of the disc in a folder, a disc image (.iso, or .cue with .bin),"
+	say "or a .zip archive with the disc or a disc image in it (it is not unpacked)."
+	say "An installed game is not enough: it does not have all the files."
+	while :; do
+		ask "Game disc" "$OPT_SOURCE"
+		OPT_SOURCE=
+		if [ -z "$ANSWER" ]; then
+			problem="Give the path of the game disc."
 		else
-			check_source "$SOURCE"
-			problem=$SRC_ERROR
+			SOURCE=$(abspath "$ANSWER")
+			if [ ! -e "$SOURCE" ]; then
+				problem="$SOURCE does not exist."
+			else
+				check_source "$SOURCE"
+				problem=$SRC_ERROR
+			fi
 		fi
+		[ -n "$problem" ] || break
+		[ "$OPT_YES" = no ] || die "$problem"
+		say "$problem"
+	done
+	if [ "$SRC_PATCHED" = yes ]; then
+		say "The disc files have the 1.3 patch."
+	else
+		say "Good: the game disc. The setup adds the files of the 1.3 patch."
 	fi
-	[ -n "$problem" ] || break
-	[ "$OPT_YES" = no ] || die "$problem"
-	say "$problem"
-done
-if [ "$SRC_PATCHED" = yes ]; then
-	say "The disc files have the 1.3 patch."
 else
-	say "Good: the game disc. The setup adds the files of the 1.3 patch."
+	# an update keeps the game files
+	SOURCE="(the game files of the installation stay)"
+	SRC_PATCHED=yes
+	SRC_BYTES=0
 fi
 
 # ---------------------------------------------------------------------
@@ -537,19 +556,21 @@ fetch() {
 
 MANIFEST=$TMPD/manifest.txt
 HAVE_MANIFEST=no
-if [ -n "$BASE_URL" ]; then
-	say ""
-	say "Reading the list of the content server ($BASE_URL)."
-	rm -f -- "$MANIFEST"
-	if fetch "${BASE_URL}manifest.txt" "$MANIFEST" >"$TMPD/fetch.txt" 2>&1 && grep -q '^# ASCENT content manifest' "$MANIFEST"; then
-		HAVE_MANIFEST=yes
-	else
-		cat "$TMPD/fetch.txt" >&2 || :
-		warn "The content server cannot be reached."
+if [ "$OPT_UPDATE" = no ]; then
+	if [ -n "$BASE_URL" ]; then
+		say ""
+		say "Reading the list of the content server ($BASE_URL)."
+		rm -f -- "$MANIFEST"
+		if fetch "${BASE_URL}manifest.txt" "$MANIFEST" >"$TMPD/fetch.txt" 2>&1 && grep -q '^# ASCENT content manifest' "$MANIFEST"; then
+			HAVE_MANIFEST=yes
+		else
+			cat "$TMPD/fetch.txt" >&2 || :
+			warn "The content server cannot be reached."
+		fi
 	fi
-fi
-if [ "$HAVE_MANIFEST" = no ] && [ "$SRC_PATCHED" = no ] && [ -z "$OPT_PATCH" ]; then
-	die "The setup needs the 1.3 patch from the content server. Check the Internet connection, or give the patch with --patch."
+	if [ "$HAVE_MANIFEST" = no ] && [ "$SRC_PATCHED" = no ] && [ -z "$OPT_PATCH" ]; then
+		die "The setup needs the 1.3 patch from the content server. Check the Internet connection, or give the patch with --patch."
+	fi
 fi
 
 # pack_info NAME: P_VERSION, P_TARGET, P_FILE, P_SIZE, P_SHA, P_TITLE from
@@ -573,70 +594,78 @@ pack_size() {
 	if pack_info "$1"; then echo "$P_SIZE"; else echo 0; fi
 }
 
-# The language
-say ""
-case ${LC_ALL:-${LANG:-}} in
-	es*) lang_default=es ;;
-	*) lang_default=en ;;
-esac
-while :; do
-	ask "Language of the game: en (English) or es (Spanish)" "${OPT_LANG:-$lang_default}"
-	case $ANSWER in
-		en|es) GAME_LANG=$ANSWER; break ;;
-	esac
-	[ "$OPT_YES" = no ] || die "The language is en or es."
-	say "Please answer en or es."
-done
-
-# The packs
+GAME_LANG=en
 WANT_TEX=no
 WANT_MOV=no
 WANT_ES=no
 WANT_MUS=no
 WANT_MOD=no
-if [ "$HAVE_MANIFEST" = yes ]; then
-	tex_size=$(($(pack_size textures) + $(pack_size ui)))
-	mov_size=$(pack_size movies)
-	es_size=$(pack_size lang_es)
-	mus_size=$(pack_size music)
-	mod_size=$(pack_size models)
-	if [ "$tex_size" -gt 0 ]; then
-		if [ -n "$OPT_TEXTURES" ]; then WANT_TEX=$OPT_TEXTURES; else
-			ask_yn "Upscaled textures and interface, for the GPU renderer (download, $(mb "$tex_size") MB)?" yes
-			WANT_TEX=$ANSWER
+if [ "$OPT_UPDATE" = no ]; then
+	# The language
+	say ""
+	case ${LC_ALL:-${LANG:-}} in
+		es*) lang_default=es ;;
+		*) lang_default=en ;;
+	esac
+	while :; do
+		ask "Language of the game: en (English) or es (Spanish)" "${OPT_LANG:-$lang_default}"
+		case $ANSWER in
+			en|es) GAME_LANG=$ANSWER; break ;;
+		esac
+		[ "$OPT_YES" = no ] || die "The language is en or es."
+		say "Please answer en or es."
+	done
+
+	# The packs
+	WANT_TEX=no
+	WANT_MOV=no
+	WANT_ES=no
+	WANT_MUS=no
+	WANT_MOD=no
+	if [ "$HAVE_MANIFEST" = yes ]; then
+		tex_size=$(($(pack_size textures) + $(pack_size ui)))
+		mov_size=$(pack_size movies)
+		es_size=$(pack_size lang_es)
+		mus_size=$(pack_size music)
+		mod_size=$(pack_size models)
+		if [ "$tex_size" -gt 0 ]; then
+			if [ -n "$OPT_TEXTURES" ]; then WANT_TEX=$OPT_TEXTURES; else
+				ask_yn "Upscaled textures and interface, for the GPU renderer (download, $(mb "$tex_size") MB)?" yes
+				WANT_TEX=$ANSWER
+			fi
+		fi
+		if [ "$mov_size" -gt 0 ]; then
+			if [ -n "$OPT_MOVIES" ]; then WANT_MOV=$OPT_MOVIES; else
+				ask_yn "Upscaled movies, for the GPU renderer (download, $(mb "$mov_size") MB)?" no
+				WANT_MOV=$ANSWER
+			fi
+		fi
+		if [ "$es_size" -gt 0 ]; then
+			if [ "$GAME_LANG" = es ]; then
+				[ "$OPT_SPANISH" != no ] || say "Spanish needs the Spanish text pack: the setup installs it."
+				WANT_ES=yes
+			elif [ -n "$OPT_SPANISH" ]; then WANT_ES=$OPT_SPANISH; else
+				ask_yn "Spanish translation of the game text (download, $(((es_size + 1023) / 1024)) KB)?" no
+				WANT_ES=$ANSWER
+			fi
+		fi
+		if [ "$mus_size" -gt 0 ]; then
+			if [ -n "$OPT_MUSIC" ]; then WANT_MUS=$OPT_MUSIC; else
+				ask_yn "Replacement music for the setting \"Streaming safe music\" (download, $(((mus_size + 1023) / 1024)) KB)?" yes
+				WANT_MUS=$ANSWER
+			fi
+		fi
+		if [ "$mod_size" -gt 0 ]; then
+			if [ -n "$OPT_MODELS" ]; then WANT_MOD=$OPT_MODELS; else
+				ask_yn "Improved character and monster models, for the GPU renderer (download, $(((mod_size + 1023) / 1024)) KB)?" yes
+				WANT_MOD=$ANSWER
+			fi
 		fi
 	fi
-	if [ "$mov_size" -gt 0 ]; then
-		if [ -n "$OPT_MOVIES" ]; then WANT_MOV=$OPT_MOVIES; else
-			ask_yn "Upscaled movies, for the GPU renderer (download, $(mb "$mov_size") MB)?" no
-			WANT_MOV=$ANSWER
-		fi
+	if [ "$GAME_LANG" = es ] && [ "$WANT_ES" = no ]; then
+		warn "The content server has no Spanish text pack: the game starts in English."
+		GAME_LANG=en
 	fi
-	if [ "$es_size" -gt 0 ]; then
-		if [ "$GAME_LANG" = es ]; then
-			[ "$OPT_SPANISH" != no ] || say "Spanish needs the Spanish text pack: the setup installs it."
-			WANT_ES=yes
-		elif [ -n "$OPT_SPANISH" ]; then WANT_ES=$OPT_SPANISH; else
-			ask_yn "Spanish translation of the game text (download, $(((es_size + 1023) / 1024)) KB)?" no
-			WANT_ES=$ANSWER
-		fi
-	fi
-	if [ "$mus_size" -gt 0 ]; then
-		if [ -n "$OPT_MUSIC" ]; then WANT_MUS=$OPT_MUSIC; else
-			ask_yn "Replacement music for the setting \"Streaming safe music\" (download, $(((mus_size + 1023) / 1024)) KB)?" yes
-			WANT_MUS=$ANSWER
-		fi
-	fi
-	if [ "$mod_size" -gt 0 ]; then
-		if [ -n "$OPT_MODELS" ]; then WANT_MOD=$OPT_MODELS; else
-			ask_yn "Improved character and monster models, for the GPU renderer (download, $(((mod_size + 1023) / 1024)) KB)?" yes
-			WANT_MOD=$ANSWER
-		fi
-	fi
-fi
-if [ "$GAME_LANG" = es ] && [ "$WANT_ES" = no ]; then
-	warn "The content server has no Spanish text pack: the game starts in English."
-	GAME_LANG=en
 fi
 
 PACKS=
@@ -649,36 +678,44 @@ PACKS=
 # ---------------------------------------------------------------------
 # 4. The summary and the free space
 
-need=$((SRC_BYTES + 64 * 1048576))
-if [ "$SRC_PATCHED" = no ] && [ -z "$OPT_PATCH" ]; then
-	pack_info patch13 || die "The content server has no 1.3 patch (pack patch13)."
-	need=$((need + P_SIZE))
-fi
-for p in $PACKS; do
-	need=$((need + 2 * $(pack_size "$p")))	# the download and the files
-done
-parent=$(existing_parent "$PREFIX")
-free=$(free_kb "$parent")
+if [ "$OPT_UPDATE" = no ]; then
+	need=$((SRC_BYTES + 64 * 1048576))
+	if [ "$SRC_PATCHED" = no ] && [ -z "$OPT_PATCH" ]; then
+		pack_info patch13 || die "The content server has no 1.3 patch (pack patch13)."
+		need=$((need + P_SIZE))
+	fi
+	for p in $PACKS; do
+		need=$((need + 2 * $(pack_size "$p")))	# the download and the files
+	done
+	parent=$(existing_parent "$PREFIX")
+	free=$(free_kb "$parent")
 
-say ""
-say "Ready to install:"
-say "  Folder:    $PREFIX"
-[ "$UPDATE" = no ] || say "             (an update of the installation in this folder)"
-say "  Game disc: $SOURCE"
-say "  Language:  $GAME_LANG"
-say "  Downloads:${PACKS:- none}"
-say "  Space:     about $(mb "$need") MB needed, $((free / 1024)) MB free"
-if [ "$SYSTEM" = yes ]; then
-	say "  For all users: the command $BIN_DIR/ascent-dtu and the menu entry in $APP_DIR"
+	say ""
+	say "Ready to install:"
+	say "  Folder:    $PREFIX"
+	[ "$UPDATE" = no ] || say "             (an update of the installation in this folder)"
+	say "  Game disc: $SOURCE"
+	say "  Language:  $GAME_LANG"
+	say "  Downloads:${PACKS:- none}"
+	say "  Space:     about $(mb "$need") MB needed, $((free / 1024)) MB free"
+	if [ "$SYSTEM" = yes ]; then
+		say "  For all users: the command $BIN_DIR/ascent-dtu and the menu entry in $APP_DIR"
+	else
+		say "  The command ~/.local/bin/ascent-dtu and the menu entry in $APP_DIR"
+	fi
+	say "  Saves and settings go to the folder of each user: $USERDIR"
+	if [ "$free" -lt $((need / 1024)) ]; then
+		die "Not enough free space in $parent: $(mb "$need") MB needed, $((free / 1024)) MB free."
+	fi
+	ask_yn "Install now?" yes
+	[ "$ANSWER" = yes ] || { say "Nothing was installed."; exit 0; }
 else
-	say "  The command ~/.local/bin/ascent-dtu and the menu entry in $APP_DIR"
+	say ""
+	say "Ready to update the program of ASCENT-DTU in $PREFIX."
+	say "  The game files, the downloaded packs, the language and the settings stay."
+	ask_yn "Update now?" yes
+	[ "$ANSWER" = yes ] || { say "Nothing was changed."; exit 0; }
 fi
-say "  Saves and settings go to the folder of each user: $USERDIR"
-if [ "$free" -lt $((need / 1024)) ]; then
-	die "Not enough free space in $parent: $(mb "$need") MB needed, $((free / 1024)) MB free."
-fi
-ask_yn "Install now?" yes
-[ "$ANSWER" = yes ] || { say "Nothing was installed."; exit 0; }
 
 # ---------------------------------------------------------------------
 # 5. The program files
@@ -734,6 +771,7 @@ say ""
 say "Copying the program."
 install_file "$HERE/ascent" ascent 755
 install_file "$HERE/ascent-import" ascent-import 755
+install_file "$HERE/ascent-launcher" ascent-launcher 755
 install_file "$HERE/$(basename "$0")" setup.sh 755
 for f in README.txt LICENSE-PARALLAX.txt LICENSE-SDL3.txt; do
 	[ ! -f "$HERE/$f" ] || install_file "$HERE/$f" "$f" 644
@@ -805,64 +843,66 @@ download() {
 # ---------------------------------------------------------------------
 # 7. The data folder (ascent-import)
 
-PATCH_ARG=
-if [ "$SRC_PATCHED" = no ]; then
-	if [ -n "$OPT_PATCH" ]; then
-		PATCH_ARG=$(abspath "$OPT_PATCH")
-	else
-		download patch13 || die "The 1.3 patch cannot be downloaded."
-		PATCH_ARG=$DL_FILE
-	fi
-fi
-
-# progress: shows the PROGRESS lines of a tool and keeps the others in the log.
-progress() {
-	last=-1
-	while IFS= read -r line; do
-		case $line in
-			"PROGRESS "*)
-				rest=${line#PROGRESS }
-				pct=${rest%% *}
-				text=${rest#* }
-				case $pct in ''|*[!0-9]*) continue ;; esac
-				if [ -t 1 ]; then
-					printf '\r  %3d%%  %-60.60s' "$pct" "$text"
-				elif [ $((pct / 10)) -ne "$last" ]; then
-					last=$((pct / 10))
-					printf '  %3d%%  %s\n' "$pct" "$text"
-				fi ;;
-			"ERROR: "*)
-				log "$line"
-				printf '%s\n' "${line#ERROR: }" >"$TMPD/import-error.txt" ;;
-			*) log "$line" ;;
-		esac
-	done
-	[ ! -t 1 ] || printf '\n'
-}
-
-say ""
-say "Making the data folder from the game disc."
 DATA=$PREFIX/data
-rec tree "$DATA"
-set -- --source "$SOURCE" --dest "$DATA"
-[ -z "$PATCH_ARG" ] || set -- "$@" --patch "$PATCH_ARG"
-rm -f -- "$TMPD/import-error.txt"
-{
-	rc=0
-	"$IMPORT" "$@" 2>&1 || rc=$?
-	echo "$rc" >"$TMPD/import-rc"
-} | progress
-rc=$(cat "$TMPD/import-rc")
-if [ "$rc" -ne 0 ]; then
-	safe_rm_tree "$DATA" "$PREFIX"
-	msg="ascent-import status $rc"
-	[ ! -f "$TMPD/import-error.txt" ] || msg=$(cat "$TMPD/import-error.txt")
-	die "The data folder cannot be made: $msg"
+if [ "$OPT_UPDATE" = no ]; then
+	PATCH_ARG=
+	if [ "$SRC_PATCHED" = no ]; then
+		if [ -n "$OPT_PATCH" ]; then
+			PATCH_ARG=$(abspath "$OPT_PATCH")
+		else
+			download patch13 || die "The 1.3 patch cannot be downloaded."
+			PATCH_ARG=$DL_FILE
+		fi
+	fi
+
+	# progress: shows the PROGRESS lines of a tool and keeps the others in the log.
+	progress() {
+		last=-1
+		while IFS= read -r line; do
+			case $line in
+				"PROGRESS "*)
+					rest=${line#PROGRESS }
+					pct=${rest%% *}
+					text=${rest#* }
+					case $pct in ''|*[!0-9]*) continue ;; esac
+					if [ -t 1 ]; then
+						printf '\r  %3d%%  %-60.60s' "$pct" "$text"
+					elif [ $((pct / 10)) -ne "$last" ]; then
+						last=$((pct / 10))
+						printf '  %3d%%  %s\n' "$pct" "$text"
+					fi ;;
+				"ERROR: "*)
+					log "$line"
+					printf '%s\n' "${line#ERROR: }" >"$TMPD/import-error.txt" ;;
+				*) log "$line" ;;
+			esac
+		done
+		[ ! -t 1 ] || printf '\n'
+	}
+
+	say ""
+	say "Making the data folder from the game disc."
+	rec tree "$DATA"
+	set -- --source "$SOURCE" --dest "$DATA"
+	[ -z "$PATCH_ARG" ] || set -- "$@" --patch "$PATCH_ARG"
+	rm -f -- "$TMPD/import-error.txt"
+	{
+		rc=0
+		"$IMPORT" "$@" 2>&1 || rc=$?
+		echo "$rc" >"$TMPD/import-rc"
+	} | progress
+	rc=$(cat "$TMPD/import-rc")
+	if [ "$rc" -ne 0 ]; then
+		safe_rm_tree "$DATA" "$PREFIX"
+		msg="ascent-import status $rc"
+		[ ! -f "$TMPD/import-error.txt" ] || msg=$(cat "$TMPD/import-error.txt")
+		die "The data folder cannot be made: $msg"
+	fi
+	if [ -n "$PATCH_ARG" ] && [ -z "$OPT_PATCH" ]; then
+		rm -f -- "$PATCH_ARG"
+	fi
+	say "The data folder is ready."
 fi
-if [ -n "$PATCH_ARG" ] && [ -z "$OPT_PATCH" ]; then
-	rm -f -- "$PATCH_ARG"
-fi
-say "The data folder is ready."
 
 # ---------------------------------------------------------------------
 # 8. The content packs
@@ -1040,7 +1080,10 @@ rmdir -- "$DL_DIR" 2>/dev/null || :
 # The default language of the game: default.cfg next to the program. The
 # game reads it before ascent.cfg of the player, so a language that the
 # player chose in the game stays (dtuopts.c).
-if [ "$GAME_LANG" = es ] && [ "$ES_OK" = yes ]; then
+# An update does not change it.
+if [ "$OPT_UPDATE" = yes ]; then
+	:
+elif [ "$GAME_LANG" = es ] && [ "$ES_OK" = yes ]; then
 	printf 'Language=es\n' >"$PREFIX/default.cfg"
 	rec file "$PREFIX/default.cfg"
 else
@@ -1075,15 +1118,17 @@ if [ -n "$ico" ]; then
 	fi
 fi
 
-# The launcher: the game starts in the folder of the user, where the
-# screenshots go.
+# The command: ascent-launcher (the check for a new release, at most once a
+# day, then the game in the folder of the user, where the screenshots go).
+# "ascent-dtu --update" updates the program, "ascent-dtu --check" shows the
+# newest release; the other arguments go to the game.
 LAUNCHER=$PREFIX/ascent-dtu
 # shellcheck disable=SC2016
 {
 	printf '#!/bin/sh\n# ASCENT-DTU (made by setup.sh)\n'
 	printf 'dir=${XDG_DATA_HOME:-$HOME/.local/share}/ASCENT-DTU\n'
 	printf 'mkdir -p "$dir" && cd "$dir" || exit 1\n'
-	printf 'exec %s/ascent "$@"\n' "$(sq "$PREFIX")"
+	printf 'exec %s/ascent-launcher "$@"\n' "$(sq "$PREFIX")"
 } >"$LAUNCHER.new"
 chmod 755 "$LAUNCHER.new"
 mv -f -- "$LAUNCHER.new" "$LAUNCHER"
@@ -1123,7 +1168,11 @@ INSTALLING=no
 # 10. Done
 
 say ""
-say "ASCENT-DTU is installed in $PREFIX."
+if [ "$OPT_UPDATE" = yes ]; then
+	say "ASCENT-DTU is updated in $PREFIX."
+else
+	say "ASCENT-DTU is installed in $PREFIX."
+fi
 if [ -n "$LINK" ]; then
 	say "Start it with the command ascent-dtu, or from the menu of the desktop (Games)."
 	case ":$PATH:" in

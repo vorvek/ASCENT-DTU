@@ -24,7 +24,9 @@ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h.tmp
 configure_file(${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h.tmp ${CMAKE_CURRENT_BINARY_DIR}/patch13_list.h COPYONLY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/patch13.txt)
 
-add_library(ascent_inst STATIC src/inst.c)
+# update.c: the program update (versions, the releases of GitHub, the check
+# of the download). It has no network code: the programs give it.
+add_library(ascent_inst STATIC src/inst.c src/update.c)
 target_include_directories(ascent_inst PUBLIC src)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(ascent_inst PRIVATE -Wall -Wno-unused-function)
@@ -44,6 +46,44 @@ target_include_directories(test_inst PRIVATE test)
 target_link_libraries(test_inst PRIVATE ascent_inst)
 add_test(NAME test_inst COMMAND test_inst ${TEST_INST_DIR})
 
+# The test of the program update: the versions, the JSON of the releases,
+# and the download, check and start with local files (no network).
+set(TEST_UPDATE_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_update_tmp)
+file(MAKE_DIRECTORY ${TEST_UPDATE_DIR})
+add_executable(test_update test/test_update.c)
+target_link_libraries(test_update PRIVATE ascent_inst)
+add_test(NAME test_update COMMAND test_update ${TEST_UPDATE_DIR})
+
+# The launcher (docs/install.md, "The launcher"): the settings of the one
+# table of the settings (engine/main/dtuopts_table.h), the text of the
+# program in Spanish (engine/lang/es_port.catalog, as for the game) and the
+# check for a new release. Windows: a window; Linux: a message box of SDL3.
+set(LAUNCHER_LANG_C ${CMAKE_CURRENT_BINARY_DIR}/launcher_lang_es.c)
+add_custom_command(OUTPUT ${LAUNCHER_LANG_C}
+  COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog -DOUT=${LAUNCHER_LANG_C}
+    -DNAME=Lang_port_es -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+  DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+  VERBATIM)
+add_library(launcher_core STATIC src/launcher_core.c ${LAUNCHER_LANG_C})
+target_include_directories(launcher_core PUBLIC src ${CMAKE_SOURCE_DIR}/engine/main)
+target_link_libraries(launcher_core PUBLIC ascent_inst)
+if(WIN32)
+  add_executable(ascent-launcher WIN32 src/ascent_launcher.c res/tools.rc)
+  target_link_libraries(ascent-launcher PRIVATE launcher_core comctl32 shell32)
+  target_link_options(ascent-launcher PRIVATE -static -static-libgcc)
+else()
+  add_executable(ascent-launcher src/ascent_launcher.c)
+  target_link_libraries(ascent-launcher PRIVATE launcher_core SDL3::SDL3)
+endif()
+target_compile_definitions(ascent-launcher PRIVATE ASCENT_PROGRAM_VERSION="${ASCENT_VERSION}")
+
+# The test of the launcher: ascent.cfg from the table, the catalog
+set(TEST_LAUNCHER_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_launcher_tmp)
+file(MAKE_DIRECTORY ${TEST_LAUNCHER_DIR})
+add_executable(test_launcher test/test_launcher.c)
+target_link_libraries(test_launcher PRIVATE launcher_core)
+add_test(NAME test_launcher COMMAND test_launcher ${TEST_LAUNCHER_DIR})
+
 if(NOT WIN32)
   return()
 endif()
@@ -56,6 +96,9 @@ target_link_options(ascent-import PRIVATE ${TOOL_LINK_OPTIONS})
 add_executable(ascent-content WIN32 src/ascent_content.c res/tools.rc)
 target_link_libraries(ascent-content PRIVATE ascent_inst winhttp comctl32 shell32)
 target_link_options(ascent-content PRIVATE ${TOOL_LINK_OPTIONS})
+# The installed version for the program update (ASCENT_VERSION of
+# engine/main/CMakeLists.txt, given by installer/build.sh; empty: "dev")
+target_compile_definitions(ascent-content PRIVATE ASCENT_PROGRAM_VERSION="${ASCENT_VERSION}")
 
 # The game: the icon and the manifest; in the release build no console.
 target_sources(ascent PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/res/ascent.rc)
@@ -66,7 +109,7 @@ endif()
 # The install rules. ascent is not in the default build: build it first
 # (the build preset "release" does).
 get_filename_component(ASCENT_CC_DIR ${CMAKE_C_COMPILER} DIRECTORY)
-install(TARGETS ascent ascent-import ascent-content
+install(TARGETS ascent ascent-import ascent-content ascent-launcher
   RUNTIME_DEPENDENCIES
     PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
     POST_EXCLUDE_REGEXES ".*[Ss]ystem32/.*" ".*[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/.*"

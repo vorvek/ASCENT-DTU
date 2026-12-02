@@ -14,7 +14,15 @@
 ;                     with the disc or a disc image in it)
 ;   /PATCH=path       a local 1.3 patch archive or folder (no download)
 ;   /CONTENTURL=url   another content server (tests)
+;   /UPDATE=1         an update of the installation in /DIR (the program update of
+;                     ascent-content): stop if the folder has no game files
+;   /RUNLAUNCHER=1    start the launcher at the end, also in a silent install
 ;   and the standard options: /LANG=, /DIR=, /TASKS=, /SILENT, /VERYSILENT, ...
+;
+; An update: when the installation folder has the game files (data\DTU.MSN)
+; and no /SOURCE= is given, Setup keeps them: no disc page, no import, and a
+; content pack that is installed is not downloaded again. The settings, saves
+; and screenshots of the player are not in the installation folder.
 ;
 ; The setup program is in English, Spanish, German, French and Italian. The
 ; Spanish text of the game (task langes, pack lang_es) is checked by default
@@ -26,6 +34,11 @@
 #endif
 #ifndef OUTDIR
   #define OUTDIR "..\build-rel\setup"
+#endif
+; The AppId: the tests of an update give another one, so that they do not
+; change the entry of a real installation in "Installed apps"
+#ifndef APPID
+  #define APPID "{{6C2E9A57-3B1D-4E8F-9A40-5D1E0C7A2B13}"
 #endif
 #ifndef APPVERSION
   #define APPVERSION "1.0"
@@ -49,7 +62,7 @@
 #define BaseUrl ReadIni(SourcePath + "content.ini", "content", "base_url", "")
 
 [Setup]
-AppId={{6C2E9A57-3B1D-4E8F-9A40-5D1E0C7A2B13}
+AppId={#APPID}
 AppName=ASCENT-DTU
 AppVersion={#APPVERSION}
 AppVerName=ASCENT-DTU {#APPVERSION}
@@ -103,19 +116,24 @@ Name: "models"; Description: "{cm:TaskModels,{#MODELS_KB}}"; GroupDescription: "
 Source: "{#STAGE}\ascent.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#STAGE}\ascent-import.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#STAGE}\ascent-content.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#STAGE}\ascent-launcher.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#STAGE}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#STAGE}\content.ini"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#STAGE}\LICENSE-*.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; The icon of the game comes from the disc (ascent-import copies DTU.ICO).
-; The setup program does not contain it.
-Name: "{autoprograms}\ASCENT-DTU\ASCENT-DTU"; Filename: "{app}\ascent.exe"; WorkingDir: "{app}"; IconFilename: "{app}\data\DTU.ICO"; Tasks: startmenu
+; The setup program does not contain it. The shortcuts start the launcher
+; (the settings, Play, the check for updates); ascent.exe still starts the
+; game directly.
+Name: "{autoprograms}\ASCENT-DTU\ASCENT-DTU"; Filename: "{app}\ascent-launcher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\data\DTU.ICO"; Tasks: startmenu
 Name: "{autoprograms}\ASCENT-DTU\{cm:ShortcutContent}"; Filename: "{app}\ascent-content.exe"; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{autodesktop}\ASCENT-DTU"; Filename: "{app}\ascent.exe"; WorkingDir: "{app}"; IconFilename: "{app}\data\DTU.ICO"; Tasks: desktopicon
+Name: "{autodesktop}\ASCENT-DTU"; Filename: "{app}\ascent-launcher.exe"; WorkingDir: "{app}"; IconFilename: "{app}\data\DTU.ICO"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ascent.exe"; WorkingDir: "{app}"; Description: "{cm:RunPlay}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ascent-launcher.exe"; WorkingDir: "{app}"; Description: "{cm:RunPlay}"; Flags: nowait postinstall skipifsilent
+; the program update of ascent-content: the launcher again after a silent update
+Filename: "{app}\ascent-launcher.exe"; WorkingDir: "{app}"; Flags: nowait; Check: RunLauncherAfter
 
 [UninstallDelete]
 ; The files that ascent-import, ascent-content and the [Code] made
@@ -168,6 +186,7 @@ english.PackModels=Improved character and monster models
 english.StepPack=Downloading: %1...
 english.ErrPack=This content cannot be installed now: %1. The game works without it; install it later with ASCENT-DTU Content in the Start menu.
 english.UninstallAsk=Remove your saved games and settings of ASCENT-DTU too?
+english.ErrNoUpdate=The folder %1 has no installation of ASCENT-DTU to update.
 
 spanish.GroupShortcuts=Accesos directos:
 spanish.TaskStartMenu=Crear una entrada en el menú &Inicio
@@ -209,6 +228,7 @@ spanish.PackModels=Modelos mejorados de personajes y monstruos
 spanish.StepPack=Descargando: %1...
 spanish.ErrPack=Este contenido no se puede instalar ahora: %1. El juego funciona sin él; puede instalarlo más tarde con Contenido de ASCENT-DTU en el menú Inicio.
 spanish.UninstallAsk=¿Eliminar también las partidas guardadas y la configuración de ASCENT-DTU?
+spanish.ErrNoUpdate=La carpeta %1 no tiene ninguna instalación de ASCENT-DTU que actualizar.
 
 german.GroupShortcuts=Verknüpfungen:
 german.TaskStartMenu=Eintrag im &Startmenü erstellen
@@ -250,6 +270,7 @@ german.PackModels=Verbesserte Charakter- und Monstermodelle
 german.StepPack=Download: %1...
 german.ErrPack=Dieser Inhalt kann jetzt nicht installiert werden: %1. Das Spiel funktioniert auch ohne ihn; Sie können ihn später mit ASCENT-DTU Inhalte im Startmenü installieren.
 german.UninstallAsk=Auch die Spielstände und Einstellungen von ASCENT-DTU entfernen?
+german.ErrNoUpdate=Der Ordner %1 enthält keine Installation von ASCENT-DTU, die aktualisiert werden kann.
 
 french.GroupShortcuts=Raccourcis :
 french.TaskStartMenu=Créer une entrée dans le menu &Démarrer
@@ -291,6 +312,7 @@ french.PackModels=Modèles améliorés des personnages et des monstres
 french.StepPack=Téléchargement : %1...
 french.ErrPack=Ce contenu ne peut pas être installé maintenant : %1. Le jeu fonctionne sans lui ; vous pourrez l'installer plus tard avec Contenu ASCENT-DTU dans le menu Démarrer.
 french.UninstallAsk=Supprimer aussi les parties sauvegardées et les paramètres d'ASCENT-DTU ?
+french.ErrNoUpdate=Le dossier %1 ne contient aucune installation d'ASCENT-DTU à mettre à jour.
 
 italian.GroupShortcuts=Collegamenti:
 italian.TaskStartMenu=Crea una voce nel menu &Start
@@ -332,6 +354,7 @@ italian.PackModels=Modelli migliorati di personaggi e mostri
 italian.StepPack=Download: %1...
 italian.ErrPack=Questo contenuto non può essere installato ora: %1. Il gioco funziona anche senza; è possibile installarlo in seguito con Contenuti ASCENT-DTU nel menu Start.
 italian.UninstallAsk=Rimuovere anche le partite salvate e le impostazioni di ASCENT-DTU?
+italian.ErrNoUpdate=La cartella %1 non contiene un'installazione di ASCENT-DTU da aggiornare.
 
 [Code]
 var
@@ -351,6 +374,18 @@ end;
 function HasContentServer(): Boolean;
 begin
   Result := ContentUrl() <> '';
+end;
+
+// An update: the installation folder has the game files and no /SOURCE=
+// is given. Setup keeps the game files (no disc page, no import).
+function KeepGameFiles(): Boolean;
+begin
+  Result := (ExpandConstant('{param:SOURCE|}') = '') and FileExists(ExpandConstant('{app}\data\DTU.MSN'));
+end;
+
+function RunLauncherAfter(): Boolean;
+begin
+  Result := ExpandConstant('{param:RUNLAUNCHER|0}') = '1';
 end;
 
 // ---------------------------------------------------------------------
@@ -509,6 +544,11 @@ begin
   SourcesChecked := Result = '';
 end;
 
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (PageID = SourcePage.ID) and KeepGameFiles();
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   Msg: String;
@@ -535,6 +575,14 @@ var
   R: Integer;
 begin
   Result := '';
+  if KeepGameFiles() then begin
+    Log('Update: the game files in ' + ExpandConstant('{app}\data') + ' stay.');
+    Exit;
+  end;
+  if ExpandConstant('{param:UPDATE|0}') = '1' then begin
+    Result := FmtMessage(CustomMessage('ErrNoUpdate'), [ExpandConstant('{app}')]);
+    Exit;
+  end;
   if not SourcesChecked then begin
     Result := CheckSources();
     if Result <> '' then
@@ -574,12 +622,31 @@ end;
 // After the files: the content packs (a failure is only a warning)
 
 // What: the name of the content (a custom message). True if installed.
+// A pack that is installed already (an update) is not downloaded again:
+// ascent-content (Check / repair, Update available) keeps the packs.
 function InstallPacks(const Packs, What: String): Boolean;
 var
-  R: Integer;
+  R, I: Integer;
+  List, Rest, P: String;
 begin
+  Result := True;
+  List := '';
+  Rest := Packs + ' ';
+  while Rest <> '' do begin
+    I := Pos(' ', Rest);
+    P := Copy(Rest, 1, I - 1);
+    Rest := Copy(Rest, I + 1, MaxInt);
+    if P = '' then
+      Continue;
+    if FileExists(ExpandConstant('{app}\content\installed\') + P + '.txt') then
+      Log('The pack ' + P + ' is installed: no download.')
+    else
+      List := List + ' ' + P;
+  end;
+  if List = '' then
+    Exit;
   R := RunTool(ExpandConstant('{app}\ascent-content.exe'),
-    '--root ' + Quote(ExpandConstant('{app}')) + ' --url ' + Quote(ContentUrl()) + ' install ' + Packs,
+    '--root ' + Quote(ExpandConstant('{app}')) + ' --url ' + Quote(ContentUrl()) + ' install' + List,
     FmtMessage(CustomMessage('StepPack'), [CustomMessage(What)]));
   Result := R = 0;
   if not Result then

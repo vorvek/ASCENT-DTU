@@ -13,6 +13,7 @@
 #include <sys/stat.h>
 
 #include "dtuopts.h"
+#include "dtuopts_table.h"	// ASCENT: the one table of the settings
 #include "args.h"
 #include "types.h"
 #include "fix.h"
@@ -69,44 +70,18 @@ static int File_verbose = -1, Arg_verbose = -1;
 typedef struct {
 	const char *name;
 	int *value;
-	int min, max;
+	int def, min, max;
 } dtu_opt;
 
+// ASCENT: the keys, defaults and ranges come from the one table of the
+// settings (dtuopts_table.h), which also feeds the menus and the launcher.
+// "LowresAspect" (the key of one day, with 1 as its default) is not read,
+// so a file of that time gets square pixels (Lowres43).
+#define DTU_OPT_ROW(key, var, def, min, max, menu, labels, text)	{ key, &var, def, min, max },
 static dtu_opt Opts[] = {
-	{ "ImprovedPhysics",     &Dtu_improved_physics,     0, 1 },
-	{ "ImprovedJump",        &Dtu_improved_jump,        0, 1 },
-	{ "Crouch",              &Dtu_crouch,               0, 1 },
-	{ "ImprovedAI",          &Dtu_improved_ai,          0, 1 },
-	{ "CasterAI",            &Dtu_caster_ai,            0, 1 },
-	{ "RenderScale",         &Dtu_render_scale,         DTU_RENDER_SCALE_MIN, DTU_RENDER_SCALE_MAX },
-	{ "ImprovedOcclusion",   &Dtu_improved_occlusion,   0, 1 },
-	{ "ImprovedBody",        &Dtu_improved_body,        0, 1 },
-	{ "GpuRenderer",         &Dtu_gpu_renderer,         0, 1 },
-	{ "UpscaledTextures",    &Dtu_upscaled_textures,    0, 1 },
-	{ "UpscaledMovies",      &Dtu_upscaled_movies,      0, 1 },
-	{ "ImprovedModels",      &Dtu_improved_models,      0, 1 },
-	{ "Anisotropic",         &Dtu_anisotropic,          0, 1 },
-	{ "AmbientOcclusion",    &Dtu_ambient_occlusion,    0, 1 },
-	{ "ImprovedLighting",    &Dtu_improved_lighting,    0, 1 },
-	{ "Shader",              &Dtu_shader,               DTU_SHADER_OFF, DTU_SHADER_VGA },
-	{ "SafeMusic",           &Dtu_safe_music,           0, 1 },
-	{ "AnimInterpolation",   &Dtu_anim_interp,          0, 1 },
-	{ "ImprovedInfravision", &Dtu_improved_infravision, 0, 1 },
-	{ "TargetHint",          &Dtu_target_hint,          0, 1 },
-	{ "MissSound",           &Dtu_miss_sound,           0, 1 },
-	{ "RulebookItems",       &Dtu_rulebook_items,       0, 1 },		// dtuitemfix.h
-	{ "NewGear",             &Dtu_new_gear,             0, 1 },		// dtugear.h
-	// ASCENT: a new key: LowresAspect=1 (the default of one day) is ignored,
-	// so a file of that time gets square pixels
-	{ "Lowres43",            &Dtu_fix_lowres_aspect,    0, 1 },
-	{ "KillXpMessage",       &Dtu_kill_xp_message,      0, 1 },		// dtuxp.h
-	{ "MaxHpOnLevelUp",      &Dtu_max_hp_level_up,      0, 1 },		// dtuxp.h
-	{ "VerboseCombatLog",    &Dtu_verbose_combat,       0, 1 },		// dtuxp.h
-	{ "RestoredDragon",      &Dtu_restored_dragon,      0, 1 },		// dtudragon.h
-	{ "LichPhylactery",      &Dtu_lich_phylactery,      0, 1 },		// dtulich.h
-	{ "ClassGear",           &Dtu_class_gear,           0, 1 },		// dtugear.h
-	{ "HiddenCurses",        &Dtu_hidden_curses,        0, 1 },		// dtuchar.h
+	DTU_OPT_TABLE(DTU_OPT_ROW, DTU_OPT_NO_HEADING)
 };
+#undef DTU_OPT_ROW
 #define N_OPTS	((int) (sizeof(Opts) / sizeof(Opts[0])))
 
 // Reads one settings file: "name=value" lines.
@@ -158,9 +133,12 @@ void dtu_opts_load(void)
 	char path[600];
 	int t;
 
-	// ASCENT: the defaults of the installation (default.cfg next to the
-	// executable, written by the setup program, for example Language=es),
-	// then the file of the user, which wins.
+	// ASCENT: the defaults of the table (dtuopts_table.h), then the
+	// defaults of the installation (default.cfg next to the executable,
+	// written by the setup program, for example Language=es), then the
+	// file of the user, which wins.
+	for (t = 0; t < N_OPTS; t++)
+		*Opts[t].value = Opts[t].def;
 	if (dtu_install_dir()) {
 		snprintf(path, sizeof(path), "%s/%s", dtu_install_dir(), DTU_DEFAULTS_FILE);
 		read_opts_file(path);
