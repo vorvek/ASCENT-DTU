@@ -722,6 +722,9 @@ FIXES = [
     ("Dtu_fix_learn_class", "-origchar", "A character learns a spell only when its classes can cast it: "
      "a mage keeps Protection From Fire (a priest spell) as a scroll; 1.3 puts it into the mage list, "
      "where it cannot be cast."),
+    ("Dtu_fix_search_report", "-origchar", "The search for traps (the key F) tells its result: no trap "
+     "found, or a trap that you cannot disable; 1.3 says nothing. Only the traps of walls and floors can "
+     "be found, not the fire trap in a crate of the Yawning Portal."),
     ("Dtu_fix_time_wrap", "-origcombat", "The timers work after 9 hours of play, when the game clock turns "
      "negative: spells and potions last their full time, rest places, item pick up, foot steps and traps "
      "work. In 1.3 an effect that ends past that point ends at once, and after it no rest place works and "

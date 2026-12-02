@@ -275,6 +275,12 @@ void dtu_thief_open_locks(void)
 //------------------------------------------------------------------------
 // Find/Remove Traps (0xB3400, 0xB4040, 0xB365F, 0xB396C)
 
+// ASCENT: Dtu_fix_search_report (dtuthief.h). Search_report is 1 from the
+// key F (search on) to the next search frame; that frame counts the traps
+// and triggers in reach, the finds, and the finds that cannot be disabled.
+int Dtu_fix_search_report = 1;
+static int Search_report, Search_reach, Search_found, Search_locked_trap, Search_locked_trigger;
+
 void dtu_thief_search_toggle(void)
 {
 	int i;
@@ -290,6 +296,9 @@ void dtu_thief_search_toggle(void)
 	for (i = 0; i < Dtu_num_traps; i++)
 		if (Trap_find(i) == 0xFE) Set_trap_find(i, 0xFF);
 	Dtu_thief_bits ^= DTU_TS_SEARCHING;
+	Search_report = (Dtu_thief_bits & DTU_TS_SEARCHING) != 0;
+	Search_reach = Search_found = Search_locked_trap = Search_locked_trigger = 0;
+	dtu_char_log("thief: search %s, Find/Remove Traps %d", (Dtu_thief_bits & DTU_TS_SEARCHING) ? "on" : "off", Dtu_char.pa.find_traps);
 	if (Dtu_thief_bits & DTU_TS_SEARCHING)
 		message(939, "Searching...");
 	else
@@ -400,6 +409,8 @@ static void search_triggers(int seg, int side, int spell, int dwarf)
 		// ASCENT: 0xB370D measures with the quick distance (0xD705C)
 		if (vm_vec_dist_quick(&tg->pos, &p->pos) > i2f(40))
 			continue;
+		Search_reach++;
+		// a failed find roll: no new roll until the thief level changes
 		if (Trig_find(t) == level)
 			continue;
 		if (Trig_find(t) < 0x80) {
@@ -409,8 +420,13 @@ static void search_triggers(int seg, int side, int spell, int dwarf)
 				continue;
 			}
 		}
-		if (Trig_find(t) == 0xFE || Trig_remove(t) == level)
+		if (Trig_find(t) == 0xFE || Trig_remove(t) == level) {
+			// found, but the removal failed before or the spell found it
+			if (Trig_remove(t) == level)
+				Search_locked_trigger = 1;
 			continue;
+		}
+		Search_found = 1;
 		// 0xB378E: the automap shows a found trigger (side flag 4)
 		side_flag(seg, side, 1, 4);
 		Set_trig_find(t, 0xFF);
@@ -480,6 +496,8 @@ static void search_traps(int seg, int side, int spell, int dwarf)
 		// ASCENT: 0xB3A07 measures with the quick distance (0xD705C)
 		if (vm_vec_dist_quick(&tp->pos, &p->pos) > i2f(40))
 			continue;
+		Search_reach++;
+		// a failed find roll: no new roll until the thief level changes
 		if (Trap_find(t) == level)
 			continue;
 		magical = tp->spawn_object >= 0 || tp->robot_type >= 0;
@@ -499,9 +517,12 @@ static void search_traps(int seg, int side, int spell, int dwarf)
 			}
 		}
 		if (Trap_find(t) == 0xFE || Trap_remove(t) == level) {
+			if (Trap_remove(t) == level)
+				Search_locked_trap = 1;
 			restore_find_traps(saved, magical);
 			continue;
 		}
+		Search_found = 1;
 		// 0xB3ABB: the automap shows a found trap (side flag 8)
 		side_flag(seg, tp->side, 1, 8);
 		Set_trap_find(t, 0xFF);
@@ -914,6 +935,23 @@ static void search_frame(void)
 		// Without the spell: 0xB3ECE, the racial search for secret walls
 		if (!spell)
 			racial_search(seg, side, p, race_index() == DTU_RACE_DWARF);
+	}
+	// ASCENT: Dtu_fix_search_report, the result of the first search frame
+	// after the key F. A failed find roll gives the same text as no trap,
+	// as in the game of the rules the player does not learn of the trap.
+	if (Search_report && (Dtu_thief_bits & DTU_TS_SEARCHING)) {
+		Search_report = 0;
+		dtu_char_log("thief: search result at seg %d: %d traps and triggers in reach, found %d, cannot disable %d", seg, Search_reach,
+			Search_found, Search_locked_trap | Search_locked_trigger);
+		dtu_log("Find Traps: skill %d%s, seg %d: %d traps and triggers in reach, found %d, cannot disable %d\n", Dtu_char.pa.find_traps,
+			spell ? " and the spell" : "", seg, Search_reach, Search_found, Search_locked_trap | Search_locked_trigger);
+		if (Dtu_fix_search_report && (Dtu_char.pa.find_traps != 0 || spell) && !Search_found) {
+			const char *s = Search_locked_trap ? LN("You found a trap, but you cannot disable it.") :
+				Search_locked_trigger ? LN("You found a trigger, but you cannot disable it.") : LN("You find no traps here.");
+
+			HUD_init_message("%s", s);
+			dtu_char_log("thief: message '%s'", s);
+		}
 	}
 }
 

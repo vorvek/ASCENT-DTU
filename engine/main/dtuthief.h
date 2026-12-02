@@ -63,6 +63,11 @@ extern int Dtu_fix_backstab;
 // left halved after a find by the spell (0xB3CF9, 0xB3B5E). 1 (default):
 // restored.
 extern int Dtu_fix_find_traps_skill;
+// ASCENT: the result of a search. 1.3 says nothing when the search finds
+// nothing in front of the player, when the find roll fails, or when a found
+// trap cannot be disabled (the removal failed before). 1 (default): the
+// first search frame after the key F tells the result. 0 (-origchar): as 1.3.
+extern int Dtu_fix_search_report;
 
 // One time in each frame (dtu_char_frame): the search for traps (0xB4040
 // from game.c 0x438F3), Hide In Shadows (0xB333F from pcons.c 0x9DFDE).
