@@ -165,6 +165,24 @@ static void test_parse(void)
 	CHECK(upd_parse_releases(" [ ] ", r, UPD_MAX_RELEASES) == 0);	// a repository without a release (verified)
 }
 
+// "Update all": only installed, listed packs with another version on the server
+static void test_update_all(void)
+{
+	//                               0      1      2     3     4      5      6
+	static const char *inst[] =  { "2",   "",    "3",  "1",  "5",   "1",   NULL };
+	static const char *avail[] = { "3",   "4",   "3",  "",   "6",   "2",   "1" };
+	static const int sha[] =     { 1,     1,     1,    0,    1,     1,     1 };
+	static const int listed[] =  { 1,     1,     1,    1,    0,     1,     1 };
+	int out[7], n;
+
+	n = upd_update_all_packs(7, inst, avail, sha, listed, out);
+	// 0 (2 -> 3) and 5 (1 -> 2); not 1 (not installed), 2 (the same), 3 (not
+	// on the server), 4 (the patch of the setup program), 6 (not installed)
+	CHECK(n == 2 && out[0] == 0 && out[1] == 5);
+	n = upd_update_all_packs(3, inst + 1, avail + 1, sha + 1, listed + 1, out);
+	CHECK(n == 0);		// nothing to update: the button is dark
+}
+
 static void test_urls_and_state(const char *dir)
 {
 	upd_state s, t;
@@ -378,6 +396,7 @@ int main(int argc, char **argv)
 	inst_mkdirs(dir);
 	test_versions();
 	test_parse();
+	test_update_all();
 	test_urls_and_state(dir);
 	test_flow(dir);
 	printf("test_update: %d checks, %d failed\n", Checks, Fails);

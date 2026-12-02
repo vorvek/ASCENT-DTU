@@ -18,6 +18,9 @@
  * commands stays English: the setup program and the launcher read it.
  *   ascent-content [--root DIR] [--releases URL] update-check [--pre]
  *   ascent-content [--root DIR] [--releases URL] update-program [--pre] [--version V] [--no-launcher]
+ *   ascent-content [--root DIR] [--url URL] [--releases URL] update-all [--no-launcher]
+ *     (the installed packs with another version on the server, then the
+ *     program when a newer release exists; the button "Update all")
  *
  * DIR is the installed game (default: the folder of this program). The
  * server address is base_url of DIR/content.ini, or URL. The server has
@@ -107,6 +110,8 @@ static volatile LONG Progress_percent;
 static char Progress_text[256];
 static int Gui;
 static HWND Main_wnd;
+static int Prog_lo = 0, Prog_hi = 100;	// the part of the bar of a job ("Update all": one bar for the run)
+static int Pre_arg;
 #define WM_APP_PROGRESS		(WM_APP + 1)
 #define WM_APP_DONE			(WM_APP + 2)
 
@@ -142,6 +147,7 @@ static void progress(int percent, const char *fmt, ...)
 	va_end(a);
 	if (percent < 0) percent = 0;
 	if (percent > 100) percent = 100;
+	percent = Prog_lo + percent * (Prog_hi - Prog_lo) / 100;		// a part of "Update all"
 	if (Gui) {
 		int changed = percent != Progress_percent || strcmp(text, Progress_text);
 		Progress_percent = percent;
@@ -910,12 +916,93 @@ static void program_text(char *text, int size)
 // ---------------------------------------------------------------------
 // The window
 
-enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR, ID_PROGRAM, ID_UPDATE };
-static HWND List, Status, Bar, Buttons[5], Program, Update_button;
-static int Pre_arg;
+// ---------------------------------------------------------------------
+// Update all: each installed pack with another version on the server
+// (upd_update_all_packs), then the program when a newer release exists.
+// The packs first: the setup program of the program closes the window. A
+// pack that fails does not stop the others; the program waits until all
+// packs are updated.
+
+static int plan_packs(int *out)
+{
+	const char *inst[MAX_PACKS], *avail[MAX_PACKS];
+	int sha[MAX_PACKS], listed[MAX_PACKS], i;
+
+	for (i = 0; i < N_packs; i++) {
+		inst[i] = Packs[i].installed;
+		avail[i] = Packs[i].version;
+		sha[i] = Packs[i].sha256[0] != 0;
+		listed[i] = inst_stricmp(Packs[i].target, "data") != 0;
+	}
+	return upd_update_all_packs(N_packs, inst, avail, sha, listed, out);
+}
+
+static int update_all_due(void)
+{
+	int idx[MAX_PACKS];
+	return plan_packs(idx) > 0 || (Release_rc == 0 && Release.found);
+}
+
+// Returns 0 when all is done (the program update runs if *program_runs),
+// else the code of the first failure. result gets the message of the run.
+static int update_all(char *result, int size, int *program_runs)
+{
+	int idx[MAX_PACKS], n = plan_packs(idx), i, rc = 0, bad = 0, good = 0;
+	char failed[600] = "", done[600] = "", first[sizeof(Last_error)] = "";
+
+	*program_runs = 0;
+	result[0] = 0;
+	for (i = 0; i < n; i++) {
+		pack *p = &Packs[idx[i]];
+		int r;
+		Prog_lo = i * 100 / n;
+		Prog_hi = (i + 1) * 100 / n;
+		Last_error[0] = 0;
+		r = cmd_install(p);
+		if (r) {
+			if (!rc)
+				rc = r;
+			if (!first[0])
+				snprintf(first, sizeof(first), "%s", Last_error);
+			snprintf(failed + strlen(failed), sizeof(failed) - strlen(failed), "%s%s", bad++ ? ", " : "", pack_title(p));
+		} else
+			snprintf(done + strlen(done), sizeof(done) - strlen(done), "%s%s", good++ ? ", " : "", pack_title(p));
+	}
+	Prog_lo = 0;
+	Prog_hi = 100;
+	if (bad) {
+		snprintf(result, size, T(LN("Could not update: %s (%s).")), failed, first);
+		if (Release.found)
+			snprintf(result + strlen(result), size - strlen(result), " %s",
+				T(LN("The program is updated after the packs: click Update all again.")));
+		snprintf(Last_error, sizeof(Last_error), "%s", result);
+		return rc;
+	}
+	if (Release_rc == 0 && Release.found) {
+		if ((rc = program_update()) != 0) {
+			snprintf(result, size, "%s", Last_error);
+			return rc;
+		}
+		*program_runs = 1;
+		return 0;
+	}
+	if (good)
+		snprintf(result, size, T(LN("Updated: %s.")), done);
+	else
+		snprintf(result, size, "%s", T(LN("Everything is up to date.")));
+	return 0;
+}
+
+// ---------------------------------------------------------------------
+// The window
+
+enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR, ID_PROGRAM, ID_UPDATE,
+	ID_UPDATE_ALL };
+static HWND List, Status, Bar, Buttons[6], Program, Update_button;
 static int Lang_arg = -1;		// --lang en|es: the language of the window (the launcher gives its own)
 static volatile LONG Busy;
-static int Job_cmd, Job_pack, Job_rc;
+static int Job_cmd, Job_pack, Job_rc, Job_program_runs;
+static char Job_text[1200];
 static HFONT Font;
 
 static void fmt_size(int64_t b, char *out, int n)
@@ -985,7 +1072,8 @@ static void set_buttons(void)
 	EnableWindow(Buttons[2], !busy && p && p->installed[0]);
 	EnableWindow(Buttons[3], !busy);
 	EnableWindow(Update_button, !busy && Release_rc == 0 && Release.found);
-	for (i = 0; i < 4; i++)
+	EnableWindow(Buttons[5], !busy && update_all_due());		// dark: all is up to date
+	for (i = 0; i < 6; i++)
 		InvalidateRect(Buttons[i], NULL, FALSE);
 	{
 		char text[300];
@@ -1009,6 +1097,8 @@ static unsigned __stdcall job_thread(void *arg)
 		snprintf(Last_error, sizeof(Last_error), "%s", err);
 	} else if (Job_cmd == ID_UPDATE)
 		Job_rc = program_update();
+	else if (Job_cmd == ID_UPDATE_ALL)
+		Job_rc = update_all(Job_text, sizeof(Job_text), &Job_program_runs);
 	else if (Job_cmd == ID_INSTALL)
 		Job_rc = cmd_install(&Packs[Job_pack]);
 	else if (Job_cmd == ID_REMOVE)
@@ -1033,7 +1123,9 @@ static void start_job(int cmd)
 
 	if (Busy)
 		return;
-	if (cmd == ID_UPDATE) {
+	if (cmd == ID_UPDATE_ALL && !update_all_due())
+		return;
+	if (cmd == ID_UPDATE || (cmd == ID_UPDATE_ALL && Release_rc == 0 && Release.found)) {
 		char q[600];
 		if (!Release.found)
 			return;
@@ -1044,7 +1136,7 @@ static void start_job(int cmd)
 			Release.release.version, program_version());
 		if (MessageBoxA(Main_wnd, q, T(LN("ASCENT-DTU Content")), MB_YESNO | MB_ICONQUESTION) != IDYES)
 			return;
-	} else if (cmd != ID_REFRESH) {
+	} else if (cmd != ID_REFRESH && cmd != ID_UPDATE_ALL) {
 		if (sel < 0)
 			return;
 		memset(&it, 0, sizeof(it));
@@ -1097,8 +1189,12 @@ static void layout(void)
 	MoveWindow(List, m, 2 * m + bh, w - 2 * m, h - 5 * m - 4 * bh, TRUE);
 	MoveWindow(Status, m, h - 3 * m - 3 * bh + m / 2, w - 2 * m, bh, TRUE);
 	MoveWindow(Bar, m, h - 2 * m - 2 * bh + m / 2, w - 2 * m, bh * 2 / 3, TRUE);
-	for (i = 0; i < 5; i++)
-		MoveWindow(Buttons[i], i < 4 ? m + i * (bw + m) : w - m - bw, h - m - bh, bw, bh, TRUE);
+	// Install, Remove, Check / repair, Refresh on the left; Update all and
+	// Close on the right
+	for (i = 0; i < 4; i++)
+		MoveWindow(Buttons[i], m + i * (bw + m), h - m - bh, bw, bh, TRUE);
+	MoveWindow(Buttons[5], w - 2 * m - 2 * bw, h - m - bh, bw, bh, TRUE);
+	MoveWindow(Buttons[4], w - m - bw, h - m - bh, bw, bh, TRUE);
 	{
 		int cw[5] = { 330, 75, 75, 75, 170 }, k, total = 0;
 		for (k = 0; k < 5; k++) total += cw[k];
@@ -1137,6 +1233,8 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		Buttons[2] = make("BUTTON", T(LN("Check / re&pair")), BS_PUSHBUTTON, ID_REPAIR);
 		Buttons[3] = make("BUTTON", T(LN("Re&fresh")), BS_PUSHBUTTON, ID_REFRESH);
 		Buttons[4] = make("BUTTON", T(LN("Close")), BS_PUSHBUTTON, ID_CLOSE);
+		Buttons[5] = make("BUTTON", T(LN("Update &all")), BS_PUSHBUTTON, ID_UPDATE_ALL);
+		EnableWindow(Buttons[5], FALSE);
 		Program = make("STATIC", "", SS_LEFTNOWORDWRAP | SS_ENDELLIPSIS, ID_PROGRAM);
 		Update_button = make("BUTTON", T(LN("&Update program")), BS_PUSHBUTTON, ID_UPDATE);
 		EnableWindow(Update_button, FALSE);
@@ -1150,7 +1248,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		layout();
 		return 0;
 	case WM_GETMINMAXINFO:
-		((MINMAXINFO *) lp)->ptMinTrackSize.x = 740;
+		((MINMAXINFO *) lp)->ptMinTrackSize.x = 900;
 		((MINMAXINFO *) lp)->ptMinTrackSize.y = 400;
 		return 0;
 	case WM_NOTIFY:
@@ -1159,7 +1257,7 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		return 0;
 	case WM_COMMAND:
 		switch (LOWORD(wp)) {
-		case ID_INSTALL: case ID_REMOVE: case ID_REPAIR: case ID_REFRESH: case ID_UPDATE:
+		case ID_INSTALL: case ID_REMOVE: case ID_REPAIR: case ID_REFRESH: case ID_UPDATE: case ID_UPDATE_ALL:
 			start_job(LOWORD(wp));
 			break;
 		case ID_CLOSE:
@@ -1174,19 +1272,23 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_APP_DONE: {
 		char text[1200];
 		Busy = 0;
-		if (Job_cmd == ID_UPDATE && Job_rc == 0) {
+		if ((Job_cmd == ID_UPDATE && Job_rc == 0) || (Job_cmd == ID_UPDATE_ALL && Job_rc == 0 && Job_program_runs)) {
 			// the setup program runs and replaces this program: close
 			DestroyWindow(w);
 			return 0;
 		}
-		if (Job_cmd == ID_REFRESH && Job_rc)
+		if (Job_cmd == ID_UPDATE_ALL)
+			snprintf(text, sizeof(text), "%s", Job_text);	// one message for the run
+		else if (Job_cmd == ID_REFRESH && Job_rc)
 			snprintf(text, sizeof(text), T(LN("The server cannot be reached: %s The installed packs can still be checked and removed.")), Last_error);
 		else if (Job_rc)
 			snprintf(text, sizeof(text), "%s", Last_error[0] ? Last_error : T(LN("The operation failed.")));
 		else if (Job_cmd == ID_REPAIR)
 			snprintf(text, sizeof(text), T(LN("%s: all files are good.")), pack_title(&Packs[Job_pack]));
+		else if (Job_cmd == ID_REFRESH && update_all_due())
+			snprintf(text, sizeof(text), "%s", T(LN("Select a pack to update, or click Update all.")));
 		else if (Job_cmd == ID_REFRESH)
-			snprintf(text, sizeof(text), "%s", T(LN("Select a pack. The game uses the packs at its next start.")));
+			snprintf(text, sizeof(text), "%s", T(LN("Everything is up to date.")));
 		else
 			snprintf(text, sizeof(text), "%s", T(LN("Done.")));
 		SetWindowTextA(Status, text);
@@ -1258,7 +1360,7 @@ static int run_window(void)
 	if (get_dpi)
 		dpi = (int) get_dpi();
 	w = CreateWindowExA(0, wc.lpszClassName, T(LN("ASCENT-DTU Content")), WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-		MulDiv(840, dpi, 96), MulDiv(460, dpi, 96), NULL, NULL, wc.hInstance, NULL);
+		MulDiv(920, dpi, 96), MulDiv(460, dpi, 96), NULL, NULL, wc.hInstance, NULL);
 	ShowWindow(w, SW_SHOWDEFAULT);		// the show state of the caller (STARTUPINFO)
 	while (GetMessageA(&m, NULL, 0, 0) > 0) {
 		if (!IsDialogMessageA(w, &m)) {
@@ -1275,7 +1377,8 @@ static void usage(void)
 {
 	out("Usage: ascent-content [--root DIR] [--url URL] [--releases URL] [--pre]\n"
 		"       [list | download PACK FILE | install PACK... | remove PACK... | verify PACK... |\n"
-		"       repair PACK... | update-check | update-program [--version V] [--no-launcher]]\n"
+		"       repair PACK... | update-check | update-program [--version V] [--no-launcher] |\n"
+		"       update-all [--no-launcher]]\n"
 		"Without a command the program opens its window.");
 }
 
@@ -1353,6 +1456,29 @@ int main(int argc, char **argv)
 		return run_window();
 	if (!strcmp(cmd, "update-check") || !strcmp(cmd, "update-program"))
 		return cmd_program(cmd, argc, argv, first);
+	if (!strcmp(cmd, "update-all")) {
+		// the packs with an update, then the program (as the button)
+		char result[1200];
+		int runs;
+		for (i = first; i < argc; i++) {
+			if (!strcmp(argv[i], "--no-launcher")) No_launcher = 1;
+			else if (!strcmp(argv[i], "--pre")) Pre_arg = 1;
+			else {
+				usage();
+				return EXIT_USAGE;
+			}
+		}
+		read_installed();
+		if ((rc = load_manifest()) != 0)
+			return rc;
+		read_installed();
+		if (program_check(Pre_arg, NULL) != 0)
+			out("INFO the releases cannot be checked: only the packs");
+		rc = update_all(result, sizeof(result), &runs);
+		if (!runs)
+			out(rc ? "ERROR: %s" : "INFO %s", result);
+		return rc;
+	}
 
 	read_installed();
 	if (!strcmp(cmd, "list")) {
