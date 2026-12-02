@@ -35,6 +35,7 @@
 #include "weapon.h"		// N_weapon_types
 #include "dtuobj.h"
 #include "dtuchar.h"
+#include "dtuscript.h"	// ASCENT: the global flag of the hidden curse (desc test)
 #include "dtuspell.h"
 #include "dtuatk.h"			// the attack timing rules
 #include "dtucombat.h"		// Dtu_fix_haste_attack, Dtu_fix_missile_rate
@@ -444,7 +445,22 @@ static void use_line(const dtu_misc_use *u)
 			break;
 		case DTU_MU_GEM:		line(LT("Cures blindness, else casts %s. One use for each mission."), dtu_spell_name(u->lo)); break;
 		case DTU_MU_SCROLL:		line(LT("Shows a text.")); break;
-		case DTU_MU_CURSED:		line(LT("Harms you by chance: spells, the map, your abilities and hit points. It is not used up.")); break;
+		case DTU_MU_CURSED:
+			// ASCENT: "Hidden curses" (dtuchar.h): the whole effect once the
+			// character knows it (the window has the text that hides it
+			// before, dtu_desc_item_text). The rolls of use_misc (0x6A).
+			if (!dtu_char_hidden_curses_on()) {
+				line(LT("Harms you by chance: spells, the map, your abilities and hit points. It is not used up."));
+				break;
+			}
+			line(LT("It is cursed. Each harm has a chance of 1 in 2:"));
+			line(LT("Casts each of these on you: %s."), s);
+			line(LT("You forget the map of the level."));
+			line(LT("Each ability drops for good to a random value from 1 to its value."));
+			line(Dtu_fix_cursed_scroll ? LT("Then it takes up to all but one of your hit points.") :
+				LT("Then it takes less than one hit point."));
+			line(LT("It is not used up."));
+			break;
 		case DTU_MU_TURN:		line(LT("Turns undead as a cleric of level %d."), dtu_char_spider_turn_level() + 1); break;
 		case DTU_MU_MAP:		line(LT("Shows the whole map.")); break;
 		case DTU_MU_ATTACK:		line(LT("Fires a missile at each creature in sight.")); break;
@@ -670,7 +686,13 @@ int dtu_desc_item_text(int type, int id, int count, int price, int sell, char *o
 		if (count >= 0 && counted(u))
 			line(charged(u) ? LT("Charges: %d") : LT("Count: %d"), count);
 		class_line(d.class_mask);
-		use_line(u);
+		if (u->kind == DTU_MU_CURSED && dtu_char_curse_hidden(type, id)) {
+			// ASCENT: "Hidden curses" (dtuchar.h): nothing of the curse
+			line(LT("Read it to release its magic."));
+			line(LT("It cannot be dropped or sold."));
+		}
+		else
+			use_line(u);
 	}
 	else if (type == OBJ_MISC && DTU_IS_KEY_ITEM(type, id))
 		line(LT("Key."));
@@ -1343,6 +1365,16 @@ int dtu_desc_log_all(int L)
 				sprintf(what, "market %d.%d", types[t], i);
 				fail += check(what, fe_font, 1);
 				n++;
+			}
+			// ASCENT: "Hidden curses" (dtuchar.h): the text of the scroll once
+			// the character knows the curse
+			if (dtu_char_curse_hidden(types[t], i)) {
+				dtu_script_set_gflag(DTU_CHAR_GF_CURSE_KNOWN, 1);
+				dtu_desc_item_text(types[t], i, 3, -1, 0, Text, sizeof(Text));
+				sprintf(what, "item %d.%d known", types[t], i);
+				fail += check(what, GAME_FONT, Dtu_hires != 0);
+				n++;
+				dtu_script_set_gflag(DTU_CHAR_GF_CURSE_KNOWN, 0);
 			}
 		}
 	for (i = 0; i < N_spell_types; i++) {

@@ -171,7 +171,7 @@ names them, and `weight` is a table keyword for the mass of the physics.
 | 103 | Banegem | none | - | same: plot item, no use; drop refused (0xB611C), fixed in adc32e8 |
 | 104 | Ruldegost Document | none | - | same: plot item, no use; drop refused (0xB611C), fixed in adc32e8. DROW5 gave 21 copies: G18 |
 | 105 | Kossuth Ruby | none | - | same: plot item, no use; drop refused (0xB611C), fixed in adc32e8 |
-| 106 | Cursed Scroll | 0x37A6A (0x3817F) | use_misc | fixed in a95cbb3: not used up; damage below half a point in 1.3, `Dtu_fix_cursed_scroll` |
+| 106 | Cursed Scroll | 0x37A6A (0x3817F) | use_misc | fixed in a95cbb3: not used up; damage below half a point in 1.3, `Dtu_fix_cursed_scroll`. New (not 1.3): "Hidden curses" (`Dtu_hidden_curses`) names it "Magic Scroll" until the first read (global flag 252) |
 | 107 | Violet Gem Key | none | - | same: key item (key list, doors: world audit) |
 | 108 | Violet Gem Key | none | - | same: key item (key list, doors: world audit) |
 | 109 | Violet Gem Key | none | - | same: key item (key list, doors: world audit) |

@@ -531,6 +531,29 @@ extern int Dtu_fix_speed_items;
 // (0x38159), so less than half a point. 1 (default): rand() % hit points
 // in whole points. 0 (-origcombat): the rule of the executable.
 extern int Dtu_fix_cursed_scroll;
+// ASCENT: "Hidden curses" (group "Restored and new content", on by default,
+// HiddenCurses of ascent.cfg; -nohiddencurses, -noimprovements and
+// -origitems clear it for a run). A request of the user, not in 1.3: the
+// Cursed Scroll (misc 106, the scroll of Xabash, BEHOLDER script 254) has
+// the name "Magic Scroll" and a description without the curse until the
+// character reads it. The use sets the global flag DTU_CHAR_GF_CURSE_KNOWN
+// of the player record (saved with the game), and from then on each copy
+// of the scroll shows its name of 1.3 and the whole effect. The item stays
+// misc 106, so the scripts that ask for it (Mirt, YPINN script 2) still
+// find it. The use also tells what the curse did. Off: the name, the text
+// and the messages of 1.3.
+extern int Dtu_hidden_curses;
+#define DTU_CURSED_SCROLL			0x6A	// misc 106
+#define DTU_CHAR_GF_CURSE_KNOWN		252		// the character has read a Cursed Scroll
+#define DTU_CURSE_HIDDEN_NAME		"Magic Scroll"	// the name of a weapon line of the tables too, so the catalogs translate it
+int dtu_char_hidden_curses_on(void);
+// 1: the item shows as DTU_CURSE_HIDDEN_NAME with the text that hides the
+// curse (the setting is on and the character has not read one)
+int dtu_char_curse_hidden(int type, int id);
+// Copies the shown name of each Cursed Scroll of the item list again (an
+// entry keeps a copy of its name): after a load, a use and a change of the
+// setting
+void dtu_char_curse_names(void);
 // ASCENT: the Potion of Hill Giant Strength and the Potion of
 // Invulnerability are fighter items after the table fixup of 1.3, but any
 // class can drink them (0x37A6A has no class test). 1 (default): only a

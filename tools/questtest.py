@@ -444,6 +444,42 @@ TESTS = [
     T("beholder_guard_key_orig", "BEHOLDER", "1:gflag=67,20:talkscript=255,150:talkscript=255",
       [r"dlg: speech \"He's in his bath chamber, just beyond that door\. Use the key I gave you to open it\.\""],
       [r"the text of the port for gab\.255\.3180"], frames=300, extra=["-noattack", "-origscript"]),
+    # BEHOLDER script 254 (Xabash) gives the Cursed Scroll (misc 106, label
+    # 16). "Hidden curses" (dtuchar.h): it is a Magic Scroll with a text that
+    # hides the curse, also after a save and a load. The first read sets
+    # global flag 252 and the name and the text become those of the curse
+    # ("desctext" logs the text of the description window, "dump" the item
+    # list); a save and a load keep that. Seed 3 gives the spells, the map
+    # and an ability the same way each run.
+    T("beholder_magic_scroll", "BEHOLDER",
+      "3:seed=3,5:give=16.106.1,6:desctext=16.106,7:dump,10:save=3,30:load=3,60:desctext=16.106,61:dump,"
+      "62:use=16.106,64:desctext=16.106,65:dump,70:save=4,90:load=4,120:desctext=16.106,121:dump,122:quest",
+      [r"desc text 16\.106: Magic Scroll\|[^\n]*Read it to release its magic\.\|It cannot be dropped or sold\.\n"
+       r"[\s\S]*type 16 id 106 'Magic Scroll' count 1[\s\S]*script: load 3[\s\S]*"
+       r"desc text 16\.106: Magic Scroll\|[^\n]*Read it to release its magic\.[\s\S]*type 16 id 106 'Magic Scroll' count 1"
+       r"[\s\S]*use: the Magic Scroll is a Cursed Scroll, global flag 252[\s\S]*use: Cursed Scroll: \d+ of \d+ hit points lost"
+       r"[\s\S]*desc text 16\.106: Cursed Scroll\|[^\n]*It is cursed\. Each harm has a chance of 1 in 2:\|"
+       r"[\s\S]*type 16 id 106 'Cursed Scroll' count 1[\s\S]*script: load 4[\s\S]*"
+       r"desc text 16\.106: Cursed Scroll\|[^\n]*It is cursed\.[\s\S]*type 16 id 106 'Cursed Scroll' count 1",
+       r"quest: [^\n]*gflags \[ (\d+ )*252 \]"],
+      [r"global flag 252 \(Dtu_hidden_curses\)[\s\S]*(desc text 16\.106: Magic Scroll|'Magic Scroll')",
+       r"(?s)Cursed Scroll, global flag.*Cursed Scroll, global flag"],
+      frames=130, extra=["-noattack"]),
+    # A character that has read one (flag 252) gets a second scroll: it
+    # shows as the Cursed Scroll at once. In Spanish: "Pergamino mágico",
+    # then "Pergamino maldito".
+    T("beholder_magic_scroll_known", "BEHOLDER", "3:gflag=252,5:give=16.106.1,6:desctext=16.106,7:dump",
+      [r"desc text 16\.106: Cursed Scroll\|", r"type 16 id 106 'Cursed Scroll' count 1"], [r"Magic Scroll"],
+      frames=20, extra=["-noattack"]),
+    T("beholder_magic_scroll_es", "BEHOLDER", "3:seed=3,5:give=16.106.1,6:desctext=16.106,8:use=16.106,10:desctext=16.106",
+      [r"desc text 16\.106: Pergamino mágico\|[^\n]*Léelo para liberar su magia\.[\s\S]*"
+       r"desc text 16\.106: Pergamino maldito\|[^\n]*Está maldito\."],
+      frames=20, extra=["-noattack", "-language", "es"]),
+    # -nohiddencurses (and -origitems): the name, the text and the
+    # messages of 1.3, no flag.
+    T("beholder_magic_scroll_orig", "BEHOLDER", "3:seed=3,5:give=16.106.1,6:desctext=16.106,7:use=16.106,8:quest",
+      [r"desc text 16\.106: Cursed Scroll\|[^\n]*Harms you by chance"],
+      [r"Magic Scroll", r"global flag 252", r"gflags \[ (\d+ )*252 \]"], frames=20, extra=["-noattack", "-nohiddencurses"]),
     # IBBALAR: command 19 at segment 0: no scenery named "Spectator Stone".
     T("ibbalar_flag19_stone", "IBBALAR", "40:goseg=0,60:quest", [r"quest: mflags \[ \]"], frames=90),
     # FLAME: command 17 at segments 2 and 519.
@@ -506,6 +542,13 @@ TESTS = [
     T("ypinn_mirt_points", "YPINN", "5:class=3,10:goobj=2,15:talk=2,40:talk=2",
       [r"thief points: level 1, paid 0, 60 points \(added\)[\s\S]*thief points: level 1, paid 1, 60 points \(added\)"],
       frames=70),
+    # YPINN script 2, Mirt (object 2): with global flag 112 (Xabash gave the
+    # scroll) label 200 offers the two replies of the scroll while the player
+    # has misc 106. With "Hidden curses" the item is still misc 106 under the
+    # name Magic Scroll: the second reply hands it over (TAKE MISC 106, flag 113).
+    T("ypinn_mirt_magic_scroll", "YPINN", "2:gflag=112,3:give=16.106.1,10:goobj=2,15:talk=2,60:talk=2,110:dump,111:quest",
+      [r"I have a REALLY big favor to ask you", r"Mirt takes the scroll\.", r"gflags \[ [^\]]*\b113\b"],
+      [r"type 16 id 106 '"], frames=120, dlg="1,1,1,1,2," + ONES),
     T("ypinn_mirt_points_orig", "YPINN", "5:class=3,10:goobj=2,15:talk=2,40:talk=2",
       [r"thief points: level 1, paid 0, 40 points\s[\s\S]*thief points: level 1, paid 0, 40 points\s"],
       [r"\(added\)"], frames=70, extra=["-origscript"]),

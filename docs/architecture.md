@@ -184,8 +184,12 @@ is in the group "Restored and new content" of the Improvements menu
 group). Each line is a setting of `dtuopts.h`, on by default, and with the
 line off the level is as 1.3 ships it. The first one is "The dragon
 Tamaramagil" (`Dtu_restored_dragon`, `dtudragon.c`, `re/dragon.md`), then
-"New gear" (`Dtu_new_gear`, `dtugear.c`) and "The phylactery of the lich"
-(`Dtu_lich_phylactery`, `dtulich.c`, `re/lich.md`).
+"New gear" (`Dtu_new_gear`, `dtugear.c`), "The phylactery of the lich"
+(`Dtu_lich_phylactery`, `dtulich.c`, `re/lich.md`), "Gear for single class
+mages and thieves" (`Dtu_class_gear`) and "Hidden curses"
+(`Dtu_hidden_curses`, `dtuchar.c`: the Cursed Scroll is a "Magic Scroll"
+until the first read, global flag 252; `HiddenCurses` of `ascent.cfg`;
+`-nohiddencurses`, `-noimprovements` and `-origitems` clear it for a run).
 
 The experience and combat log improvements (`dtuxp.h`):
 

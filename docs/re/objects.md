@@ -1567,7 +1567,14 @@ to 8; the audit of each item id is [gear.md](../audit/gear.md). (Code)
 - Wands: a weapon with `PC_spell` in the hand casts the spell with template 3
   and uses one charge (0x56A0D).
 - There is no identification, no weight rule and no cursed item other than
-  the Cursed Scroll.
+  the Cursed Scroll (misc 106: all 39 tables that have the line, no other
+  name with "curse"). ASCENT: "Hidden curses" (`Dtu_hidden_curses`,
+  `dtuchar.h`, on by default, not in 1.3) shows it as "Magic Scroll" until
+  the character reads one: the read sets global flag 252 of the player
+  record, and then every copy has its name of 1.3. The item number stays
+  106, so script 2 of YPINN (Mirt, `player_has(MISC 106)`, `TAKE MISC 106`)
+  still finds it. It is a plot item with value -1 (no sale, no market line)
+  and `non_hotkey_item` (no hot key box).
 
 ## New gear (ASCENT, not in 1.3)
 

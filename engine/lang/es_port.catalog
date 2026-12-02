@@ -3540,3 +3540,59 @@ en: Short Bow of Lightning +3
 tr: Arco del relámpago +3
 gender: m
 plural: Arcos del relámpago +3
+
+id: port.the_scroll_is_cursed
+en: The scroll is cursed!
+tr: ¡El pergamino está maldito!
+
+id: port.the_curse_casts_on_you_s
+en: The curse casts on you: %s.
+tr: La maldición lanza sobre ti: %s.
+
+id: port.the_curse_wipes_the_map_of_this_level_fr
+en: The curse wipes the map of this level from your memory.
+tr: La maldición borra de tu memoria el mapa de este nivel.
+
+id: port.the_curse_lowers_your_s_from_d_to_d
+en: The curse lowers your %s from %d to %d.
+tr: La maldición baja tu %s de %d a %d.
+
+id: port.it_is_cursed_each_harm_has_a_chance_of_1
+en: It is cursed. Each harm has a chance of 1 in 2:
+tr: Está maldito. Cada daño tiene una probabilidad de 1 entre 2:
+
+id: port.casts_each_of_these_on_you_s
+en: Casts each of these on you: %s.
+tr: Lanza sobre ti cada uno de estos: %s.
+
+id: port.you_forget_the_map_of_the_level
+en: You forget the map of the level.
+tr: Olvidas el mapa del nivel.
+
+id: port.each_ability_drops_for_good_to_a_random_
+en: Each ability drops for good to a random value from 1 to its value.
+tr: Cada característica baja para siempre a un valor al azar entre 1 y su valor.
+
+id: port.then_it_takes_up_to_all_but_one_of_your_
+en: Then it takes up to all but one of your hit points.
+tr: Después te quita todos tus puntos de golpe menos uno como mucho.
+
+id: port.then_it_takes_less_than_one_hit_point
+en: Then it takes less than one hit point.
+tr: Después te quita menos de un punto de golpe.
+
+id: port.it_is_not_used_up
+en: It is not used up.
+tr: No se gasta.
+
+id: port.read_it_to_release_its_magic
+en: Read it to release its magic.
+tr: Léelo para liberar su magia.
+
+id: port.it_cannot_be_dropped_or_sold
+en: It cannot be dropped or sold.
+tr: No se puede soltar ni vender.
+
+id: port.hidden_curses
+en: Hidden curses
+tr: Maldiciones ocultas

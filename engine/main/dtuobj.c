@@ -385,6 +385,9 @@ char *dtu_item_shown_name(int type, int id, char *name)
 
 	if (kind < 0 || name == NULL)
 		return name;
+	// ASCENT: "Hidden curses" (dtuchar.h): the Cursed Scroll before the first read
+	if (dtu_char_curse_hidden(type, id) && !strnicmp(name, "Cursed Scroll", 13))
+		return (char *) DTU_CURSE_HIDDEN_NAME;
 	fixed = (char *) dtu_itemfix_name(kind, id, name);
 	if (fixed != name && Dtu_language != DTU_LANG_EN && dtu_tr_name(fixed) == fixed)
 		return name;

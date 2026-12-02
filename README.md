@@ -118,6 +118,10 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 * Morik Stormhand, the lich of the Crypts of Clangeddin, protects himself with four spells the moment he sees you, and only a Dispel Magic takes them away. His phylactery is hidden in the crypts before his room. Break it and he fights without them; break it during the fight and they end at once. Barander and the dust of the crypts give hints. See [docs/re/lich.md](docs/re/lich.md).
 
+**Hidden curses** (on by default)
+
+* The scroll that Xabash gives you looks like a plain Magic Scroll, and its description tells nothing of the curse. Read it and you learn what it is: the name and the description change for good, and the message log tells what the curse did to you. The original game names it a Cursed Scroll and keeps no secret.
+
 **Controls**
 
 * A separate Climb Wall key, so Activate no longer tries to climb a wall when you pull a lever.
