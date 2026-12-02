@@ -1419,6 +1419,82 @@ def test_text_input_game(t):
     assert desc == "¡Peñíscola!".encode("latin-1"), "the description is %r" % desc
 
 
+def menu_lines(d):
+    """The "Menu:" lines of the session log (nm_scroll_end of newmenu.c,
+    fe_scroll_end of dtufe.c): title -> list of (scrolls, reached, out,
+    cursor out, too wide)."""
+    out = {}
+    pat = re.compile(r'Menu: "(.*)": box \d+ x \d+, (scrolls|fits), cursor item -?\d+ at y -?\d+, last item -?\d+ '
+                     r'(reached|not reached); lines outside the box (\d+), cursor outside the box (\d+), lines too wide (\d+)')
+    for line in session_log(d).splitlines():
+        m = pat.search(line)
+        if m:
+            out.setdefault(m.group(1).strip(), []).append(
+                (m.group(2) == "scrolls", m.group(3) == "reached", int(m.group(4)), int(m.group(5)), int(m.group(6))))
+    return out
+
+
+def test_settings_menus_fit(t):
+    """Each settings menu of the game (F2 Options and its sub menus
+    Language, Improvements, Detail levels, Graphics, Controls) and of the front end (Options, Controls, Improvements, Graphics,
+    Language) fits in the screen: the cursor walks down past the last line
+    of each one, and the check of each frame (nm_scroll_check, fe_scroll_check)
+    finds no line outside the box, no cursor line out of view and no line
+    wider than the box. The Improvements menu is higher than the box of
+    newmenu (200 pixels), so its list scrolls. In English and Spanish, in
+    the high and the low resolution."""
+    walk = ["key down", "wait 2"] * 30
+    down = lambda n: ["key down", "wait 2"] * n
+    # in the game: the F2 options (0 Brightness, 5 Language, 7 Improvements,
+    # 8 Detail levels, 9 Controls, 11 Graphics; down from item 0). The ESC
+    # menu of the inn is a question; the ESC menu elsewhere opens the same
+    # Improvements and Graphics menus.
+    game = ["gamekeys", "wait 20", "key f2", "wait 5"] + walk + ["key esc", "wait 5"]
+    for steps in (3, 5, 6, 9, 7):
+        game += ["key f2", "wait 5"] + down(steps) + ["key enter", "wait 5"] + walk + \
+            ["key esc", "wait 5", "key esc", "wait 5"]
+    # the front end: main menu item 2 Options (6 Controls, 7 Improvements,
+    # 8 Graphics, 9 Language). The main menu keeps its item after Escape.
+    fe = ["wait 60"] + down(2) + ["key enter", "wait 20"] + walk + ["key esc", "wait 20"]
+    for steps in (4, 5, 6, 3):
+        fe += ["key enter", "wait 20"] + down(steps) + ["key enter", "wait 20"] + walk + \
+            ["key esc", "wait 20", "key esc", "wait 20"]
+    expect = {"en": ("Options:", "Improvements", "Graphics", "Language", "Controls", "Options"),
+              "es": ("Mejoras",)}
+    failures = []
+    for lang in ("en", "es"):
+        for res in ("hi", "lo"):
+            extra = ["-fixedfps", "30", "-language", lang] + (["-lowres"] if res == "lo" else [])
+            seen = {}
+            for where, lines, level in (("game", game, None), ("fe", fe, "")):
+                name = "menus_%s_%s_%s" % (where, lang, res)
+                shots, d = t.run(name, lines, extra=extra, level=level)
+                if t.args.shots and shots:
+                    os.makedirs(t.args.shots, exist_ok=True)
+                    for k, v in shots.items():
+                        save_png(v, os.path.join(t.args.shots, "%s_%s.png" % (name, k)))
+                menus = menu_lines(d)
+                for title, rows in menus.items():
+                    for scrolls, reached, out, cur_out, wide in rows:
+                        what = "%s %s %s: menu %r" % (where, lang, res, title)
+                        if out:
+                            failures.append("%s: %d lines outside the box" % (what, out))
+                        if cur_out:
+                            failures.append("%s: the cursor line was out of view in %d frames" % (what, cur_out))
+                        if wide:
+                            failures.append("%s: %d lines wider than the box" % (what, wide))
+                        seen[where, title] = seen.get((where, title)) is True or reached
+                if len(menus) < (6 if where == "game" else 5):
+                    failures.append("%s: only the menus %s were seen" % (name, sorted(menus)))
+            for (where, title), reached in seen.items():
+                if reached is not True:
+                    failures.append("%s %s %s: menu %r: the cursor did not reach the last line" % (where, lang, res, title))
+            for title in expect[lang]:
+                if not any(k[1].startswith(title) for k in seen):
+                    failures.append("%s %s: no menu %r (seen %s)" % (lang, res, title, sorted(seen)))
+    assert not failures, "; ".join(failures)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

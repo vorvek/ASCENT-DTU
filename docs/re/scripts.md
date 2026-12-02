@@ -818,7 +818,7 @@ table of YPINN: 0x26 "Skull Key", 0x6B to 0x79 "Violet Gem Key", 0x12 to
 
 ### The class gear (port, not in 1.3)
 
-The setting "Gear for single class mages and thieves" (`Dtu_class_gear`,
+The setting "Single class mage and thief gear" (`Dtu_class_gear`,
 engine/main/dtugear.h; the blocks in engine/main/dtuclassgear.c) patches
 three records of GABE 1.3 when they are decoded, as `patch_devlin` and
 `patch_aleena` do: the size and the changed bytes are checked, a GOTO or a

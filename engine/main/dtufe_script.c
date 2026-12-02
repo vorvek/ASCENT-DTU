@@ -103,7 +103,7 @@
 // While the script has commands the clock of the front end is the frame
 // count (30 frames are one second), so a run always gives the same frames.
 
-#define SCRIPT_MAX	400
+#define SCRIPT_MAX	2000		// the most lines (tools/uitest.py walks long menus)
 
 static char *Script_line[SCRIPT_MAX];
 int Script_n, Script_pos, Script_wait;

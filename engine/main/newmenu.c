@@ -503,6 +503,8 @@ static char rcsid[] = "$Id: newmenu.c 2.8 1995/05/26 16:16:28 john Exp $";
 #include "dtufe.h"		// ASCENT: dtufe_menu_script_frame() for the test scripts
 #include "dtudisp.h"		// ASCENT: dtu_febgnd_load() and Dtu_hires for the box background
 #include "dtuhdui.h"		// ASCENT: the upscaled box background
+#include "dtufile.h"		// ASCENT: dtu_log() for the check of the scrolling list
+#include "args.h"		// ASCENT: FindArg() for the check of the scrolling list
 #include "network.h"
 #include "iff.h"
 #include "pcx.h"
@@ -1109,6 +1111,189 @@ void draw_item( bkg * b, newmenu_item *item, int is_current )
 
 }
 
+// ASCENT: new. The scrolling list of newmenu_do3. The box of newmenu is no
+// higher than 200 pixels (and no wider than 320), in both forms of the
+// interface. Descent 1 and 1.3 cut off the items below it, and the cursor
+// went out of the box when it moved to them. The port's own menus (the
+// Improvements) have more items than the box holds. When the items are
+// higher than the box, the list scrolls: it shows the items that fit and
+// keeps the current item in view, with the headings (text items) just above
+// it and the text items just below it when they fit. A mark at the right
+// edge shows that more items are above (a triangle up) or below (a triangle
+// down); a click on a mark makes the first item past that edge the current
+// one. The keys and the wheel move the current item as before. A menu that
+// fits is drawn as before.
+typedef struct nm_scroll {
+	int on;					// the items are higher than the box
+	int top;				// the first item shown (-1: not set yet)
+	int list_top, list_bot;	// the rows of the items in the box (list_bot excluded)
+	int box_w, box_h;
+	int *base_y;			// the y of each item with the list at its start
+	int *text_w;			// the width of the text of each item
+	char *title;
+	// the check of each frame (nm_scroll_check), written to the log when
+	// the menu closes (nm_scroll_end)
+	int lines_out, cursor_out, too_wide, last_choice, last_y;
+	int last_item, reached_last;	// the last item that is not text, the cursor was on it
+} nm_scroll;
+
+#define NM_MARK_X(s)	((s)->box_w - 11)		// the middle of a mark; the shadow is at w-6 to w-1
+#define NM_MARK_ROWS	4
+
+// The item is in the list part that is shown.
+static int nm_scroll_shown( nm_scroll *s, newmenu_item *it )
+{
+	return !s->on || (it->y >= s->list_top && it->y + it->h <= s->list_bot);
+}
+
+// The items top to last fit in the list.
+static int nm_scroll_fits( nm_scroll *s, newmenu_item *item, int top, int last )
+{
+	return s->base_y[last] + item[last].h - s->base_y[top] <= s->list_bot - s->list_top;
+}
+
+static void nm_scroll_init( nm_scroll *s, newmenu_item *item, int n, int w, int h, char *title )
+{
+	int i;
+
+	s->box_w = w;
+	s->box_h = h;
+	s->title = title;
+	for (i=0; i<n; i++ )
+		s->base_y[i] = item[i].y;
+	s->list_top = item[0].y;
+	// The items of a menu that fits end 15 pixels above the bottom; the
+	// shadow is the last 6 rows.
+	s->list_bot = h - 12;
+	s->on = item[n-1].y + item[n-1].h > s->list_bot;
+	s->top = -1;
+	s->last_choice = -1;
+	s->last_item = -1;
+	for (i=0; i<n; i++ )
+		if ( item[i].type != NM_TYPE_TEXT )
+			s->last_item = i;
+}
+
+// Scrolls the list so that item choice (-1: none) is shown. The items are
+// moved and drawn again, on the background of the box.
+static void nm_scroll_to( nm_scroll *s, newmenu_item *item, int n, int choice, bkg *b )
+{
+	int top, first, last, i;
+
+	if ( !s->on )
+		return;
+	top = s->top < 0 ? 0 : s->top;
+	if ( choice >= 0 && choice < n )	{
+		first = last = choice;
+		while ( first > 0 && item[first-1].type == NM_TYPE_TEXT && nm_scroll_fits( s, item, first-1, last ) )
+			first--;
+		while ( last < n-1 && item[last+1].type == NM_TYPE_TEXT && nm_scroll_fits( s, item, first, last+1 ) )
+			last++;
+		if ( top > first )
+			top = first;
+		while ( top < choice && !nm_scroll_fits( s, item, top, last ) )
+			top++;
+	}
+	// no empty rows at the end of the list
+	while ( top > 0 && nm_scroll_fits( s, item, top-1, n-1 ) )
+		top--;
+	if ( top == s->top )
+		return;
+	s->top = top;
+	for (i=0; i<n; i++ )	{
+		item[i].y = s->base_y[i] - (s->base_y[top] - s->base_y[0]);
+		item[i].redraw = 1;
+	}
+	gr_bm_bitblt( s->box_w - 11, s->list_bot - s->list_top, 5, s->list_top, 5, s->list_top, b->background, &(grd_curcanv->cv_bitmap) );
+}
+
+// The marks: 1 if items are above the list, 2 if items are below it.
+static int nm_scroll_marks( nm_scroll *s, newmenu_item *item, int n )
+{
+	if ( !s->on )
+		return 0;
+	return (s->top > 0 ? 1 : 0) | (nm_scroll_shown( s, &item[n-1] ) ? 0 : 2);
+}
+
+static void nm_scroll_draw_marks( nm_scroll *s, newmenu_item *item, int n, bkg *b )
+{
+	int marks = nm_scroll_marks( s, item, n ), r, cx = NM_MARK_X(s);
+
+	b = b;
+	if ( !marks )
+		return;
+	gr_setcolor( BM_XRGB(31,27,10) );
+	for (r=0; r<NM_MARK_ROWS; r++ )	{
+		if ( marks & 1 )
+			gr_urect( cx-r, s->list_top+r, cx+r, s->list_top+r );
+		if ( marks & 2 )
+			gr_urect( cx-r, s->list_bot-1-r, cx+r, s->list_bot-1-r );
+	}
+}
+
+// The item that a click at (mx, my) on a mark makes the current one: the
+// first item that is not text above or below the list. -1: no mark there.
+static int nm_scroll_mark( nm_scroll *s, newmenu_item *item, int n, int mx, int my )
+{
+	int marks = nm_scroll_marks( s, item, n ), i;
+
+	if ( !marks || mx < NM_MARK_X(s) - 7 || mx > NM_MARK_X(s) + 7 )
+		return -1;
+	if ( (marks & 1) && my >= s->list_top - 3 && my < s->list_top + NM_MARK_ROWS + 3 )	{
+		for (i=s->top-1; i>=0; i-- )
+			if ( item[i].type != NM_TYPE_TEXT )
+				return i;
+	}
+	if ( (marks & 2) && my >= s->list_bot - NM_MARK_ROWS - 3 && my < s->list_bot + 3 )	{
+		for (i=0; i<n; i++ )
+			if ( item[i].type != NM_TYPE_TEXT && item[i].y + item[i].h > s->list_bot )
+				return i;
+	}
+	return -1;
+}
+
+// The check of a frame: an item drawn outside the box (or into its
+// shadow), an item text that goes into the right margin of 15 pixels (the
+// marks and the shadow), the current item not shown.
+static void nm_scroll_check( nm_scroll *s, newmenu_item *item, int n, int choice )
+{
+	int i, out = 0, wide = 0;
+
+	for (i=0; i<n; i++ )	{
+		if ( !nm_scroll_shown( s, &item[i] ) )
+			continue;
+		if ( item[i].y < 0 || item[i].y + item[i].h > s->box_h - 6 )
+			out++;
+		if ( item[i].type != NM_TYPE_TEXT || item[i].text[0] )
+			if ( item[i].x + s->text_w[i] > s->box_w - 15 )		// the marks are at the right
+				wide++;
+	}
+	if ( out > s->lines_out )
+		s->lines_out = out;
+	if ( wide > s->too_wide )
+		s->too_wide = wide;
+	if ( choice >= 0 && choice < n )	{
+		if ( !nm_scroll_shown( s, &item[choice] ) || item[choice].y + item[choice].h > s->box_h - 6 )
+			s->cursor_out++;
+		s->last_choice = choice;
+		s->last_y = item[choice].y;
+		if ( choice == s->last_item )
+			s->reached_last = 1;
+	}
+}
+
+// The menu closes: the log has a line when the check found a fault, and
+// in a test run (-fescript, tools/uitest.py) always.
+static void nm_scroll_end( nm_scroll *s )
+{
+	if ( s->lines_out || s->cursor_out || s->too_wide || FindArg("-fescript") )
+		dtu_log( "Menu: \"%s\": box %d x %d, %s, cursor item %d at y %d, last item %d %s; lines outside the box %d, cursor outside the box %d, lines too wide %d\n",
+			s->title ? s->title : "", s->box_w, s->box_h, s->on ? "scrolls" : "fits", s->last_choice, s->last_y, s->last_item, s->reached_last ? "reached" : "not reached",
+			s->lines_out, s->cursor_out, s->too_wide );
+	free( s->base_y );
+	s->base_y = s->text_w = NULL;
+}
+
 char *Newmenu_allowed_chars=NULL;
 
 // ASCENT: the test of char_allowed with the ranges p (NULL: any). DTU 1.3
@@ -1190,9 +1375,14 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 	bkg bg;
 	int all_text=0;		//set true if all text items
 	int time_stopped=0;
+	nm_scroll sc;		// ASCENT: the scrolling list (nm_scroll_*)
 
 	if (nitems < 1 )
 		return -1;
+	memset( &sc, 0, sizeof(sc) );
+	sc.base_y = (int *) malloc( nitems * 2 * sizeof(int) );
+	Assert( sc.base_y != NULL );
+	sc.text_w = sc.base_y + nitems;
 
 	// ASCENT: the text of the code in the language of the text (dtulang.h).
 	// The strings of the text file are translated already. The text of an
@@ -1335,6 +1525,7 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 
 		item[i].w = string_width;
 		item[i].h = string_height;
+		sc.text_w[i] = string_width;		// ASCENT: the check of the width (nm_scroll_check)
 
 		if ( string_width > w )
 			w = string_width;		// Save maximum width
@@ -1456,6 +1647,7 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 				item[i].value=1;
 		}
 	}
+	nm_scroll_init( &sc, item, nitems, w, h, title ? title : subtitle );
 
 	old_keyd_repeat = keyd_repeat;
 	keyd_repeat = 1;
@@ -1478,7 +1670,8 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 				break; 
 			}
 		}
-	} 
+	}
+	nm_scroll_to( &sc, item, nitems, all_text ? -1 : choice, &bg );		// ASCENT
 	done = 0;
 
 	// Clear mouse, joystick to clear button presses.
@@ -1501,7 +1694,7 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 		// button. The right button is Escape.
 		if ( nm_pointer_on() )	{
 			nm_ptr p;
-			int hit = -1, mx, my;
+			int hit = -1, mx, my, mark;
 
 			nm_pointer_poll( &p );
 			// While a name is typed in an input menu item (a save slot),
@@ -1514,12 +1707,33 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 			}
 			mx = p.x - x;
 			my = p.y - y;
-			if ( mx >= 5 && mx < w - 5 )
+			// a mark of the scrolling list (nm_scroll_mark) is not an item
+			mark = nm_scroll_mark( &sc, item, nitems, mx, my );
+			if ( mx >= 5 && mx < w - 5 && mark < 0 )
 				for (i=0; i<nitems; i++ )
-					if ( item[i].type!=NM_TYPE_TEXT && my >= item[i].y && my <= item[i].y + item[i].h )	{
+					if ( item[i].type!=NM_TYPE_TEXT && nm_scroll_shown( &sc, &item[i] ) && my >= item[i].y && my <= item[i].y + item[i].h )	{
 						hit = i;
 						break;
 					}
+			// ASCENT: a click on a mark of the scrolling list makes the
+			// first item past that edge the current one
+			if ( mark > -1 && p.click && !all_text && k == 0 )	{
+				int to = mark;
+				if ( to != choice )	{
+					if ( (choice>-1) && (item[choice].type==NM_TYPE_INPUT_MENU) )	{
+						item[choice].group=0;
+						strcpy(item[choice].text, item[choice].saved_text );
+						item[choice].value = -1;
+					}
+					if ( item[to].type==NM_TYPE_INPUT )
+						item[to].value = -1;
+					if ( choice > -1 )
+						item[choice].redraw = 1;
+					choice = to;
+					item[choice].redraw = 1;
+					p.click = 0;
+				}
+			}
 			if ( hit > -1 && !all_text && hit != choice && (p.moved || p.click) )	{
 				// the same changes as the Up and Down keys
 				if ( item[hit].type==NM_TYPE_INPUT )
@@ -1819,8 +2033,15 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 		}
 
 		gr_set_current_canvas(bg.menu_canvas);
+		// ASCENT: the scrolling list shows the current item (nm_scroll_to)
+		if ( !all_text )
+			nm_scroll_to( &sc, item, nitems, choice, &bg );
 		// Redraw everything...
 		for (i=0; i<nitems; i++ )	{
+			if ( !nm_scroll_shown( &sc, &item[i] ) )	{		// ASCENT: out of the list
+				item[i].redraw=0;
+				continue;
+			}
 			if (item[i].redraw)	{
 				draw_item( &bg, &item[i], (i==choice && !all_text) );
 				item[i].redraw=0;
@@ -1828,6 +2049,8 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 			else if (i==choice && (item[i].type==NM_TYPE_INPUT || (item[i].type==NM_TYPE_INPUT_MENU && item[i].group)))
 				update_cursor( &item[i]);
 		}
+		nm_scroll_draw_marks( &sc, item, nitems, &bg );		// ASCENT
+		nm_scroll_check( &sc, item, nitems, all_text ? -1 : choice );		// ASCENT
 
 		if ( gr_palette_faded_out )	{
 			gr_palette_fade_in( gr_palette, 32, 0 );
@@ -1854,8 +2077,9 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 	}
 
 	gr_free_sub_canvas( bg.menu_canvas );
+	nm_scroll_end( &sc );		// ASCENT
 
-	gr_set_current_canvas( NULL );			
+	gr_set_current_canvas( NULL );
 	grd_curcanv->cv_font	= save_font;
 	gr_set_current_canvas( save_canvas );			
 	keyd_repeat = old_keyd_repeat;

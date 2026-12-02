@@ -805,7 +805,7 @@ FIXES = [
      "([[Monster-Behavior]], the spell pages). In 1.3 every caster picks from one table and rarely attacks."),
     ("Dtu_new_gear (New gear)", "-nonewgear, -origitems or -noimprovements", "New content: new magic items, "
      "wands and loot, more gold and gems ([[New-Gear]])."),
-    ("Dtu_class_gear (Gear for single class mages and thieves)", "-noclassgear, -origitems, -origscript or "
+    ("Dtu_class_gear (Single class mage and thief gear)", "-noclassgear, -origitems, -origscript or "
      "-noimprovements", "New content: offers of Aleena Paladinstar, Nalbas Oddpepper and Mirt for a "
      "character with one class, a mage or a thief ([[New-Gear]])."),
     ("Dtu_restored_dragon (The dragon Tamaramagil)", "-origobj, -origtamaramagil or -noimprovements", "New content: the red "
@@ -1182,7 +1182,7 @@ class Pages:
             "[[Wizard Spells|Wizard-Spells]], [[Priest Spells|Priest-Spells]]).",
             "- New gear: new magic items, wands, the Rod of Spellbreaking, more gold and gems, and magic items "
             "of the original game in the market ([[New-Gear]]).",
-            "- Gear for single class mages and thieves: offers for a character with one class, a mage or "
+            "- Single class mage and thief gear: offers for a character with one class, a mage or "
             "a thief ([[New-Gear]]).",
             "- The dragon Tamaramagil: the red dragon of the drow temple and her hatchlings "
             "([[Encounters]]).",
@@ -2840,7 +2840,7 @@ class Pages:
             market.append("a %s %s" % (gd.item(c, i).name(), GEAR_STAGES[stage]))
         boots = gd.item(15, d["DTU_GEAR_BOOTS_ELVEN"]).name()
         bracers = gd.item(15, d["DTU_GEAR_BRACERS_ARCHERY"]).name()
-        return ["## Gear for single class mages and thieves", "",
+        return ["## Single class mage and thief gear", "",
                 "The setting \"%s\" (Improvements menu, on by default) gives a character with one class, a "
                 "mage or a thief, offers that the other characters do not get. No new class power: only gear, "
                 "and it costs gold. A character with two classes, a fighter or a cleric sees none of them. "
@@ -3147,12 +3147,12 @@ class Pages:
 NEW_GEAR_LINK = "New in ASCENT-DTU: [[New-Gear]]."
 NEW_GEAR_SETTING = "New gear"
 
-# The class gear (the setting "Gear for single class mages and thieves",
+# The class gear (the setting "Single class mage and thief gear",
 # engine/main/dtuclassgear.c and dtugear.h): who sells what, the prices and
 # the first mission (the mission number that the blocks test, None: no
 # test). Pages.check_class_gear() compares the prices and the missions with
 # the blocks of dtuclassgear.c and the goods with its sales.
-CLASS_GEAR_SETTING = "Gear for single class mages and thieves"
+CLASS_GEAR_SETTING = "Single class mage and thief gear"
 CLASS_GEAR = [
     ("mage", "Aleena Paladinstar", "Wand of Magic Missiles", [750], None,
      "the first visit; one more at each reward of Khelben that adds goods to the market"),

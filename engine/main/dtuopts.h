@@ -213,7 +213,7 @@ extern int Dtu_restored_dragon;
 // -origobj and -nophylactery clear it for one run. The variable is in
 // dtulich.c.
 extern int Dtu_lich_phylactery;
-// "Gear for single class mages and thieves": Aleena Paladinstar sells
+// "Single class mage and thief gear": Aleena Paladinstar sells
 // wands, scroll bundles, the Pearls of Power and bracers to a single class
 // mage, Nalbas and Mirt sell a poisoned bow, potions and old guild things
 // to a single class thief (dtugear.h, the script patches of

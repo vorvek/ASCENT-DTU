@@ -569,6 +569,28 @@ wheel moves the selection, changes a slider or a number, or scrolls a list.
 The cursor of the play screen is taken out of the frame under a menu. The
 setting `Dtu_fe_original_input` turns all of this off.
 
+The box of `newmenu_do3` is at most 320 x 200 pixels in both forms of the
+interface (in the 640 x 480 form it is centered). Descent 1 cuts off the
+items below 200 pixels, and its cursor goes out of the box when it moves to
+them. No menu of 1.3 is that high. Port fix (a port bug, no setting): the
+Improvements menu of the port has more items than the box holds, so a list
+that is higher than the box scrolls (`nm_scroll_*` in `newmenu.c`). The list
+shows the items that fit and keeps the current item in view, with the
+headings (text items) just above it and the text items just below it when
+they fit. A small triangle at the right edge shows that more items are
+above or below; a click on it makes the first item past that edge the
+current one. The keys and the wheel move the current item as before. A
+menu that fits is drawn as before. The front end menu (`fe_menu` in
+`dtufe.c`, 640 x 480) has the same list (`fe_scroll_*`), and there the
+wheel moves the current item of a list that scrolls. When a menu closes,
+the log gets a line `Menu: "TITLE": ...` if an item was drawn outside the
+box, the current item was out of view or a text was wider than the box
+(and in a test run, `-fescript`, always): `tools/uitest.py`
+`test_settings_menus_fit` reads it. An item text must fit in 320 pixels
+less the margins (about 275 pixels, some 36 characters); the setting "Gear
+for single class mages and thieves" was named "Single class mage and thief
+gear" for that.
+
 Port addition (not in the executable): while the immersive mode is on and
 the window has the focus, the system pointer stays hidden at the center of
 the window. SDL holds it there in the relative mode; each frame the platform

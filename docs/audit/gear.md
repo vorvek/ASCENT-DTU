@@ -350,7 +350,7 @@ The setting "New gear" (`Dtu_new_gear`) gives the Amulets of Protection (28 to 3
 
 ## The class gear of the port (not in 1.3)
 
-The setting "Gear for single class mages and thieves" (`Dtu_class_gear`,
+The setting "Single class mage and thief gear" (`Dtu_class_gear`,
 engine/main/dtugear.h, the sellers in engine/main/dtuclassgear.c and
 docs/re/scripts.md section 10). The new lines go in after the lines of the
 new gear; with the setting off the tables and the scripts are those of

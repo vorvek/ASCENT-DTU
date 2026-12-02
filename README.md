@@ -103,7 +103,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * Bows and arrows: the bonuses to hit of the bow and the arrow add, and for the damage the larger of the two counts. The market sells Arrows +1, +2 and +3, Fire, Acid and Dispelling Arrows as the missions go on; each tier comes in a number and the one before it then has no limit. See [docs/re/combat.md](docs/re/combat.md), "Bows and arrows of the new gear".
 * Daland gives the Mace of Disruption for the altar of Kelemvor, a Flame Tongue waits in DROW2 for the troll fights, a Dagger of Venom waits behind a lock in DROW5, and the red dragon guards a treasure. See [docs/re/objects.md](docs/re/objects.md), "New gear".
 
-**Gear for single class mages and thieves** (on by default)
+**Single class mage and thief gear** (on by default)
 
 * A character with one class gets offers that nobody else gets. No new powers, only gear, and it is not free.
 * A mage: Aleena Paladinstar sells wands (one more Wand of Magic Missiles at each reward of Khelben), bundles of scrolls of spells you know, the Bracers of Defense AC2 and three Pearls of Power. A Pearl of Power gives back one spent spell slot of its level, once in each dungeon level and again after a rest.
