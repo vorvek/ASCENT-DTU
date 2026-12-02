@@ -467,13 +467,14 @@ TESTS = [
       frames=130, extra=["-noattack"]),
     # A character that has read one (flag 252) gets a second scroll: it
     # shows as the Cursed Scroll at once. In Spanish: "Pergamino mágico",
-    # then "Pergamino maldito".
+    # then "Pergamino maldito" (the item names are Spanish only with the
+    # catalogs of the language pack in the data folder).
     T("beholder_magic_scroll_known", "BEHOLDER", "3:gflag=252,5:give=16.106.1,6:desctext=16.106,7:dump",
       [r"desc text 16\.106: Cursed Scroll\|", r"type 16 id 106 'Cursed Scroll' count 1"], [r"Magic Scroll"],
       frames=20, extra=["-noattack"]),
     T("beholder_magic_scroll_es", "BEHOLDER", "3:seed=3,5:give=16.106.1,6:desctext=16.106,8:use=16.106,10:desctext=16.106",
-      [r"desc text 16\.106: Pergamino mágico\|[^\n]*Léelo para liberar su magia\.[\s\S]*"
-       r"desc text 16\.106: Pergamino maldito\|[^\n]*Está maldito\."],
+      [r"desc text 16\.106: (?:Pergamino mágico|Magic Scroll)\|[^\n]*Léelo para liberar su magia\.[\s\S]*"
+       r"desc text 16\.106: (?:Pergamino maldito|Cursed Scroll)\|[^\n]*Está maldito\."],
       frames=20, extra=["-noattack", "-language", "es"]),
     # -nohiddencurses (and -origitems): the name, the text and the
     # messages of 1.3, no flag.
