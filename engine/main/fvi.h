@@ -133,6 +133,7 @@ int object_intersects_wall(object *objp);
 // ASCENT: the radii of the body of a person, see fvi.c. The caller sets
 // Fvi_dtu_body before a query and clears it after the query.
 extern int Fvi_dtu_body;
+extern int Dtu_fix_face_edge;		// ASCENT: the edge of a face stops a body only where the body reaches it, see fvi.c
 extern fix Fvi_dtu_rad2;
 extern int Fvi_dtu_capsule;			// ASCENT: the capsule of the player, see fvi.c
 extern fix Fvi_dtu_cap_down, Fvi_dtu_cap_up;

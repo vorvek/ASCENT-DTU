@@ -219,6 +219,7 @@ static char rcsid[] = "$Id: controls.c 2.0 1995/02/27 11:27:11 john Exp $";
 #include <stdio.h>
 #include <string.h>
 #include <math.h>		// ASCENT: atan2 for the control lines of the session log
+#include "fvi.h"		// ASCENT: Dtu_fix_face_edge
 #include "platform.h"	// ASCENT: plat_input_log (-inputlog)
 #include "physics.h"
 #include "dtuobj.h"		// ASCENT: the objects of the target game
@@ -455,7 +456,7 @@ static void dtu_move_init(void)
 			Dtu_fix_floor_push = Dtu_fix_look_return = Dtu_fix_fly_bob = Dtu_fix_turn_ramp = Dtu_fix_jump_exit =
 			Dtu_fix_jump_path = Dtu_fix_ladder = Dtu_fix_wall_slide = Dtu_fix_wall_overlap =
 			Dtu_fix_fall_sound = Dtu_fix_fall_land_player = Dtu_fix_feather_fall = Dtu_fix_jump_spell = Dtu_fix_climb_floor =
-			Dtu_fix_climb_weapon = Dtu_fix_climb_messages = Dtu_fix_body_radius = 0;
+			Dtu_fix_climb_weapon = Dtu_fix_climb_messages = Dtu_fix_body_radius = Dtu_fix_face_edge = 0;
 	// ASCENT: test option: the weapon stays in the hand at a climb (dtuthief.c)
 	if (FindArg("-noclimbputaway"))
 		Dtu_fix_climb_weapon = 0;

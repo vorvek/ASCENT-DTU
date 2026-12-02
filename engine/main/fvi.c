@@ -232,6 +232,7 @@ static char rcsid[] = "$Id: fvi.c 2.3 1995/03/24 14:49:04 john Exp $";
 
 #include "inferno.h"
 #include "fvi.h"
+#include <math.h>		// ASCENT: sqrt for dtu_sweep_sphere_edge()
 #include "segment.h"
 #include "object.h"
 #include "wall.h"
@@ -409,6 +410,72 @@ uint check_point_to_face(vms_vector *checkp,segment *sp, side *s,int facenum,int
 }
 
 
+// ASCENT: Dtu_fix_face_edge. check_sphere_to_face() takes the point where
+// the sphere touches the plane of a face. When that point is out of the
+// face, it is a hit if the point is within rad of an edge of the face. So
+// a face stops a body up to rad beyond its edge, in the plane of the face.
+// Two faces whose planes cross an opening close it for a body that the
+// opening has room for: segment 496 of IBBALAR (the cell of the Ruby of
+// Kossuth) has two triangles at 45 degrees that end at the edges of its
+// opening into 495, 10.0 wide. Their planes are 3.54 from the axis there,
+// so no body with a wall radius above 3.54 left the cell, while it could
+// enter (a move away from a plane is no hit).
+// The correction, for the move of a body (Fvi_dtu_body 1 and 3): the
+// point out of the face is a hit only when the sphere reaches that edge
+// on its way from p0 to p1. An end of the edge is no hit, as in the base.
+// -origphys turns it off.
+int Dtu_fix_face_edge = 1;
+int Fvi_dtu_body = 0;
+
+// The first place of the center of a sphere on its way from p0 to p1
+// where the sphere touches the edge v0-v1. Returns 0 if it does not.
+static int dtu_sweep_sphere_edge(vms_vector *newp,vms_vector *p0,vms_vector *p1,vms_vector *v0,vms_vector *v1,fix rad)
+{
+	double e[3],m[3],w[3],wp[3],mp[3];
+	double len,a,b,c,disc,t,s,r = f2fl(rad),we,me;
+	int i;
+
+	e[0] = f2fl(v1->x - v0->x); e[1] = f2fl(v1->y - v0->y); e[2] = f2fl(v1->z - v0->z);
+	m[0] = f2fl(p1->x - p0->x); m[1] = f2fl(p1->y - p0->y); m[2] = f2fl(p1->z - p0->z);
+	w[0] = f2fl(p0->x - v0->x); w[1] = f2fl(p0->y - v0->y); w[2] = f2fl(p0->z - v0->z);
+	len = sqrt(e[0]*e[0] + e[1]*e[1] + e[2]*e[2]);
+	if (len < 1e-6)
+		return 0;
+	for (i = 0; i < 3; i++)
+		e[i] /= len;
+	we = w[0]*e[0] + w[1]*e[1] + w[2]*e[2];
+	me = m[0]*e[0] + m[1]*e[1] + m[2]*e[2];
+	for (i = 0; i < 3; i++) {
+		wp[i] = w[i] - we*e[i];			// the parts across the edge
+		mp[i] = m[i] - me*e[i];
+	}
+	a = mp[0]*mp[0] + mp[1]*mp[1] + mp[2]*mp[2];
+	b = 2*(wp[0]*mp[0] + wp[1]*mp[1] + wp[2]*mp[2]);
+	c = wp[0]*wp[0] + wp[1]*wp[1] + wp[2]*wp[2] - r*r;
+	if (c <= 0) {						// the sphere is on the edge at p0
+		if (b >= 0)
+			return 0;					// and moves away from it
+		t = 0;
+	}
+	else {
+		if (a < 1e-9 || b >= 0)
+			return 0;
+		disc = b*b - 4*a*c;
+		if (disc < 0)
+			return 0;
+		t = (-b - sqrt(disc))/(2*a);
+		if (t < 0 || t > 1)
+			return 0;
+	}
+	s = we + t*me;						// the place along the edge
+	if (s < 0 || s > len)
+		return 0;
+	newp->x = p0->x + fl2f(m[0]*t);
+	newp->y = p0->y + fl2f(m[1]*t);
+	newp->z = p0->z + fl2f(m[2]*t);
+	return 1;
+}
+
 //check if a sphere intersects a face
 check_sphere_to_face(vms_vector *pnt,segment *sp, side *s,int facenum,int nv,fix rad,int *vertex_list)
 {
@@ -521,6 +588,18 @@ int check_line_to_face(vms_vector *newp,vms_vector *p0,vms_vector *p1,segment *s
 
 	if (rad!=0)
 		vm_vec_scale_add2(&checkp,&norm,-rad);
+
+	// ASCENT: Dtu_fix_face_edge, see dtu_sweep_sphere_edge()
+	if (Dtu_fix_face_edge && rad != 0 && (Fvi_dtu_body == 1 || Fvi_dtu_body == 3)) {
+		uint edgemask = check_point_to_face(&checkp,seg,s,facenum,nv,vertex_list);
+		int edgenum;
+
+		if (edgemask == 0)
+			return IT_FACE;
+		for (edgenum=0;!(edgemask&1);(edgemask>>=1),edgenum++);
+		return dtu_sweep_sphere_edge(newp,p0,p1,&Vertices[vertex_list[facenum*3+edgenum]],
+			&Vertices[vertex_list[facenum*3+((edgenum+1)%nv)]],rad) ? IT_EDGE : IT_NONE;
+	}
 
 	return check_sphere_to_face(&checkp,seg,s,facenum,nv,rad,vertex_list);
 
@@ -1257,7 +1336,6 @@ int fvi_sub(vms_vector *intp,int *ints,vms_vector *p0,int startseg,vms_vector *p
 //      rad2 * 1.5), whatever rad is
 // The modes 2 and 3 are not in the executable. The mode 2 keeps a wall
 // that is near the player out of the search for the floor.
-int Fvi_dtu_body = 0;
 fix Fvi_dtu_rad2 = 0;
 
 // ASCENT: the query passes each side that has a child segment, as if each

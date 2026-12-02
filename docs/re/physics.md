@@ -586,6 +586,7 @@ setting is 1 (corrected) by default. The option `-origphys` sets all to 0.
 | `Dtu_fix_wall_slide` | 0.75 of the velocity into a wall comes back, on each frame while the player pushes, and the move of the frame is lost | The velocity into the wall is taken away, the velocity along it stays |
 | `Dtu_fix_wall_overlap` | (port) A body that starts inside the reach of a wall (rad + 1.0) hits it with each move and cannot move any more | The body is moved out of the reach of the wall along its normal (section 13) |
 | `Dtu_fix_body_radius` | (not a rule of the frame rate) The move radius is that of model 16 of the archive, up to 4.05 (walls 5.05) | At most 3.59375, the radius of the human archives (4.1, 13.3) |
+| `Dtu_fix_face_edge` | (not a rule of the frame rate) A face stops a body when the point where the body touches the plane of the face is within the radius of an edge of the face, also out of the face | A point out of the face is a hit only where the body reaches that edge on its way (13.4) |
 | `Dtu_fix_feather_fall` | Feather Fall (flag 0x80) stops the gravity of the player (4.3): the player stays at the height where a flight ends or where the floor ends | Feather Fall keeps the gravity. The limit of the velocity down (15.0) and the fall with no damage stay (bugs.md D27) |
 
 Not corrected: the 8 tries of the move loop for each frame.
@@ -1322,3 +1323,40 @@ Not done: the view turns with the steps, so the mouse look has up to 1/60 s more
 delay than before at a high frame rate. The animation frames of the models, the
 doors, the vclips and the lights change in steps of 1/60 s. The menus and the front
 end are not part of the game loop and do not change.
+
+### 13.4 The cell of the Ruby of Kossuth in IBBALAR (2026-12-02)
+
+A saved game of a user (level 30, IBBALAR, segment 497): the player walks
+into the cell of the Ruby of Kossuth and cannot leave it.
+
+Segment 497 is the cell, segment 496 is its opening and segment 495 is the
+passage (verified in `IBBALAR.LV2` with `tools/lvl.py`). Segment 496 is 5.0
+long. At the cell it is 20.0 wide at the ceiling and 10.0 wide at the floor,
+at the passage it is 10.0 wide. Its sides 0 and 2 have two triangles each.
+One of them is upright, at 45 degrees to the axis, and ends at the upright
+edge of the opening into 495 (x -210, z 285 and z 295).
+
+`check_sphere_to_face` (fvi.c, the code of Descent 1) takes the point where
+the sphere touches the plane of a face. A point out of the face is a hit
+when it is within the radius of an edge of the face. The planes of the two
+triangles are 3.54 from the axis at the opening (5.0 / sqrt 2), so each body
+with a wall radius above 3.54 stops there: the player has 4.59 (3.59 + 1.0)
+and stops at x -211.70, in the middle of the opening, with a hit of side 0
+and of side 2 in turn. The way in is free, because a move away from a plane
+is no hit. With `-origphys` the player stops at x -213.2 (wall radius 4.97).
+
+`Dtu_fix_face_edge` (on, off with `-origphys`): for the move of a body
+(`Fvi_dtu_body` 1 and 3) a point out of the face is a hit only when the
+sphere reaches that edge between the start and the end of the query
+(`dtu_sweep_sphere_edge`). An end of the edge is no hit, as before.
+
+Checked with the saved game (test command `load`, `-testmove`, `-movelog`):
+the player leaves the cell at 30, 60 and 144 frames for each second, with
+Improved physics on and off, with the view of the save (4 degrees to the
+right of the axis of the opening) and at 7 and 18 degrees to the left and 21
+degrees to the right. `tools/check_passage.py` passes.
+
+Not corrected: a walk at 27 degrees to the right goes up the leaning wall of
+the cell (the capsule takes it as a step) and stays in segment 496. The
+build before the correction does the same. The player must walk near the
+axis of the opening.
