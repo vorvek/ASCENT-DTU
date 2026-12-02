@@ -407,6 +407,38 @@ static int skip_requested(void)
 	return skip;
 }
 
+// ASCENT: Dtu_fix_movie_skip. FLAM1.MVE and CREDITV1.MVE start in the
+// middle of the game, with no sign before them: a key or a button of the
+// fight that comes in their first moment skipped them (a session log of a
+// user: CREDITV1.MVE skipped after 3 pictures, 0.13 s). The keys and the
+// buttons of the first DTU_MOVIE_SKIP_GUARD_US of these two movies are
+// thrown away. -origmovieskip turns it off.
+// Test options: -movieguard (the guard for -playmovie) and -movieclick MS
+// (a left mouse button MS after the start of the movie).
+#define DTU_MOVIE_SKIP_GUARD_US	1500000
+int Dtu_fix_movie_skip = 1;
+static uint64_t Skip_guard_us;		// the guard of the next movie
+static uint64_t Movie_click_us;
+static int Movie_clicked;
+
+static int skip_now(uint64_t t0, uint64_t guard)
+{
+	uint64_t t = plat_time_us() - t0;
+
+	if (Movie_click_us && !Movie_clicked && t >= Movie_click_us) {
+		Movie_clicked = 1;
+		plat_inject_window_mouse(1, 1, 0, 1);
+		plat_inject_window_mouse(1, 1, 0, 0);
+		plat_pump();
+	}
+	if (guard && t < guard) {
+		key_flush();
+		mouse_flush();
+		return 0;
+	}
+	return skip_requested();
+}
+
 // ASCENT: the last picture that was shown, for -movieshot (with the
 // subtitles)
 static const uint8_t *Shown8;
@@ -479,7 +511,10 @@ int dtumovie_play(const char *name)
 	hd_movie hd;
 	int r, result = DTUMOVIE_DONE, started = 0, dropped = 0, native;
 	uint64_t t0 = 0;
+	uint64_t guard = Skip_guard_us;		// ASCENT: Dtu_fix_movie_skip
 
+	Skip_guard_us = 0;
+	Movie_clicked = 0;
 	if (FindArg("-nomovies"))
 		return DTUMOVIE_MISSING;
 	if (!dtu_find_file(name, path, sizeof(path))) {
@@ -552,7 +587,7 @@ int dtumovie_play(const char *name)
 		} else {
 			while (!Movie_fast && (now = plat_time_us()) < due) {
 				int ms = (int) ((due - now) / 1000);
-				if (!plat_pump() || skip_requested()) {
+				if (!plat_pump() || skip_now(t0, guard)) {
 					result = DTUMOVIE_SKIPPED;
 					break;
 				}
@@ -562,7 +597,7 @@ int dtumovie_play(const char *name)
 				break;
 			present(&m, &hd, native, (int) (((uint64_t) k * m.frame_us) / 1000));
 		}
-		if (!plat_pump() || skip_requested()) {
+		if (!plat_pump() || skip_now(t0, guard)) {
 			result = DTUMOVIE_SKIPPED;
 			break;
 		}
@@ -616,6 +651,10 @@ void dtumovie_title(void)
 		if (s && s + 1 < Num_args)
 			Movie_shot = Args[s + 1];
 		Movie_fast = FindArg("-moviefast") != 0;
+		if ((n = FindArg("-movieclick")) != 0 && n + 1 < Num_args)
+			Movie_click_us = (uint64_t) atoi(Args[n + 1]) * 1000;
+		if (FindArg("-movieguard"))
+			Skip_guard_us = DTU_MOVIE_SKIP_GUARD_US;
 		dtumovie_play(Args[t + 1]);
 		exit(0);
 	}
@@ -636,6 +675,8 @@ void dtumovie_flame(void)
 	// 0xA9A5B: the sequence runs only with digital sound (0x2EF31). The
 	// port plays the movie in each case.
 	stop_time();
+	if (Dtu_fix_movie_skip && !FindArg("-origmovieskip"))
+		Skip_guard_us = DTU_MOVIE_SKIP_GUARD_US;
 	dtumovie_play("FLAM1.MVE");
 	start_time();
 }
@@ -647,6 +688,8 @@ int dtumovie_end_credits(void)
 	dtulog_event("End of the game: the credits movie CREDITV1.MVE (0xA6A2F)");		// ASCENT: the session log
 	printf("end of the game: CREDITV1.MVE\n");
 	stop_time();
+	if (Dtu_fix_movie_skip && !FindArg("-origmovieskip"))
+		Skip_guard_us = DTU_MOVIE_SKIP_GUARD_US;
 	dtumovie_play("CREDITV1.MVE");
 	start_time();
 	return dtu_hook_player_death_screen();
