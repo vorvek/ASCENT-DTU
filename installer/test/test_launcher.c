@@ -65,7 +65,7 @@ static void test_table(void)
 			CHECK(lc_n_labels(o->labels) == o->max - o->min + 1 && o->text[0]);
 		}
 	}
-	CHECK(head == 1 && impr == 19 && gfx == 13);
+	CHECK(head == 1 && impr == 20 && gfx == 13);
 	CHECK(lc_opt_index("ImprovedPhysics") == 0);
 	CHECK(lc_opt_index("Nothing") == -1);
 	CHECK(!strcmp(lc_label(DTU_LBL_SCALE, 0), "x1/2") && !strcmp(lc_label(DTU_LBL_SHADER, 2), "VGA"));
