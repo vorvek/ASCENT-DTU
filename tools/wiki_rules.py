@@ -1583,7 +1583,7 @@ class Pages:
             "- Find/Remove Traps (key F): search mode, movement at a third of the speed. One find roll "
             "for each trap and level; then you choose to remove it. A failed removal on d100 >= 96 "
             "sets the trap off. Only a trap in reach (40 units) in front of you is searched, and the weapon "
-            "in the hand plays no part. The search tells its result (`Dtu_fix_search_report`). With "
+            "in the hand plays no part. The search tells its result, also when it finds nothing. With "
             "\"Traps in scenery\" it also finds the fire trap of the crate in the Yawning Portal; once "
             "disabled, the crate breaks with no fire.",
             "- Move Silently (key M) and Hide In Shadows (a roll each time you stop): creatures do not "
