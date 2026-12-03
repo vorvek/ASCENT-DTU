@@ -60,6 +60,10 @@ extern int Dtu_fix_solid_effects;
 // ASCENT: Dtu_fix_glass_windows: the render traversal passes a closed wall
 // whose overlay has effect colors (render.c render_wid). -origfx clears it.
 extern int Dtu_fix_glass_windows;
+// ASCENT: Dtu_fix_dim_glass: in the dark view of the conversation window
+// the effect texels (glass) show the view behind them (texmerge.c,
+// texmap/tmapfx.c, the GPU shader). -origfx clears it.
+extern int Dtu_fix_dim_glass;
 // 1 when texture t (an index of Textures) has an effect color other than
 // 0xCF in its bitmap (texmerge_mark_wall_effects).
 int texmerge_texture_is_glass(int t);

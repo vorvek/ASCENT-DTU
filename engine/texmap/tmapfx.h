@@ -11,6 +11,7 @@ extern int Tmap_fx;			// the bitmap of draw_tmap has BM_FLAG_DTU_EFFECTS
 extern int Tmap_fx_row;		// the pulsing fade table row of color 0xCF (0x14C4E1, 25 to 30)
 extern int Tmap_dim;			// the dark view of the conversation window for this polygon (0 to 15, 0: off)
 extern ubyte Tmap_dim_fade[];	// the fade table of the polygons with Tmap_dim
+extern int Tmap_dim_fx_fix;	// 1: an effect texel in the dark view shows the screen (Dtu_fix_dim_glass)
 
 extern int Tmap_tint;			// the tint of the current object (0x14C4CD): 0x40 Detect Magic
 extern int Tmap_tint_fix;		// 1: the linear mapper tints as the perspective one (Dtu_fix_magic_tint)
@@ -31,7 +32,8 @@ typedef struct tmap_fx_span {
 // 1 for the eight effect colors.
 int tmap_fx_color_code(int c);
 // 1 when the texel color c is an effect color that the mapper draws with
-// tmap_fx_color: not one that the dark view of Tmap_dim takes first.
+// tmap_fx_color: not one that the dark view of Tmap_dim takes first (with
+// Tmap_dim_fx_fix, every effect color).
 int tmap_fx_effect(int c);
 // The value 0x14C4CE of the dark view of the conversation window for the
 // next view (0 to 15). It builds Tmap_dim_fade from gr_fade_table.
