@@ -498,6 +498,22 @@ TESTS = [
     T("beholder_magic_scroll_orig", "BEHOLDER", "3:seed=3,5:give=16.106.1,6:desctext=16.106,7:use=16.106,8:quest",
       [r"desc text 16\.106: Cursed Scroll\|[^\n]*Harms you by chance"],
       [r"Magic Scroll", r"global flag 252", r"gflags \[ (\d+ )*252 \]"], frames=20, extra=["-noattack", "-nohiddencurses"]),
+    # DROW5, "The body of Asborn" (dtuasborn.h): the segment of the Crystal
+    # Rose (435) fires trigger 19 (message 14, the floor of segment 431); the
+    # trigger switches itself off, so segment 431 after it shows nothing. A
+    # dead body (type "asborn", durnan.pof) lies on the floor of segment 435,
+    # also after a save and a load, and no second one is made.
+    T("drow5_asborn_rose", "DROW5", "20:goseg=435,40:save=3,60:load=3,90:goseg=431,110:goseg=435",
+      [r"the floor of seg 435 fires trigger 19\r?\nTRIG: trigger 19 \(on=1[^\n]*\nTRIG: say 14: You have found the tattered remains of Asborn",
+       r"asborn: the body is obj (\d+) \(type \d+\) in segment 435 at -340\.00 0\.73 239\.00",
+       r"asborn: the body is obj \d+ in segment 435 at -340\.00 0\.73 239\.00",
+       r"Restoring SG4_27\.LVL[\s\S]*trigger 19 \(on=0"],
+      [r"(?s)say 14:.*say 14:", r"asborn: the body is obj \d+ \(type \d+\)[\s\S]*asborn: the body is obj \d+ \(type"],
+      frames=130, extra=["-noattack", "-triglog", "-objlog", "drow5_asborn_obj.log"]),
+    # -noasborn: no body, and the text only at segment 431, as in 1.3.
+    T("drow5_asborn_orig", "DROW5", "20:goseg=435,50:goseg=431",
+      [r"TRIG: trigger 19 \(on=1[^\n]*seg 431 side 3\r?\nTRIG: say 14: You have found"],
+      [r"fires trigger 19", r"asborn: the body"], frames=70, extra=["-noattack", "-triglog", "-noasborn", "-objlog", "drow5_asborn_orig_obj.log"]),
     # IBBALAR: command 19 at segment 0: no scenery named "Spectator Stone".
     T("ibbalar_flag19_stone", "IBBALAR", "40:goseg=0,60:quest", [r"quest: mflags \[ \]"], frames=90),
     # FLAME: command 17 at segments 2 and 519.

@@ -123,6 +123,10 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 * The scroll that Xabash gives you looks like a plain Magic Scroll, and its description tells nothing of the curse. Read it and you learn what it is: the name and the description change for good, and the message log tells what the curse did to you. The original game names it a Cursed Scroll and keeps no secret.
 
+**The body of Asborn** (on by default)
+
+* In the Garden of the Drow the message about the remains of Asborn also shows when you reach the Crystal Rose, not only on one tile two rooms away that you can miss, and still only once. His body lies on the floor next to the rose. See [docs/re/quests.md](docs/re/quests.md), "The body of Asborn".
+
 **Controls**
 
 * A separate Climb Wall key, so Activate no longer tries to climb a wall when you pull a lever.

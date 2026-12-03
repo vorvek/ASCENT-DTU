@@ -75,6 +75,7 @@
 #include "dtumiss.h"		// ASCENT: the miss sound of a creature
 #include "dtudragon.h"
 #include "dtulich.h"
+#include "dtuasborn.h"
 #include "dtuobj_int.h"	// ASCENT: the shared declarations of the object files
 #include "effects.h"		// ASCENT: Dtu_fix_corpse_eclip, the eclips of a model
 #include "dtugear.h"		// ASCENT: the new gear
@@ -1391,6 +1392,7 @@ void dtu_objects_level_setup(void)
 	dtu_dragon_level_setup(has_state);		// ASCENT: the dragon of DROW2 (dtudragon.c)
 	dtu_gear_place_flame_tongue(has_state,Level_setup_restore);		// ASCENT: the new gear (dtugear.h)
 	dtu_lich_level_setup(has_state,Level_setup_restore);		// ASCENT: the phylactery of the lich of CLAN3 (dtulich.h)
+	dtu_asborn_level_setup(has_state,Level_setup_restore);		// ASCENT: the body of Asborn in DROW5 (dtuasborn.h)
 	dtu_gear_place_venom(has_state,Level_setup_restore);		// ASCENT: the new gear (dtugear.h)
 	dtu_gear_place_rod(has_state,Level_setup_restore);		// ASCENT: the new gear, the Rod of Spellbreaking (dtugear.h)
 	dtu_script_guard_key_setup(has_state,Level_setup_restore);		// ASCENT: the key of the door of Xabash (dtuscript.h)

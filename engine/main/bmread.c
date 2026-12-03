@@ -101,6 +101,7 @@ static char rcsid[] = "$Id: bmread.c 2.4 1995/03/28 18:05:29 john Exp $";
 #include "dtutblfix.h"	// ASCENT: the table fixup of 1.3 (0x1A344)
 #include "dtuspell.h"	// ASCENT: dtu_spell_table_read
 #include "dtulich.h"		// ASCENT: the phylactery of the lich of CLAN3
+#include "dtuasborn.h"		// ASCENT: the body of Asborn in DROW5
 #include "texmerge.h"	// ASCENT: texmerge_mark_wall_effects
 
 // ASCENT: from here on this file is changed in most places. Descent 1
@@ -994,6 +995,10 @@ int bm_load_level_tables( char * level_name, char * player_name )
 		bm_parse_line(buf);
 	}
 	bm_port_priestess();		// ASCENT: Dtu_caster_ai: the drow priestesses with a weapon
+	// ASCENT: the body of Asborn in DROW5 (dtuasborn.h). After the lines that
+	// read the slots of the model of the last archive (the bitmaps of the
+	// body are one more archive).
+	dtu_asborn_tables( level_name, Num_robot_ais, bm_parse_line );
 	dtu_spell_table_read();		// ASCENT: the writes of the casts into the spell records end (D-104, D-105)
 
 	NumTextures = texture_count;
