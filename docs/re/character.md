@@ -807,6 +807,13 @@ race and class combination at levels 1, 5 and 10 (docs/audit/character.md).
 
 ### Find/Remove Traps
 
+- Use: the key F (0xB3400) toggles the search ("Searching...", "No longer
+  searching."), at most one use each 0.5 s; an attack ends it. While it is
+  on, each frame searches in front of the player. A find opens the box "You
+  found a trap!\nWould you like to disable it?"; Yes rolls the removal. The
+  weapon in the hand plays no part. 1.3 says nothing when nothing is found;
+  `Dtu_fix_search_report` tells the result (bugs.md D35). Scenery traps
+  (the crate of YPINN, 0xA6D5A) are no trap records and cannot be found.
 - 0xB4040: the search of 0xB365F and 0xB396C runs when P+0xCF is not 0 or
   the Find Traps effect is on. The dwarf flag (effective race 1, not a
   thief, no spell) only makes 0xB34E0 and 0xB353A refuse a side with side

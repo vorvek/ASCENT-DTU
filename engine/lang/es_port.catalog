@@ -4074,3 +4074,15 @@ tr: Hasta una acción hostil
 id: port.the_body_of_asborn
 en: The body of Asborn
 tr: El cuerpo de Asborn
+
+id: port.you_found_a_trap_but_you_cannot_disable_
+en: You found a trap, but you cannot disable it.
+tr: Hallas una trampa que no puedes desactivar.
+
+id: port.you_found_a_trigger_but_you_cannot_disab
+en: You found a trigger, but you cannot disable it.
+tr: Hallas un disparador que no puedes desactivar.
+
+id: port.you_find_no_traps_here
+en: You find no traps here.
+tr: No encuentras trampas aquí.
