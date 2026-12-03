@@ -135,7 +135,9 @@ object 4); the scripts of the objects 3 and 4 come from the level fixes
    and 2: two speeches, a trap of creatures by the class of the player
    (triggers 22 to 25), then global flag 17 (ignored: statement C5 does
    not write the flags 1 to 0x20), sound 0xFFFF (the movie FLAM1.MVE,
-   0xA9A5B) and the fight. The first speech switches trigger 28 off
+   0xA9A5B, which runs the script again after the movie: with `var == 3`
+   the player is moved through segments 480 to 483 and Lolth speaks; see
+   movies.md section 6) and the fight. The first speech switches trigger 28 off
    (script 320 at 000AA, only in 1.3). The level rules 0x93ADE and 0x7DBF5
    run the script when the trigger could not.
 4. The end: the death of Lolth (object 36 of level 0x20) calls 0x6A374

@@ -133,7 +133,19 @@ runs in place of the normal break **V**:
   `-notitles` and the skip rule of 0x142254 are as in the original.
 - FLAM1: statement D3 with sound 0xFFFF calls `dtumovie_flame()`
   (dtuscript.c), with the game time stopped. The port plays it also
-  without a sound device.
+  without a sound device. Before the movie the window closes (0xA9A5B
+  calls 0xA74D0 first); after it, skipped or not, the script of the
+  object runs again (0xAC055, step 6): the run of the D3 ends and the new
+  run starts in the next frame (`After_kind` 3, the mode of the old run).
+  For Lolth (script 320) `VAR = 3` comes before the sound, so the new run is
+  the walk to the sword (segments 480 to 483) and "So, you think you've
+  won?". Until 2026-12-02 the port did not run the script again, so the
+  second part of the conversation waited for the next talk or trigger (a
+  defect of the port, reported by the user after a skipped FLAM1.MVE).
+  Save of the user, slot 1 (FLAME, Lolth `var 2`): `-chartest
+  "20:load=1,40:talk=36"` logs "FLAM1.MVE: the script of obj 36 runs
+  again", the four teleports and the speech. Test: questtest
+  `flame_lolth_movie_rerun`.
 - CREDITV1: `dtu_break_dressing()` (dtuobj_scenery.c) starts the end sequence for
   object 3 of level 0x20 and returns. `end_sequence_frame()` (dtuobj_scenery.c, in
   each game frame) runs steps 1 and 2 of 0xA6786, one step in each
