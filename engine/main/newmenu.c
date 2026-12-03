@@ -1113,8 +1113,10 @@ void draw_item( bkg * b, newmenu_item *item, int is_current )
 
 // ASCENT: new. The scrolling list of newmenu_do3. The box of newmenu is no
 // higher than 200 pixels (and no wider than 320), in both forms of the
-// interface. Descent 1 and 1.3 cut off the items below it, and the cursor
-// went out of the box when it moved to them. The port's own menus (the
+// interface (the limits of Descent 1; nm_max_h raises the height in a game
+// in the high resolution). Descent 1 cut off the items below it, and the cursor went out of
+// the box when it moved to them. The newmenu_do3 of 1.3 (0x63FB2) has no
+// limit. The port's own menus (the
 // Improvements) have more items than the box holds. When the items are
 // higher than the box, the list scrolls: it shows the items that fit and
 // keeps the current item in view, with the headings (text items) just above
@@ -1295,6 +1297,19 @@ static void nm_scroll_end( nm_scroll *s )
 }
 
 char *Newmenu_allowed_chars=NULL;
+
+// ASCENT: the highest box of newmenu_do3 in pixels. Descent 1 limited the
+// box to 200 (its screen of 320x200), and the port kept that, so a menu of
+// the game with more lines (the load menu, Improvements, Graphics) scrolled
+// in a small box. The newmenu_do3 of 1.3 (0x63FB2) has no limit. In a game
+// that runs in the high resolution the box may be 400 high, the height of
+// the stone picture of the box (FEBGND 86, 640 x 400); the list scrolls only
+// above that. Elsewhere (the low resolution, a menu outside the game) the
+// limit stays 200. Nothing is stored, so no value stays set.
+static int nm_max_h( void )
+{
+	return Dtu_hires && Function_mode == FMODE_GAME ? 400 : 200;
+}
 
 // ASCENT: the test of char_allowed with the ranges p (NULL: any). DTU 1.3
 // (0x63EE0) never allows '&'. A Latin-1 character above 127 is allowed
@@ -1570,7 +1585,10 @@ int newmenu_do3( char * title, char * subtitle, int nitems, newmenu_item * item,
 	h += 30;
 
 	if ( w > 320 ) w = 320;
-	if ( h > 200 ) h = 200;
+	// ASCENT: the highest box (nm_max_h): 400 in a game in the high
+	// resolution, else 200; never higher than the screen
+	if ( h > nm_max_h() ) h = nm_max_h();
+	if ( h > grd_curcanv->cv_bitmap.bm_h ) h = grd_curcanv->cv_bitmap.bm_h;
 
 	x = (grd_curcanv->cv_bitmap.bm_w-w)/2;
 	y = (grd_curcanv->cv_bitmap.bm_h-h)/2;

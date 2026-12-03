@@ -2426,18 +2426,22 @@ static int slot_menu_nm(int save, char desc[10][24])
 			slot[i].type = NM_TYPE_TEXT;
 		slot[i].text = desc[i];
 	}
+	// ASCENT: the load menu, with its four empty lines, is 209 pixels
+	// high; nm_max_h of newmenu.c lets the box of a game be that high
 	if (save)
-		return newmenu_do(NULL, fe_text(796), 10, m, NULL);
-	if (!n_valid) {
+		choice = newmenu_do(NULL, fe_text(796), 10, m, NULL);
+	else if (!n_valid) {
 		nm_messagebox(NULL, 1, fe_text(34), fe_text(797));	// "No saved games were found"
-		return -1;
+		choice = -1;
+	} else {
+		// 0xBA7FF: a text item of four empty lines first, the item width
+		// 190, the first slot is the current item
+		m[0].type = NM_TYPE_TEXT;
+		m[0].text = "\n\n\n\n";
+		choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
+		choice = choice > 0 ? choice - 1 : -1;
 	}
-	// 0xBA7FF: a text item of four empty lines first, the item width 190,
-	// the first slot is the current item
-	m[0].type = NM_TYPE_TEXT;
-	m[0].text = "\n\n\n\n";
-	choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
-	return choice > 0 ? choice - 1 : -1;
+	return choice;
 }
 
 // The whole file of a slot, or NULL
