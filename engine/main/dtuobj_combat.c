@@ -182,6 +182,12 @@ int dtu_hit_test_vs(object *target,object *attacker,int roll,int thac0,int *ac_o
 		roll = (Monster_info[attacker->id].flags & MONSTER_F_EXTRAPLANAR) ? 0 : roll - 2;
 		dtu_xp_hit_mod(roll - r0,LN("Protection From Evil"));
 	}
+	// ASCENT: Protection From Good of a creature of the caster lists
+	// (dtuspell.h): a player of good alignment has -2
+	if (robot_target && dtu_spell_prot_good_vs(target,attacker)) {
+		roll -= 2;
+		dtu_xp_hit_mod(-2,LN("Protection From Good"));
+	}
 	// 0x2AD70: the attack on an extraplanar creature ends Protection From
 	// Evil of the attacker (its timer +0xE0 is 0)
 	if ((aw & DTU_FX_PROT_EVIL) && robot_target && (Monster_info[target->id].flags & MONSTER_F_EXTRAPLANAR))
@@ -1331,7 +1337,7 @@ fix damage_player_w(object *player, object *attacker, fix damage, int weapon)
 		return 0;
 
 	if (weapon != DTU_DIRECT && ((attacker && attacker != player) || weapon >= 0)) {
-		int roll, hit, invulnerable = 0, skin;
+		int roll, hit, invulnerable = 0, skin, chill;
 
 		// 0x2A270: Invulnerability keeps off the attacks of a creature of a
 		// level below 4 and the weapons that are not magic
@@ -1390,15 +1396,23 @@ fix damage_player_w(object *player, object *attacker, fix damage, int weapon)
 		dtu_xp_dmg_end(f2i(damage));
 		// 0x2A49B: Chill Touch of the attacker with a natural or a melee
 		// weapon: 1d4 more unless the player saves (category 4)
-		if (damage > 0 && attacker && (attacker->dtu.m_88 & DTU_FX_CHILL_TOUCH))
+		// ASCENT: a creature of the caster lists chills with one touch in a
+		// round (dtu_caster_chill, dtuspell.h)
+		chill = damage > 0 && attacker && (attacker->dtu.m_88 & DTU_FX_CHILL_TOUCH) &&
+			(attacker->type != OBJ_ROBOT || !dtu_caster_profile(attacker) ||
+			 ((weapon < 0 || weapon_is_melee(weapon)) && dtu_caster_chill(attacker)));
+		if (chill)
 			dtu_char_save_cause(-1,"Chill Touch",dtu_object_name(attacker));		// ASCENT: the session log
-		if (damage > 0 && attacker && (attacker->dtu.m_88 & DTU_FX_CHILL_TOUCH) &&
-			 (weapon < 0 || weapon_is_melee(weapon)) && !dtu_spell_save_from(player,DTU_SAVE_SPELL,attacker)) {
+		if (chill && (weapon < 0 || weapon_is_melee(weapon)) && !dtu_spell_save_from(player,DTU_SAVE_SPELL,attacker)) {
 			int c = rand() % 4 + 1;
 
 			damage += i2f(c);
 			dtu_xp_dmg_mod(c,LN("Chill Touch"));
 			dtu_xp_dmg_end(f2i(damage));
+			// ASCENT: Dtu_caster_ai (dtucaster.h, the drow mages): and 1
+			// point of strength (AD&D 2e)
+			if (attacker->type == OBJ_ROBOT && dtu_caster_profile(attacker))
+				dtu_char_chill_strength(dtu_object_name(attacker));
 		}
 	}
 

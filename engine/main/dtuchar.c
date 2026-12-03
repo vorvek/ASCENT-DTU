@@ -157,6 +157,8 @@ static struct {
 	int	str_gain, pct_gain;	// P+0x1A55, P+0x1A56: the gain of the spell Strength
 	fix	intel_acc;			// Dtu_fix_potion_frame
 	int	load_left[4];		// ASCENT: the seconds left of the four timers of a loaded save (0xBA911), for the level start
+	int	chill_loss;			// ASCENT: the strength that the Chill Touch of a creature took (dtu_char_chill_strength)
+	fix	chill_left;			// the game time to the return of the next point
 } Potion;
 static int Worn_bits = 0;		// 0x1458AC: the effect bits of the worn items
 static int Wizardry_count = 0;	// doublings of the Ring of Wizardry
@@ -847,6 +849,51 @@ static void potion_values(void)
 			pa->strength_extra = (x > 100) ? 0 : x;
 		}
 	}
+	// ASCENT: the Chill Touch of a creature: a point below 18 is the
+	// exceptional strength too (18/50 less 1 is 17); 3 at least
+	if (Potion.chill_loss > 0) {
+		int s = pa->strength - Potion.chill_loss;
+
+		pa->strength = s < 3 ? 3 : s;
+		if (pa->strength < 18)
+			pa->strength_extra = 0;
+	}
+}
+
+// ASCENT: Dtu_caster_ai (dtuspell.h, dtucaster.h): the Chill Touch of a
+// creature takes 1 point of strength on a failed save (AD&D 2e), and each
+// point comes back after one hour (60 rounds of 60.0 seconds of game time).
+// Not in a saved game: a load or a rest ends the loss.
+#define CHILL_HOUR	i2f(3600)
+
+void dtu_char_chill_strength(const char *who)
+{
+	if (Dtu_char.pa.strength <= 3)
+		return;
+	if (Potion.chill_loss++ == 0)
+		Potion.chill_left = CHILL_HOUR;
+	dtu_char_log("Chill Touch of %s: strength %d less 1, %d points lost", who ? who : "?", Dtu_char.pa.strength, Potion.chill_loss);
+	HUD_init_message("The chill drains your strength.");
+	dtu_char_update();
+}
+
+static void chill_strength_frame(int force)
+{
+	if (Potion.chill_loss <= 0)
+		return;
+	if (force)
+		Potion.chill_loss = 0;
+	else {
+		Potion.chill_left -= FrameTime;
+		if (Potion.chill_left > 0)
+			return;
+		Potion.chill_loss--;
+		Potion.chill_left = CHILL_HOUR;
+	}
+	if (Potion.chill_loss == 0)
+		HUD_init_message("Your strength returns.");
+	dtu_char_log("Chill Touch: a point of strength returns, %d lost", Potion.chill_loss);
+	dtu_char_update();
 }
 
 // 0x8FCFA: the gain of the spell Strength. A warrior: 1d8, above 18 each
@@ -2879,6 +2926,7 @@ int dtu_char_rest(void)
 		dtu_spell_rest_effects(player, keep);
 		dtu_char_potions_end(1);
 	}
+	chill_strength_frame(1);		// ASCENT: the rest gives back the strength of a Chill Touch
 	set_hit_points(Dtu_char.pa.max_hit_points);
 	Rest_time[seg] = GameTime + i2f(300);
 	HUD_init_message("You feel refreshed");
@@ -4437,6 +4485,7 @@ static void run_command(char *cmd, char *value)
 		dtu_char_log("script: Khelben: mission %d", Fe_khelben_mission);
 	}
 	else if (!strcmp(cmd, "race"))		Dtu_char.pa.race = Dtu_char.base.race = a;		// test: race=N
+	else if (!strcmp(cmd, "align") && a >= 0 && a <= 5)	Dtu_char.pa.alignment = Dtu_char.base.alignment = (short) a;	// ASCENT: test: align=N, 0 LG 1 NG 2 LN 3 TN 4 CG 5 CN (Protection From Good)
 	else if (!strcmp(cmd, "class"))		Dtu_char.pa.class1 = Dtu_char.base.class1 = a;	// test: class=N, the first class
 	else if (!strcmp(cmd, "class2"))	Dtu_char.pa.class2 = Dtu_char.base.class2 = a;	// ASCENT: test: class2=N, the second class (-1: none)
 	else if (!strcmp(cmd, "female"))		Dtu_char.pa.female = Dtu_char.base.female = (ubyte) (a != 0);	// ASCENT: test: female=0|1
@@ -5198,6 +5247,7 @@ void dtu_char_frame(void)
 	if (Players[Player_num].shields > max && !(ConsoleObject && (ConsoleObject->dtu.m_88 & DTU_FX_BLESS)))
 		set_hit_points(Dtu_char.pa.max_hit_points);
 	dtu_char_potions_end(0);		// 0x396B2 from the frame 0x435A6
+	chill_strength_frame(0);		// ASCENT: the strength of a Chill Touch comes back
 	regen_frame();				// ASCENT: the Ring of Regeneration (dtugear.h)
 	dtu_gear_displace_frame();	// ASCENT: the Cloak of Displacement (dtugear.h)
 	dtu_invis_frame();			// ASCENT: the invisibility rules (dtuinvis.h)

@@ -2956,6 +2956,12 @@ tr: Descarga Mental
 gender: f
 plural: Descargas Mentales
 
+id: tbl.fix.spell_protection_from_good
+en: Protection From Good
+tr: Protección contra el Bien
+gender: f
+plural: Protecciones contra el Bien
+
 id: port.a_mirror_image_takes_the_attack_images_l
 en: A mirror image takes the attack. Images left: %d.
 tr: Una imagen recibe el ataque. Imágenes restantes: %d.
@@ -4086,3 +4092,31 @@ tr: Hallas un disparador que no puedes desactivar.
 id: port.you_find_no_traps_here
 en: You find no traps here.
 tr: No encuentras trampas aquí.
+
+id: port.the_chill_drains_your_strength
+en: The chill drains your strength.
+tr: El frío te roba la fuerza.
+
+id: port.your_strength_returns
+en: Your strength returns.
+tr: Recuperas la fuerza.
+
+id: port.the_hands_of_s_glow_with_cold
+en: The hands of %s glow with cold.
+tr: Las manos de %s brillan de frío.
+
+id: port.protection_from_good
+en: Protection From Good
+tr: Protección contra el Bien
+
+id: port.s_s_protection_from_good_for_d_minutes
+en: %s %s Protection From Good for %d minutes.
+tr: %s %s Protección contra el Bien durante %d minutos.
+
+id: port.protection_from_good_cast_on_s_by_s_for
+en: Protection From Good cast on %s by %s for %d minutes.
+tr: Protección contra el Bien: objetivo %s, lanzador %s, %d minutos.
+
+id: port.an_attacker_of_good_alignment_has_2_to_h
+en: An attacker of good alignment has -2 to hit the caster, and the caster has +2 to its saves against it.
+tr: Un atacante de alineamiento bueno tiene -2 para impactar al lanzador, y el lanzador tiene +2 a sus salvaciones contra él.

@@ -1346,26 +1346,25 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
 
    | List | Types | Contingency | Attacks |
    |---|---|---|---|
-   | drow mage | rmme1, rmmf1, rmmq1, rmmk1, rmmf3, rmmk3, rmmk5, rmmk7, rmmk9, rmmk9b | Shield, Mirror Image, Minor Globe (level 9) | Magic Missile, Burning Hands (in its reach), Melf's Acid Arrows, Hold Person, Lightning Bolt and Fireball (level 9) |
-   | drow priestess | rffk1, rffk5, rfft1, rfft4, rfft6, rmft1, rmfk1, rmfk4, rmfk5, rmfk9, prstsprt | Protection From Evil, Prayer | Spiritual Hammer, Hold Person, Magical Stone |
-   | drow high priestess | rffk8, rffk8b, rffk9, rfft9, drowfem, priestes | Protection From Evil, Prayer | the same and Flame Strike (level 8) |
+   | drow mage | rmme1, rmmf1, rmmq1, rmmk1, rmmf3, rmmk3, rmmk5, rmmk7, rmmk9, rmmk9b | Shield, Mirror Image, Minor Globe (level 9) | Magic Missile, Burning Hands (in its reach), Melf's Acid Arrows, Hold Person, Lightning Bolt and Fireball (level 9), Chill Touch on itself (the player in its reach, rule 15) |
+   | drow priestess | rffk1, rffk5, rfft1, rfft4, rfft6, rmft1, rmfk1, rmfk4, rmfk5, rmfk9, prstsprt | Protection From Good, Prayer | Spiritual Hammer, Hold Person, Magical Stone |
+   | drow high priestess | rffk8, rffk8b, rffk9, rfft9, drowfem, priestes | Protection From Good, Prayer | the same and Flame Strike (level 8) |
    | lich | lich1, lich2, lich3 | Stone Skin, Shield, Minor Globe, Mirror Image | Fireball, Lightning Bolt, Hold Person, Magic Missile, Slow |
    | archmage | halaster, ibbalar, Aleena, hmmnpc | as the lich | as the lich and Melf's Acid Arrows |
    | mage | kob_spel, hmmk1, hfmk1, Daspel, Mage Spirit | Shield, Mirror Image | Magic Missile, Burning Hands, Melf's Acid Arrows, Hold Person, Lightning Bolt |
    | human cleric | hffk1, hfft1, hfft4, hfft9, hmct1, hmfk1, hmft4, hmft7 | Bless | Hold Person; Cure Light Wounds (Cure Serious Wounds from level 7) on itself below half of its hit points; then melee |
    | illithid | flayer | none | Mind Blast (a power: no points, 18 seconds between two), Hold Person (the weapon spell of the type in 1.3, 0xAC7B2); it walks to the player and touches (2d4) |
    | beholder | Beholder, xabash | none | Slow, Fear, Hold Person, Magic Missile, Lightning Bolt: its eyes as the spells that the tables have (AD&D 2e: slow, fear, charm or sleep, cause serious wounds, disintegrate) |
-   | Thashasa | thashasa | Shield, Mirror Image, Protection From Evil | Magic Missile, Melf's Acid Arrows, Hold Person, Spiritual Hammer, Lightning Bolt; Cure Light Wounds on itself |
-   | avatar of Lolth | avatar | Stone Skin, Minor Globe, Protection From Evil | Hold Person, Flame Strike, Lightning Bolt, Slow; it fights in melee |
+   | Thashasa | thashasa | Shield, Mirror Image, Protection From Good | Magic Missile, Melf's Acid Arrows, Hold Person, Spiritual Hammer, Lightning Bolt; Cure Light Wounds on itself |
+   | avatar of Lolth | avatar | Stone Skin, Minor Globe, Protection From Good | Hold Person, Flame Strike, Lightning Bolt, Slow; it fights in melee |
 
    The dragon ("Dragon") and its hatchlings ("hatchlng") have no list: their casts
    are those of 1.3. The priestess types of about 1000 experience points and more
    (rffk8b 975, rffk9 1400; drowfem 2000 and priestes 1400 of the inn) have Flame
    Strike, in each level where they are (the list goes by the type name).
-   Protection From Evil on a creature also gives -2 to the attack rolls against
-   it and +2 to its saves against the player (for the drow it is the reverse of
-   the spell, Protection From Good); 1.3 has the effect only against creatures
-   (0x2AD36).
+   The priest lists cast Protection From Good (port line 61, rule 16) since
+   2026-12-03; before, they cast Protection From Evil, and the port gave it -2 to
+   the attack rolls of the player and +2 to the saves against the player.
 
 2. **Senses.** The loop does nothing before the creature is hostile, active and
    in a fight (`dtu_creature_in_fight`): with Improved AI it has seen or heard the
@@ -1426,7 +1425,11 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
    the player while the 8.0 behind its body are free of walls, it walks to a
    player farther away than 80.0, and between the two it holds its place. With no
    points for a spell of its list it walks to the player, up to the reach of its
-   touch. A caster with a melee attack (the human clerics, the avatar) moves as a
+   touch. Since 2026-12-02 (rule 14): no step back from a player in the reach of
+   its touch, a retreat that gains nothing ends, and a caster that cannot keep
+   its distance steps in to touch a player a few steps away. After 2 steps to
+   the side with no cast (no free way for a missile) it walks to the player
+   until its next cast. A caster with a melee attack (the human clerics, the avatar) moves as a
    melee creature of Improved AI. The illithid always walks to the player. The
    beholders fly and keep the move of 1.3. No caster fires a weapon (0x11DE9, as
    1.3): the weapon of the beholders in the tables (Beholder Burn) has the
@@ -1496,6 +1499,119 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
     spell effects of the creature, as Dispel Magic does (the phylactery is
     destroyed during the fight). The test commands `contingency=0` and
     `contingencyend=OBJ` of `-chartest` use both.
+
+14. **A caster near the player** (a defect of the port, 2026-12-02; the user
+    saw on the stream an enemy at the side of the player that walked backwards
+    and stopped acting). Cause: the move of rule 7 backs a caster away from a
+    player nearer than 40.0, also from a player in the reach of its touch. The
+    walk back is a walk state, and the touch (goal ATAK) starts only at the end
+    of that state and only if the player is in reach at that moment, so a
+    caster that the player follows does not touch and acts only with its cast
+    of each round. A retreat that the player keeps up with went on to 52.0, and
+    a caster at a wall held its place out of its reach with only its casts. A
+    caster whose missiles had no free way stepped to the side and back with no
+    end (rmmk5 of DROW1 from 22.0: one cast in 60 seconds). Corrected
+    (`caster_move` of `dtuobj_ai.c`, `dtu_caster_move` of `dtuspell.c`):
+    - a player in the reach of its touch: it holds its place and touches, and
+      casts when its cast is due ("holds its place: the player is in the reach
+      of its touch");
+    - a retreat that gains less than 4.0 in 2.0 seconds ends, and the caster
+      holds its place for one round (6.0 seconds; "its retreat gains ..., it
+      holds its place");
+    - a caster that cannot keep its distance (a wall behind it, or the hold
+      above) and has the player at most 10.0 out of the reach of its touch
+      steps in and touches ("cannot keep its distance, steps in to touch the
+      player"); a player farther away gets its casts only;
+    - after 2 steps to the side with no cast (`CAI_SHIFTS`) it walks to the
+      player (mode 2) until its next cast.
+
+    Measured with a test script (the player of level 8, healed each second,
+    does not fight; 60 seconds at 30 frames a second, seed 1; `goobjh` 5.0 in
+    front of the creature, or `goobjsee` 40.0 and `objfront` for a caster with
+    free room behind it; "glue": the player is put again 5.0 or 12.0 from the
+    creature each 0.2 second, a player who follows it). The longest time with
+    no attack and no cast after the first notice:
+
+    | Creature | 5.0 at its place, stands / follows | 5.0 with free room, stands / follows | 12.0 at its place, stands / follows |
+    |---|---|---|---|
+    | drow fighter rmfg5 (DROW1 obj 1, melee) | 3.1 / 3.1 -> 3.1 / 3.1 | 3.1 / 3.1 -> 3.1 / 3.1 | 3.1 / 3.1 (after) |
+    | skeleton (BANE obj 8, melee) | 1.7 / 1.7 -> 1.7 / 1.7 | 2.4 / 2.4 -> 2.4 / 2.4 | 1.7 / 2.0 (after) |
+    | archer (BANE obj 7, ranged) | 2.7 / 2.7 -> 2.7 / 2.7 | 2.7 / 2.7 -> 2.7 / 2.7 | 3.2 / 6.2 (after) |
+    | drow mage rmmk5 (DROW1 obj 13) | 7.0 / 2.5 -> 2.2 / 2.2 | 7.1 / 3.2 -> 2.5 / 2.5 | 58.3 / 8.0 -> 12.3 / 8.0 |
+    | drow mage rmmk7 (SPIDER obj 5) | 1.7 / 1.7 -> 1.7 / 1.7 | 1.7 / 1.7 -> 1.7 / 1.7 | 8.0 / 8.0 (after) |
+    | drow mage rmmk9 (FLAME obj 19) | 1.7 / 1.7 -> 1.7 / 1.7 | 2.5 / 2.5 -> 1.7 / 1.7 | 8.0 / 8.0 -> 8.0 / 8.0 |
+    | drow priestess rffk5 (DROW1 obj 55) | 1.7 / 1.7 -> 1.7 / 1.7 | 6.6 / 3.0 -> 1.7 / 1.7 | 2.5 / 7.1 (after) |
+    | kobold shaman (KOBOLDS obj 19) | 2.0 / 2.0 -> 2.0 / 2.0 | 1.8 / 1.8 -> 1.8 / 1.8 | 2.0 / 2.0 (after) |
+    | lich (CLAN3 obj 10) | 8.7 / 3.2 -> 1.7 / 1.7 | 8.0 / 5.3 -> 1.7 / 1.7 | 8.0 / 8.0 -> 8.0 / 6.0 |
+
+    The 3.1 seconds of the drow fighter are a fumble (it flinches). At 12.0 a
+    caster out of the step-in distance (a wall behind it at 20.0 or more from
+    the player) casts once in each round of 6.0 seconds plus the cast time, as
+    before: that is the round of rule 4. The 12.3 seconds of rmmk5 are one
+    hold at 21.0 (5 seconds), 2 steps to the side, the walk to the player and
+    the cast time of Hold Person (3 seconds). A player who is put again 12.0
+    from a caster that walks to it is a player who flees: such a run of the
+    lich ran the player into the exit of CLAN3 (not measured).
+
+15. **Chill Touch of the drow mages** (2026-12-02, a decision of the user; new
+    content of the setting). The drow mage list has Chill Touch (spell 5, mage
+    level 1) with the flag `CS_TOUCH`: the mage casts it on itself when it does
+    not have it and the player is in the reach of its touch (weight 150, 1
+    point, the cast time of the spell, 1 second). The effect lasts L + 3 rounds
+    of the loop (6.0 seconds each; L is the caster level; the cast of the
+    player keeps L + 3 minutes). AD&D 2e: a touch attack each round, and a
+    creature that fails its save vs. spell takes 1d4 and loses 1 point of
+    strength. The port reuses the Chill Touch of an attacker of 1.3 (0x2A49B,
+    `damage_player_w`): the touch of the mage is the attack roll of its melee
+    hit (rule 8), and on a hit the player saves (category 4) or takes 1d4 more
+    and loses 1 point of strength (`dtu_char_chill_strength`, `dtuchar.c`,
+    3 at least). One touch in each round chills (`dtu_caster_chill`): the mage
+    touches about each 1.6 seconds, 2e allows one touch in a round. A point of
+    strength comes back after one hour of game time (3600 seconds), all of
+    them with a rest; the loss is not in a saved game. Messages: "The hands of
+    %s glow with cold." when the mage casts it (shown by the rule of 0x8CEAE),
+    "The chill drains your strength." and "Your strength returns." (Spanish in
+    `engine/lang/es_port.catalog`). With `-origcasterai` nothing changes: the
+    loss of strength needs a creature of the lists.
+
+16. **Protection From Good** (2026-12-03, a decision of the user: "They gain
+    nothing from protection from evil, because the player cannot be evil").
+    Checked in the code: the drow priest lists (rffk*, rfft*, rmft1, rmfk*,
+    prstsprt, drowfem, priestes), Thashasa and the avatar of Lolth had
+    Protection From Evil (line 53) in their contingency. In 1.3 the effect
+    (bit 23) on a creature acts only against creatures (0x2AD36: -2 to the
+    attack roll of a creature attacker, an extraplanar attacker always
+    misses). The player has an alignment, 0 to 5 (P+0xE3, character.md): LG,
+    NG, LN, TN, CG, CN. No evil alignment, so by the book the spell of these
+    casters did nothing against the player. The port had given it anyway, with
+    the setting: -2 to the armor class of the creature against each attacker
+    (`dtu_spell_creature_ac_vs`) and +2 to its saves against the player
+    (`dtu_spell_save_from`). Both are gone. Now the lists cast line 61,
+    Protection From Good (spells.md 15.7), the reversed form of AD&D 2e, kept
+    outside of the effect word (Xfx, as Mirror Image; the effect word has no
+    free bit). A player of good alignment (LG, NG, CG) has -2 to hit the
+    caster (`dtu_hit_test_vs`, the combat log "Protection From Good") and the
+    caster saves at +2 against the spells and the attacks of that player. A
+    neutral player (LN, TN, CN) gets nothing, as in the book: the spell wards
+    only against good attackers. The second clause of the spell (no mental
+    control of the warded creature) is not given: Hold Person of the player
+    still holds a priestess, as before. Dispel Magic ends it, as it ends
+    Mirror Image and the globe (`fx_expire`, the list of `dispel_names`). The
+    Protection From Evil of the player is unchanged.
+
+    Measured (2026-12-03, the build before and after): `tools/check_caster_ai.py`
+    93 checks pass, and its table differs only in the name of the protection
+    (the player of the tool does not attack, and its character is Neutral
+    Good, so the +2 to the saves is the same as before). `tools/caster_balance.py
+    lich` and `hold`: the same wins, deaths and hold damage before and after
+    (the lich has no Protection From Good; the fighter wins 6 of 6 with the
+    Dispel Magic scroll or the phylactery destroyed, the cleric 3 and 2 of 6,
+    the thief/mage 2 and 5 of 6; 0 of 6 for each with nothing). DROW1, a
+    fighter of level 8 with a long sword against the priestess obj 55
+    (`autofight`, `-verbosecombat`, the test command `align=N`): with
+    alignment 1 (NG) each attack roll shows "-2 Protection From Good", with
+    alignment 3 (TN) none does. Dispel Magic of the player on her: "Dispel
+    Magic cast on Drow Priestess by You ends: Bless, Protection From Good."
 
 The measures of `tools/check_caster_ai.py --table` (the player is a fighter of
 level 8 with armor class 10 who stands in front of the caster for 60 seconds and

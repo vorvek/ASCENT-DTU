@@ -877,6 +877,7 @@ static void spell_effect(int spell, dtu_spell_facts *f)
 			line(LT("Dispel Magic ends it."));
 			break;
 		case DTU_SK_STUN:		line(LT("Stuns each creature in a cone in front of the caster.")); break;
+		case DTU_SK_PROT_GOOD:	line(LT("An attacker of good alignment has -2 to hit the caster, and the caster has +2 to its saves against it.")); break;
 		// the conjured hammer: 1d4 + 1 of the weapon line and the bonus of the level
 		case DTU_SK_HAMMER:
 			line(LT("Puts a throwing hammer of force into your hand. Your attack throws it, and it is in your hand again."));
