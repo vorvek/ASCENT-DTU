@@ -174,6 +174,7 @@ void set_anim(object *obj,int state);
 int get_weapon_sphere(object *obj,int frame,vms_vector *center,fix *radius);
 int ai_tick(int objnum,int n);
 fix creature_floor_dist(object *obj,fix radius,fix half_height);
+int floor_under_point(object *obj,vms_vector *p,fix *floor_y);
 int ray_is_free(vms_vector *p0,int seg0,vms_vector *p1,int objnum);
 int brain_bit(int a,int b);
 int creature_ray_to_player(object *obj);

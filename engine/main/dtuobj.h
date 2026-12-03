@@ -684,6 +684,15 @@ extern int Dtu_fix_lava;
 // creature that falls through an opened floor stops in the air. Corrected:
 // it stays active while its feet are 1.0 or more above the floor.
 extern int Dtu_fix_fall_active;
+// The place of a creature that is not active over an open bottom side
+// (0x13F96). Original: the center of that side plus the half height, so a
+// creature in a shallow pool (IBBALAR obj 82 Thashasa, seg 454 over the
+// water of seg 177) stands on the open side 2.5 above the water floor, and
+// each time the talk wakes it the gravity takes it down to the floor and
+// the next test of 0x14206 puts it up again. Corrected: a creature that does
+// not fly stands on the floor under it when its center stays in its
+// segment. -origobj and -origstillfloor clear it.
+extern int Dtu_fix_still_floor;
 // A caster (a mage or cleric level) that chose no spell (ailp+0x2C = -2)
 // fights in melee reach (0x12916, step 25 point 4 of 0x13BF4). Original:
 // after its attack both states are RECO, and that choice (0x15A2A) tests

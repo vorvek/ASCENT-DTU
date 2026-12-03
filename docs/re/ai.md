@@ -910,6 +910,7 @@ default, the option `-origobj` clears them):
 | `Dtu_fix_creature_feet` | the drawing takes the body center of the frame away (0x729C1) and the floor rules use the box of the rest pose (0x13F96, 0x6C30E), so a STAND frame with raised arms is drawn with its feet in the floor | a creature that does not fly and does not die is drawn higher by the depth of its lowest drawn point below the box of the rest pose. See "The feet of a standing creature" |
 | `Dtu_fix_creature_crowd` | the move puts each creature that it hits in the ignore list of its query (0x9FB1C) and moves on, so creatures walk through each other and a group stands in one place at the player | a hostile creature does not walk into the body of another creature that lives: it slides around the body or stops (`crowd_block`, dtuobj_move.c). The bodies touch at 3/4 of the sum of the cylinder radii. Two creatures that block each other for 1.5 seconds: the one with the lower object number walks through. Options `-origobj`, `-origcrowd` |
 | `Dtu_fix_fall_active` | the test each 20 ticks (0x14206) makes a creature that does not see the player inactive (a peaceful one always), and an inactive creature has no physics and stands on the bottom side of its segment (0x13F96), also an open one: a creature that falls through an opened floor stops in the air | a creature that does not fly stays active while its feet are 1.0 or more above the floor |
+| `Dtu_fix_still_floor` | an inactive creature stands on the bottom side of its segment (0x13F96) also when that side is open, and the gravity takes it to the floor below only while it is active: Thashasa of IBBALAR (obj 82) in the pool of segment 454 sinks 2.5 after each talk and comes up again | a creature that does not fly stands on the floor under it when its center stays in its segment. See "The floor of an inactive creature over an open side"; option `-origstillfloor` |
 | `Dtu_fix_lava` | one time of the last burn for all objects (0x13B1B4), the side is the hit side of the last query of any object (0x30F494), and only a creature that moves burns (0x9FE54) | each object has its time, it burns when the wall or floor that it touches is lava, a creature that does not move burns too. physics.md 4.9 |
 | `Dtu_fix_fall_land` | a fall that ends less than 1.0 above the floor at the start of a frame does no damage (0x6C871), so whether a long fall hurts depends on the frame rate, and an inactive creature never ends its fall | that end of a fall takes the damage of 0x6C8C8 too, also for an inactive creature. The player: `Dtu_fix_fall_land_player` (`-origphys`). physics.md 4.7 |
 | `Dtu_fix_door_pair` | a creature opens a door when the wall on its side has no key and no lock (0x1320F, 0x132AA, 0x25CAA), and wall_open_door (0x7D77E) opens both walls. 133 of the 153 locked doors of the 39 level files have the lock on one wall only, so the goblin of a PRISON cell (object 34, seg 589) opens a door that the key (trigger 45, item 16.59) must open from the corridor (wall 50, seg 347 side 4) | the wall on the other side also needs no key and no lock. A creature on the path of its script keeps the rule of 1.3 (PRISON script 103). Options `-origobj`, `-origdoorpair` |
@@ -1634,6 +1635,53 @@ that the check does not start (the list goes by the type name, so they use the
 same code); the lich fight with the other creatures of his room (the runs remove
 them); a player who retreats, rests or uses the doors.
 
+### The floor of an inactive creature over an open side (2026-12-02)
+
+Reported from the stream: after a talk Thashasa sinks into the floor under the
+water and then floats back up. It is IBBALAR obj 82 (`thashasa.pof`, script
+291, "Thashasa of the Moon Pool"), not obj 20 (the drow in the glass case,
+script 295, segment 198 has a closed floor). Segment 454 (floor -10.00) has an
+open bottom side to segment 177, a pool 2.5 deep (side 3 `water` at -12.50).
+The level file puts her with her feet at -12.34, in the water.
+
+`-objlog -objlogpos 2`, `-chartest "20:goobj=82.15,100:talk=82"`, replies
+`1,2,2,4,1` (the talk ends at label 20), 30 frames per second, with
+`-origstillfloor` (the rule of 1.3):
+
+| Frame | Activity | Position y | Feet |
+|---|---|---|---|
+| 0 (level file) | 0 | -5.74 | -12.34 |
+| 2 | 0 (0x13F96) | -3.40 | -10.00, on the open side |
+| 174 (the talk ends, 0xABBE5 woke her) | 2 | -3.40 | -10.00 |
+| 176 to 180 (gravity) | 2 | -4.53, -5.69, -5.90 | -12.50, on the water floor |
+| 186 (0x14206: "lost the player") | 0 (0x13F96) | -3.40 | -10.00 |
+
+Each talk repeats the move down and up. The executable has the same rule
+(0x13F96 uses the center of the bottom side, also an open one, D23 of
+`bugs.md`), so it is a defect of 1.3 (D34).
+
+`Dtu_fix_still_floor` (on; `-origobj` and `-origstillfloor` clear it): a
+creature that does not fly and is not active, over an open bottom side, stands
+on the floor under its center (`floor_under_point`, the ray down of
+`Dtu_improved_ai`) plus its half height, when that center stays in its segment
+(a shallow pool or step). Else the rule of 1.3. Thashasa then stays at -5.90 with
+her feet on the water floor at the level start, in the talk and after it.
+
+All levels, 30 and 60 frames after the start with `-noattack`, setting on and off
+(the `floor (frame)` lines): 22 lines of 11 creatures change, all over an open
+bottom side, each lowered to the floor under it; no other creature changes.
+
+| Level | Objects | Before | After (feet on the floor) |
+|---|---|---|---|
+| IBBALAR | 82 Thashasa | -3.40 | -5.90 |
+| DROW4 | 40, 41 `gorcasci` | -3.57 | -6.07 |
+| DROW5 | 19, 20 `gorcaaxe`; 21 `rffk5` | -3.55; -3.40 | -6.05; -7.05 |
+| THIEF1 | 51, 64 `shmtf2` | -62.76 | -65.25 |
+| BANE | 7 `ske_bow`; 9 `ske_sci` | 14.61; 14.29 | 12.11; 9.29 |
+| BAT | 30 `gskelsci` | -68.13 | -70.13 |
+
+The hostile ones of that list went down the same way when they woke.
+
 ### The feet of a standing creature (Dtu_fix_creature_feet)
 
 An inactive creature stands on the center of the bottom side of its segment
@@ -1689,11 +1737,16 @@ point is above the box bottom is not drawn lower. A flyer (`bat_l.pof`) and a
 dying body (`Dtu_fix_corpse_floor`) keep their drawing.
 
 On a floor that is not flat the inactive rule puts the box bottom on the height
-of the center of the bottom side, not on the floor under the creature: two
-thieves of THIEF1 (obj 51, 64) stand 2.50 above the floor under them, a
-skeleton of BAT (obj 30) 2.00. The other way, the box bottom below the floor under
-the creature, is small in all levels: BEHOLDR2 obj 90 0.13, DROW3 obj 133 0.25. That is
-1.3 and the port keeps it.
+of the center of the bottom side, not on the floor under the creature. The other
+way, the box bottom below the floor under the creature, is small in all levels:
+BEHOLDR2 obj 90 0.13, DROW3 obj 133 0.25. That is 1.3 and the port keeps it.
+
+The inactive rule also takes a bottom side that is open (a child segment
+below). Then the creature stands in the air on that side, and the gravity takes
+it down to the real floor only while it is active: the two thieves of THIEF1
+(obj 51, 64) stood 2.50 above the floor under them and the skeleton of BAT (obj
+30) 2.00. `Dtu_fix_still_floor` corrects that, see "The floor of an inactive
+creature over an open side".
 
 Measured (`-noattack`, 30 s at 60 frames per second, time to the attack
 position, off and on):
