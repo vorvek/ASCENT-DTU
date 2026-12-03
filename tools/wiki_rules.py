@@ -826,6 +826,10 @@ FIXES = [
     ("Dtu_scenery_traps (Traps in scenery)", "-origobj, -noscenerytraps or -noimprovements", "New content: "
      "Find/Remove Traps finds and disables the fire trap of the crate in the Yawning Portal, which 1.3 "
      "builds into the game and no search finds. A disabled trap does not burn when the crate breaks."),
+    ("Dtu_asborn_body (The body of Asborn)", "-origobj, -noasborn or -noimprovements", "New content: the "
+     "body of Asborn lies at the crystal rose, and the text about his remains also shows when you reach the "
+     "rose. In 1.3 the level has no body, and the text shows only at a place beside the rose that you can "
+     "walk around."),
     ("Dtu_fix_bane_texture", "-origobj", "Two spinning objects in Bane's level get their own texture; 1.3 "
                                          "takes it from the level played before."),
     ("Dtu_fix_revive", "-origobj or -origrevive", "A killed troll (a regenerating creature) gets up again "
@@ -1205,6 +1209,12 @@ class Pages:
             "you can break ([[Encounters]]).",
             "- Hidden curses: a cursed item does not show its curse until you use it ([[Scrolls]], the "
             "spoiler is in a fold).",
+            "- Traps in scenery: Find/Remove Traps also finds the fire trap of the crate in the Yawning "
+            "Portal ([[Classes]]).",
+            "- The body of Asborn: the body lies at the crystal rose, and the text about his remains shows "
+            "where you cannot miss it.",
+            "- Invisibility rules: a hostile action ends Invisibility, and the Cloak of Invisibility makes "
+            "you visible for one minute ([[Magic Items|Magic-Items]]).",
             "",
             "Some corrections of ASCENT that a player notices (all of them: [[Sources]]):",
             "",
