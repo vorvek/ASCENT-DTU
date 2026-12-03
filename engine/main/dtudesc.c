@@ -834,7 +834,10 @@ static void spell_effect(int spell, dtu_spell_facts *f)
 			break;
 		case DTU_SK_AID:		line(LT("Adds %s hit points above the maximum, and Bless."), a); break;
 		// case 13 has no test of the caster: the area takes the player too
-		case DTU_SK_DISPEL:		line(LT("Ends all spell effects in the area, yours too.")); break;
+		// (ASCENT: not with Dtu_fix_dispel_self)
+		case DTU_SK_DISPEL:
+			line(Dtu_fix_dispel_self ? LT("Ends all spell effects in the area, not yours.") : LT("Ends all spell effects in the area, yours too."));
+			break;
 		// case 0: a d20 roll by the levels, then the creature leaves or dies
 		case DTU_SK_ABJURE:		line(LT("An extraplanar creature may leave the level or die.")); break;
 		case DTU_SK_RARY:		line(LT("Gives more spell slots: three of level 1, one of level 1 and one of level 2, or one of level 3.")); break;

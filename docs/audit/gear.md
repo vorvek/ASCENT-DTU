@@ -404,6 +404,9 @@ Changes for a player of the items that exist (with the setting on):
 - The Poisoned Arrow is the Venom Arrows: the word magic (it now hurts a
   creature that needs a magic weapon), its own icon, weapon 95 (was 91).
 - Bolt +1 and Bolts +2: the market has no limit of them from reward 4 and 6.
+- Bolt, Bolt +1 and Bolt +2: a value of 2, 30 and 75, a little above the
+  arrow of the same plus (1.3: 1, 300 and 300; `Gear_values`, the user,
+  2026-12-02).
 - The market sheet of icons (FEBGND 22) gets the row of the port icons, so
   the market now shows the icons 200 to 209 (the Pearls of Power, the scrolls
   of the port spells and the new arrows had none there).

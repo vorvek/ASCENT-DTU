@@ -224,7 +224,9 @@ def check_game(args, tmp, run_name, extra):
         s.frame += 8
     # last: the spell tests can leave state behind (the potion tests come first)
     s.add("class=2")
-    s.add("spelltest=13.%d.-1.0" % SPELL_LEVEL)  # Dispel Magic stays: the effects of the potions end
+    # Dispel Magic of the target creature (the own Dispel Magic of the player
+    # spares the player, Dtu_fix_dispel_self): the effects of the potions end
+    s.add("castby=13.%d" % TARGET)
     for sp in OTHER_SPELLS:
         s.add("heal=500")
         s.add("spelltest=%d.%d.%d.%d" % (sp, SPELL_LEVEL, TARGET, SPELL_TRIALS), ("spell", sp))
@@ -538,7 +540,7 @@ def check_conditions(args, tmp, run_name, extra):
     s.add("spelltest=45.%d.-1.0" % SPELL_LEVEL, "shield")
     for i in range(6):
         s.add("castby=33.%d" % TARGET, "mm_shield")
-    s.add("spelltest=13.%d.-1.0" % SPELL_LEVEL)
+    s.add("castby=13.%d" % TARGET)  # Shield ends (not the own Dispel Magic: Dtu_fix_dispel_self)
     for i in range(6):
         s.add("heal=500")
         s.add("castby=33.%d" % TARGET, "mm_free")

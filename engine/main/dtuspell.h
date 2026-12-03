@@ -176,6 +176,14 @@ extern int Dtu_fix_haste_friends;
 // alert (dtu_spell_peace). A hostile creature stays hostile. 0
 // (-origcombat): the executable.
 extern int Dtu_fix_dispel_peace;
+// ASCENT: the area of Dispel Magic (0x90CEF, radius 60) ends the effects of
+// each body in it, the caster too: a player who casts it at a creature in
+// reach loses Shield and the other protections. 1 (default): the Dispel
+// Magic of the player spares the player. A Dispel Magic of a creature still
+// ends its own effects (0x9231F casts it when the creature has an ailment,
+// the mask 0x0C004124 of the creature) and those of the player. 0
+// (-origcombat): the executable.
+extern int Dtu_fix_dispel_self;
 // 1 if the spell of the caster on the target is the Dispel Magic of the
 // player on a creature that is not hostile (Dtu_fix_dispel_peace)
 int dtu_spell_peace(int spell, object *target, object *caster);

@@ -919,6 +919,10 @@ id: port.ends_all_spell_effects_in_the_area_yours
 en: Ends all spell effects in the area, yours too.
 tr: Disipa todos los efectos de conjuro del área, también los tuyos.
 
+id: port.ends_all_spell_effects_in_the_area_not_yours
+en: Ends all spell effects in the area, not yours.
+tr: Disipa todos los efectos de conjuro del área, salvo los tuyos.
+
 id: port.an_extraplanar_creature_may_leave_the_le
 en: An extraplanar creature may leave the level or die.
 tr: Una criatura extraplanar puede dejar el nivel o morir.

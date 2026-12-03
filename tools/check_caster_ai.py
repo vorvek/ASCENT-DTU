@@ -311,6 +311,47 @@ def main():
         check("player", sorted(set(stopped)) == ["Fireball", "Hold Person", "Magic Missile"] and flame is not None and len(missile) > 0,
               "the globe of the player stops %s; Flame Strike (level 5) deals %s; after Dispel Magic a Magic Missile deals %s" % (
                   ", ".join(sorted(set(stopped))) or "nothing", flame.group(1) if flame else "nothing", missile[0] if missile else "nothing"))
+        # Shield stops Magic Missile (0x8CFFF, case 33): the player with Shield
+        # against the missile and the cast of the drow mage obj 19 of FLAME,
+        # and the drow mage with Shield (the test command fxset, bit 25)
+        # against the Magic Missile of the player
+        d = os.path.join(work, "player_shield")
+        os.makedirs(d)
+        text = run(a, d, "FLAME", 260, script(["2:seed=1", "4:alone=19", "5:setlevel=9", "6:heal=500", "8:goobjsee=19.14", "9:cast=45",
+                                               "100:spellby=33.19", "200:castby=33.19"], 260, heal=False), ["-noattack"])
+        stops = len(re.findall(r"the effect Shield of obj 0 you stops 'Magic Missile'", text))
+        hits = len(re.findall(r"damage: the player takes \d+ from rmmk9", text))
+        check("player", stops == 2 and hits == 0, "Shield of the player: %d Magic Missiles stopped (2 expected), %d hits" % (stops, hits))
+        d = os.path.join(work, "creature_shield")
+        os.makedirs(d)
+        text = run(a, d, "FLAME", 200, script(["2:seed=1", "3:class=1", "4:alone=19", "5:setlevel=9", "6:heal=500", "7:give=17.33.1",
+                                               "8:goobjsee=19.14", "9:fillslots", "10:fxset=19.25", "20:armspell=33", "40:fire",
+                                               "100:fire"], 200), ["-noattack"])
+        stops = len(re.findall(r"the effect Shield of obj 19 rmmk9 stops 'Magic Missile'", text))
+        hits = len(re.findall(r"damage: obj 19 rmmk9 takes \d+ from player", text))
+        check("player", stops > 0 and hits == 0, "Shield of the drow mage: %d Magic Missiles of the player stopped, %d hits" % (stops, hits))
+        # Dtu_fix_dispel_self: the player with Shield casts Dispel Magic at the
+        # drow mage 14.0 away (in the radius 60 of the area): the mage loses
+        # its Shield (fxset), the player keeps it; -origcombat: both lose it.
+        # The Dispel Magic of the mage (castby) still ends the Shield of the player.
+        res = {}
+        for mode, extra in (("on", []), ("off", ["-origcombat"])):
+            d = os.path.join(work, "dispel_self_" + mode)
+            os.makedirs(d)
+            text = run(a, d, "FLAME", 220, script(["2:seed=1", "3:class=1", "4:alone=19", "5:setlevel=9", "6:heal=500",
+                                                   "7:give=17.13.1", "8:goobjsee=19.14", "9:fillslots", "10:cast=45",
+                                                   "11:fxset=19.25", "20:armspell=13", "40:fire", "140:fire"], 220),
+                       ["-noattack"] + extra)
+            res[mode] = ("effect Shield of obj 0 you ends" in text, "effect Shield of obj 19 rmmk9 ends" in text or
+                         "Dispel Magic cast on Drow Mage by You ends: Shield" in text)
+        d = os.path.join(work, "dispel_creature")
+        os.makedirs(d)
+        text = run(a, d, "FLAME", 120, script(["2:seed=1", "4:alone=19", "5:setlevel=9", "6:heal=500", "8:goobjsee=19.14",
+                                               "10:cast=45", "60:castby=13.19"], 120, heal=False), ["-noattack"])
+        by_mage = "effect Shield of obj 0 you ends" in text
+        check("player", res["on"] == (False, True) and res["off"] == (True, True) and by_mage,
+              "Dispel Magic of the player: player Shield ends %s, mage Shield ends %s; -origcombat %s, %s; "
+              "the Dispel Magic of the mage ends the Shield of the player %s" % (res["on"] + res["off"] + (by_mage,)))
         d = os.path.join(work, "player_attacks")
         os.makedirs(d)
         text = run(a, d, "DROW1", 600, script(["2:seed=1", "4:alone=13", "5:setlevel=8", "8:heal=500", "10:goobjsee=13.20",
@@ -339,14 +380,16 @@ def main():
     if not only or "hammer" in only:
         # Spiritual Hammer of the player (a cleric of level 12: +2): the cast,
         # the throws with their rolls, a save and a load in the middle (the
-        # hammer is gone, the sword is in the hand), Dispel Magic, a rest,
+        # hammer is gone, the sword is in the hand), Dispel Magic (of the
+        # creature: the own Dispel Magic of the player spares the player,
+        # Dtu_fix_dispel_self), a rest,
         # another item in the hand, and the end of the time (level 1: 1 minute)
         d = os.path.join(work, "hammer_player")
         os.makedirs(d)
         cmds = ["2:seed=1", "3:class=0", "4:alone=59", "5:setlevel=12", "8:heal=500", "20:cast=58", "25:descspell=58"]
         for f in (40, 100, 160, 220, 280, 340):
             cmds += ["%d:goobjsee=59.8" % (f - 3), "%d:aim=59" % (f - 2), "%d:attack" % f]
-        cmds += ["400:dump", "410:save=3", "440:load=3", "480:dump", "500:spelltest=58.1.0.0", "520:cast=13",
+        cmds += ["400:dump", "410:save=3", "440:load=3", "480:dump", "500:spelltest=58.1.0.0", "520:castby=13.59",
                  "580:spelltest=58.1.0.0", "590:current=16.79", "620:current=5.20", "630:spelltest=58.1.0.0", "2500:dump"]
         text, char = run(a, d, "DROW1", 2520, script(cmds, 2520, heal=False), ["-noattack"], char=True)
         thrown = len(re.findall(r"the player fires weapon \d+ 'Spiritual Hammer'", text))

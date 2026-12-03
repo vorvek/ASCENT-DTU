@@ -987,3 +987,81 @@ Xabash) with `-verbosecombat`, English and Spanish, a screenshot of the box;
 `castby=13.106` for Dispel Magic, `cast=20` and `castby=22.106` for "no effect",
 `spellby=33.106` with Shield, `-origcasterai` for Confusion and Color Spray, the
 player's Magic Missile at Xabash (armspell=33, fire) for the line of the player.
+
+## 17. Shield and Magic Missile (2026-12-02)
+
+The report (stream of 2026-12-02): the player was hit by Magic Missile with Shield up.
+
+**1.3.** Case 33 of 0x8CFFF skips a target with Shield (bit 25, `DTU_FX_SHIELD`), with
+no text (combat.md, the table of 0x8CFFF). That is the 2e rule, so it is kept. The port
+does the same in `rule_reaches` (`DTU_SR_STOPPED`, `stopped_by` = Shield) and adds the
+line "Shield stops Magic Missile." ("Escudo detiene Proyectil Mágico."). The caster AI
+gives Magic Missile no weight against a player with Shield (`case 33` of the weights).
+
+**Measured** (FLAME, the drow mage rmmk9 obj 19, 14.0 away, `-noattack`): with
+`cast=45` the missile of `spellby=33.19` and the cast of `castby=33.19` deal nothing
+("the effect Shield of obj 0 you stops 'Magic Missile'"); without Shield they deal 4
+and 2. The other way: the drow mage with Shield (`fxset=19.25`) takes nothing from the
+five missiles of the player; without it 14. Without `-noattack` and with Shield on the
+player the mage casts Burning Hands and Melf's Acid Arrows, no Magic Missile, in 30 s.
+
+**The session logs of the stream.** Each Magic Missile that hit the player came when
+the player had no Shield:
+
+- `ascent-2026-12-02_22-09-56.log` (FLAME, the drow mages): the Avatar of Lolth casts
+  Dispel Magic on the player at 1560.3, 1593.3, 1622.8 and 1654.0 ("Efectos
+  terminados: ... Escudo ...", then "Se acabó Escudo." among six other end lines).
+  All the hits (1565 to 1672) come after one of these, before a new Shield.
+- `ascent-2026-12-02_20-28-57.log` (IBBALAR): no Shield of the player before 5674.0
+  (the Dispel Magic of the player at 5611.8 lists no Shield on the player). At 5687.3
+  the Dispel Magic of the player on Ibbalar also ends the effects of the player
+  ("objetivo Tú, lanzador Tú": the area of the spell holds the player), Shield among
+  them; the hit at 5698.4 comes after that.
+- No line "Escudo detiene Proyectil Mágico." in either log.
+
+So the stop works in both directions and no code change was made to the rule. Added:
+a line of the spell log for each stop by an effect ("spell: the effect Shield of obj 0
+you stops 'Magic Missile'"), and the two runs above in `tools/check_caster_ai.py`,
+part `player`.
+
+## 18. The Dispel Magic of the player spares the player (`Dtu_fix_dispel_self`, 2026-12-03)
+
+**1.3.** Dispel Magic is an area (0x90CEF, radius 60 around the burst) and ends the
+effects of each body in it, the caster too. A player who casts it at a creature in
+reach loses Shield and the other protections. The stream log of 2026-12-02 (IBBALAR,
+5687.3): "Disipar Magia: objetivo Tú, lanzador Tú", Shield ends, and the next Magic
+Missile of Ibbalar hits (section 17).
+
+**Decision of the user (2026-12-03):** the Dispel Magic of the player spares the
+player. `Dtu_fix_dispel_self` (dtuspell.h), on by default, `-origcombat` turns it
+off. The test is in `dtu_spell_area`: spell 13 or 55, the body is the caster and the
+player. So it covers each area of Dispel Magic whose caster is the player; the runs
+below test the spell only, not the scrolls, wands and rods. The Dispelling Arrows act
+on the hit creature only (`dtu_spell_dispel`) and are not changed.
+
+**A creature's own Dispel Magic is not changed.** The code is shared, but the choice
+of 1.3 (0x9231F, `creature_choose` of the port) casts Dispel Magic as an area around
+the creature when the player has effects or the creature has an ailment (the mask
+0x0C004124: Blind, Confusion, Fear, Hold, Sleep, Slow). Ending its own ailments is a
+reason for the cast, so the creature stays in its own area. A Dispel Magic of a
+creature still ends the effects of the player.
+
+**Measured** (FLAME, the drow mage obj 19 14.0 away, `-noattack`, the player a mage of
+level 9 with Shield, the mage with Shield by `fxset=19.25`, the player's Dispel Magic
+by `armspell=13` and `fire`): before, "Dispel Magic cast on You by You ends: Shield."
+and the Shield of the mage ends; now "the Dispel Magic of the player spares the player
+(Dtu_fix_dispel_self)", the player keeps Shield (2692 s left at 8.3 s), the mage loses
+it; with `-origcombat` both lose it. `castby=13.19` (the Dispel Magic of the mage) ends
+the Shield of the player as before. Tests: `tools/check_caster_ai.py`, part `player`.
+
+The player can no longer end an own ailment (Slow, Hold, Fear) with an own Dispel
+Magic; the potions and the other cures stay.
+
+The spell text says it: "Ends all spell effects in the area, not yours." ("Disipa
+todos los efectos de conjuro del área, salvo los tuyos."); with `-origcombat` the
+text of before, "..., yours too.". The Potion of Anti-Magic (`dtu_spell_dispel` on the
+player, no area) still ends all effects of the player. Two checks used the player's own
+Dispel Magic to clear the player's effects and now use a Dispel Magic of a creature
+(`castby=13.N`): `check_caster_ai.py` part `hammer` (the Spiritual Hammer of the player
+ends at Dispel Magic) and `check_desc.py` (the potion effects before the spell tests,
+the Shield before the Magic Missile hits of the conditions).
