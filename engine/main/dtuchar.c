@@ -4743,6 +4743,7 @@ static void run_command(char *cmd, char *value)
 	else if (!strcmp(cmd, "seed"))		srand(a);						// ASCENT: test: seed=N, the random numbers from here on
 	else if (!strcmp(cmd, "dragon"))		dtu_dragon_test(a);		// test: dragon=N (dtudragon.h)
 	else if (!strcmp(cmd, "phylactery"))	dtu_lich_test(a);		// test: phylactery=N (dtulich.h)
+	else if (!strcmp(cmd, "scenerytrap"))	dtu_scenery_trap_test(a);		// ASCENT: test: scenerytrap=N (dtuthief.h)
 	else if (!strcmp(cmd, "picklock"))	dtu_thief_open_locks();	// ASCENT: test: the Open Locks key
 	else if (!strcmp(cmd, "backstabroll")) {	// ASCENT: test: backstabroll=W, the damage roll of a backstab with weapon W (the Assassin's Dagger, dtugear.h)
 		Dtu_backstab = 1;

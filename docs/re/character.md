@@ -813,7 +813,33 @@ race and class combination at levels 1, 5 and 10 (docs/audit/character.md).
   found a trap!\nWould you like to disable it?"; Yes rolls the removal. The
   weapon in the hand plays no part. 1.3 says nothing when nothing is found;
   `Dtu_fix_search_report` tells the result (bugs.md D35). Scenery traps
-  (the crate of YPINN, 0xA6D5A) are no trap records and cannot be found.
+  (the crate of YPINN, 0xA6D5A) are no trap records and cannot be found
+  in 1.3.
+- Scenery traps of 1.3: only one. 0xA6ACB (the break of scenery) tests
+  two objects by level and number: level 0 object 0x29 (YPINN object 41,
+  `crate.pof`, segment 210) fires the fire trap 0xA6D5A, and level 0x20
+  object 3 (FLAME, the Flamesword) starts the end of the game. No other
+  function of the executable fires a trap from scenery or from an opened
+  object (the functions that read the trap records are the trap and trigger
+  code, the level state and the thief search).
+- ASCENT, "Traps in scenery" (`Dtu_scenery_traps`, SceneryTraps of
+  ascent.cfg, group "Restored and new content", on by default; -origobj,
+  -noscenerytraps and -noimprovements clear it for one run): the search
+  finds the crate trap as a trap of the level files. The crate is in reach
+  at 40.0 (quick distance), in front of the player (the direction to it
+  within about 75 degrees of the view, as a side that faces the player) and
+  with no wall between. The same find roll (one roll for each thief level),
+  the box 945, the removal roll and its texts 946, 947, 942. It counts as a
+  trap that is not magical (the skill is not halved). A find marks the
+  nearest side of segment 210 on the automap (side flag 8, saved with the
+  level state); a removal clears it. A disabled trap does not fire when the
+  crate breaks (`dtu_fire_trap`). A failed removal cannot be tried again at
+  that thief level; a removal roll of 96 or more breaks the crate and sets
+  the trap off, as a level trap fires its trigger ("Ooops!!!"). The state is
+  in the global flags 177 (found), 178 (disabled), 179 to 183 (thief level
+  + 1 of a failed find) and 184 to 188 (of a failed removal), saved with the
+  game. Test: `-chartest scenerytrap=1` puts the player in front of the
+  crate, `scenerytrap=0` logs the state (tools/questtest.py, `ypinn_crate_*`).
 - 0xB4040: the search of 0xB365F and 0xB396C runs when P+0xCF is not 0 or
   the Find Traps effect is on. The dwarf flag (effective race 1, not a
   thief, no spell) only makes 0xB34E0 and 0xB353A refuse a side with side

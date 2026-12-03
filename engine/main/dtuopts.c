@@ -25,6 +25,7 @@
 #include "dtuxp.h"		// ASCENT: Dtu_kill_xp_message, Dtu_max_hp_level_up
 #include "dtugear.h"		// ASCENT: Dtu_new_gear
 extern int Dtu_hidden_curses;		// ASCENT: dtuchar.h (that header needs the object headers)
+extern int Dtu_scenery_traps;		// ASCENT: dtuthief.h (that header needs the object headers)
 
 int Dtu_improved_physics = 1;
 int Dtu_improved_jump = 1;
@@ -178,6 +179,7 @@ void dtu_opts_load(void)
 		Dtu_restored_dragon = 0;		// ASCENT: dtudragon.h
 		Dtu_lich_phylactery = 0;		// ASCENT: dtulich.h
 		Dtu_asborn_body = 0;		// ASCENT: dtuasborn.h
+		Dtu_scenery_traps = 0;		// ASCENT: dtuthief.h
 	}
 	// ASCENT: dtuxp.h. -killxpmessage and -nokillxpmessage set the kill line
 	// with the experience for one run, -maxhplevelup and -nomaxhplevelup

@@ -127,6 +127,10 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 * In the Garden of the Drow the message about the remains of Asborn also shows when you reach the Crystal Rose, not only on one tile two rooms away that you can miss, and still only once. His body lies on the floor next to the rose. See [docs/re/quests.md](docs/re/quests.md), "The body of Asborn".
 
+**Traps in scenery** (on by default)
+
+* The fire trap in a crate of the Yawning Portal is built into the original game, and no search for traps finds it. With this setting Find/Remove Traps (the key F) finds it like any other trap when you stand in front of the crate, and you can disable it: the crate then breaks with no fire. See [docs/re/character.md](docs/re/character.md), "Find/Remove Traps".
+
 **Controls**
 
 * A separate Climb Wall key, so Activate no longer tries to climb a wall when you pull a lever.

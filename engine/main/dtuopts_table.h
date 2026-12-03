@@ -70,6 +70,7 @@
 	X("ClassGear",           Dtu_class_gear,           1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Single class mage and thief gear")) \
 	X("HiddenCurses",        Dtu_hidden_curses,        1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Hidden curses")) \
 	X("AsbornBody",          Dtu_asborn_body,          1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("The body of Asborn")) \
+	X("SceneryTraps",        Dtu_scenery_traps,        1, 0, 1, DTU_MENU_IMPR, DTU_LBL_CHECK, LN("Traps in scenery")) \
 	/* Graphics: from "Improved occlusion" on, the GPU renderer only (GFX_FIRST_GPU of dtufe.c) */ \
 	X("GpuRenderer",         Dtu_gpu_renderer,         1, 0, 1, DTU_MENU_GFX, DTU_LBL_RENDERER, LN("Renderer")) \
 	X("AnimInterpolation",   Dtu_anim_interp,          1, 0, 1, DTU_MENU_GFX, DTU_LBL_ONOFF, LN("Animation interpolation")) \

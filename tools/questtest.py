@@ -514,6 +514,39 @@ TESTS = [
     T("drow5_asborn_orig", "DROW5", "20:goseg=435,50:goseg=431",
       [r"TRIG: trigger 19 \(on=1[^\n]*seg 431 side 3\r?\nTRIG: say 14: You have found"],
       [r"fires trigger 19", r"asborn: the body"], frames=70, extra=["-noattack", "-triglog", "-noasborn", "-objlog", "drow5_asborn_orig_obj.log"]),
+    # YPINN, "Traps in scenery" (dtuthief.h, docs/re/character.md): a thief
+    # with Find/Remove Traps 95 searches (key F) in front of the crate of the
+    # fire trap (object 41), finds and disables it; the crate breaks with no
+    # fire, and the state stays after a save and a load.
+    T("ypinn_crate_disabled", "YPINN",
+      "20:class=3,21:skill=3.95,22:seed=1,30:scenerytrap=1,40:search,60:save=3,80:load=3,100:scenerytrap=0,110:break=41",
+      [r"thief: found the fire trap of obj 41 \(seg 210 side 3\)",
+       r"thief: message 947 ",
+       r"f100 +scenery trap: on 1, obj in the level, found 1, disabled 1, find level 0, remove level 0, side flags 0x0",
+       r"fire trap: obj 41, the trap is disabled"],
+      [r"fire trap: light object"], frames=120, extra=["-noattack", "-autochoice", "0"]),
+    # -noscenerytraps: as 1.3, the search finds nothing and the crate burns.
+    T("ypinn_crate_orig", "YPINN", "20:class=3,21:skill=3.95,30:scenerytrap=1,40:search,70:break=41",
+      [r"search result at seg 210: 0 traps and triggers in reach", r"thief: message 'You find no traps here\.'",
+       r"fire trap: light object"], [r"found the fire trap"], frames=80, extra=["-noattack", "-noscenerytraps"]),
+    # A failed find roll (50, d100 86): no new roll at this thief level.
+    T("ypinn_crate_find_failed", "YPINN", "20:class=3,21:skill=3.50,22:seed=2,30:scenerytrap=1,40:search,60:search,80:search,95:scenerytrap=0",
+      [r"d100 86: failure\r?\n[^\n]*search result[^\n]*found 0[^\n]*\r?\n[^\n]*You find no traps here",
+       r"f81 [^\n]*search result at seg 210: 1 traps and triggers in reach, found 0, cannot disable 0",
+       r"f95 +scenery trap: on 1, obj in the level, found 0, disabled 0, find level 2, remove level 0"],
+      [r"f8\d [^\n]*search the fire trap"], frames=100, extra=["-noattack", "-autochoice", "0"]),
+    # A failed removal (50, d100 80): it cannot be tried again at this thief
+    # level; the automap mark (side flag 8) stays after a save and a load.
+    T("ypinn_crate_remove_failed", "YPINN", "20:class=3,21:skill=3.50,22:seed=4,30:scenerytrap=1,40:search,50:save=3,60:load=3,80:search,100:search,115:scenerytrap=0",
+      [r"d100 80: failure\r?\n[^\n]*thief: message 946 ", r"You found a trap, but you cannot disable it\.",
+       r"f115 +scenery trap: on 1, obj in the level, found 1, disabled 0, find level 0, remove level 2, side flags 0x8"],
+      frames=120, extra=["-noattack", "-autochoice", "0"]),
+    # A removal roll of 96 or more (95, d100 99): "Ooops!!!", the crate
+    # breaks and the trap goes off, as a level trap fires its trigger.
+    T("ypinn_crate_oops", "YPINN", "20:class=3,21:skill=3.95,22:seed=25,30:scenerytrap=1,40:search,55:scenerytrap=0",
+      [r"d100 99: failure\r?\n[^\n]*thief: message 942 [^\n]*\r?\n[^\n]*fire trap: obj 41\r?\n[^\n]*fire trap: light object",
+       r"f55 +scenery trap: on 1, obj not in the level, found 1, disabled 0, find level 0, remove level 2"],
+      frames=60, extra=["-noattack", "-autochoice", "0"]),
     # IBBALAR: command 19 at segment 0: no scenery named "Spectator Stone".
     T("ibbalar_flag19_stone", "IBBALAR", "40:goseg=0,60:quest", [r"quest: mflags \[ \]"], frames=90),
     # FLAME: command 17 at segments 2 and 519.

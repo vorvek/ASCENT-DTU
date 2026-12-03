@@ -723,8 +723,8 @@ FIXES = [
      "a mage keeps Protection From Fire (a priest spell) as a scroll; 1.3 puts it into the mage list, "
      "where it cannot be cast."),
     ("Dtu_fix_search_report", "-origchar", "The search for traps (the key F) tells its result: no trap "
-     "found, or a trap that you cannot disable; 1.3 says nothing. Only the traps of walls and floors can "
-     "be found, not the fire trap in a crate of the Yawning Portal."),
+     "found, or a trap that you cannot disable; 1.3 says nothing. In 1.3 only the traps of walls and floors "
+     "can be found, not the fire trap in a crate of the Yawning Portal (see Dtu_scenery_traps)."),
     ("Dtu_fix_time_wrap", "-origcombat", "The timers work after 9 hours of play, when the game clock turns "
      "negative: spells and potions last their full time, rest places, item pick up, foot steps and traps "
      "work. In 1.3 an effect that ends past that point ends at once, and after it no rest place works and "
@@ -823,6 +823,9 @@ FIXES = [
      "crypts of the Crypts of Clangeddin is the phylactery of the lich Morik Stormhand. Break it and he "
      "fights without Stone Skin, Shield, Minor Globe of Invulnerability and Mirror Image; break it during "
      "the fight and they end at once."),
+    ("Dtu_scenery_traps (Traps in scenery)", "-origobj, -noscenerytraps or -noimprovements", "New content: "
+     "Find/Remove Traps finds and disables the fire trap of the crate in the Yawning Portal, which 1.3 "
+     "builds into the game and no search finds. A disabled trap does not burn when the crate breaks."),
     ("Dtu_fix_bane_texture", "-origobj", "Two spinning objects in Bane's level get their own texture; 1.3 "
                                          "takes it from the level played before."),
     ("Dtu_fix_revive", "-origobj or -origrevive", "A killed troll (a regenerating creature) gets up again "
@@ -1579,7 +1582,10 @@ class Pages:
             "cannot be picked (\"Strong magic prevents you from picking this lock.\").",
             "- Find/Remove Traps (key F): search mode, movement at a third of the speed. One find roll "
             "for each trap and level; then you choose to remove it. A failed removal on d100 >= 96 "
-            "sets the trap off.",
+            "sets the trap off. Only a trap in reach (40 units) in front of you is searched, and the weapon "
+            "in the hand plays no part. The search tells its result (`Dtu_fix_search_report`). With "
+            "\"Traps in scenery\" it also finds the fire trap of the crate in the Yawning Portal; once "
+            "disabled, the crate breaks with no fire.",
             "- Move Silently (key M) and Hide In Shadows (a roll each time you stop): creatures do not "
             "notice you. An attack ends hiding.",
             "- Climb Walls: the Climb Wall key (Q, R3 on the gamepad) at a wall, with no weapon in the hand. A failed "

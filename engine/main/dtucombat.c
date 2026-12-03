@@ -2447,6 +2447,11 @@ void dtu_fire_trap(object *d)
 
 	if (Current_level_num - 1 != 0 || d - Objects != 0x29)
 		return;
+	// ASCENT: "Traps in scenery" (dtuthief.h): a thief disabled the trap
+	if (dtu_scenery_trap_disabled(d)) {
+		dtu_char_log("fire trap: obj %d, the trap is disabled", (int) (d - Objects));
+		return;
+	}
 	dtu_char_log("fire trap: obj %d", (int) (d - Objects));
 	// 0x68AC8: type 13 (light), control 14 (light); life 3.0, light 300.0
 	objnum = obj_create(OBJ_LIGHT, 0, seg, &pos, NULL, 0, CT_LIGHT, MT_NONE, RT_NONE);
