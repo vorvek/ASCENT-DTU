@@ -41,6 +41,8 @@
 #include "args.h"
 #include "dtufile.h"		// ASCENT: dtu_log()
 #include "dtucombat.h"		// ASCENT: dtu_combat_view_state (Dtu_fix_climb_weapon)
+#include "dtuscript.h"		// ASCENT: the global flags (Dtu_scenery_traps)
+#include "laser.h"			// ASCENT: object_to_object_visibility (Dtu_scenery_traps)
 
 int Dtu_thief_bits = 0;
 
@@ -280,6 +282,9 @@ void dtu_thief_open_locks(void)
 // and triggers in reach, the finds, and the finds that cannot be disabled.
 int Dtu_fix_search_report = 1;
 static int Search_report, Search_reach, Search_found, Search_locked_trap, Search_locked_trigger;
+// ASCENT: Dtu_scenery_traps: the player said No to the box of the scenery
+// trap; the key F asks again (the 0xFE of a trap record)
+static int Scenery_declined;
 
 void dtu_thief_search_toggle(void)
 {
@@ -298,6 +303,7 @@ void dtu_thief_search_toggle(void)
 	Dtu_thief_bits ^= DTU_TS_SEARCHING;
 	Search_report = (Dtu_thief_bits & DTU_TS_SEARCHING) != 0;
 	Search_reach = Search_found = Search_locked_trap = Search_locked_trigger = 0;
+	Scenery_declined = 0;		// as the 0xFE of the trap records above
 	dtu_char_log("thief: search %s, Find/Remove Traps %d", (Dtu_thief_bits & DTU_TS_SEARCHING) ? "on" : "off", Dtu_char.pa.find_traps);
 	if (Dtu_thief_bits & DTU_TS_SEARCHING)
 		message(939, "Searching...");
@@ -910,6 +916,186 @@ int dtu_thief_goto_secret(int n)
 	return 0;
 }
 
+//------------------------------------------------------------------------
+// ASCENT: "Traps in scenery" (Dtu_scenery_traps, dtuthief.h). Not in 1.3.
+
+int Dtu_scenery_traps = 1;			// the menu line (dtuopts_table.h)
+static int Scenery_arg = -1;		// -origobj, -noscenerytraps, -noimprovements: 0 for this run
+
+int dtu_scenery_traps_on(void)
+{
+	if (Scenery_arg < 0)
+		Scenery_arg = !FindArg("-origobj") && !FindArg("-noscenerytraps") && !FindArg("-noimprovements");
+	return Dtu_scenery_traps && Scenery_arg;
+}
+
+static int gf_get_level(int first)
+{
+	int i, v = 0;
+
+	for (i = 0; i < DTU_SCENERY_GF_BITS; i++)
+		v |= dtu_script_gflag(first + i) << i;
+	return v;
+}
+
+static void gf_set_level(int first, int v)
+{
+	int i;
+
+	if (v > (1 << DTU_SCENERY_GF_BITS) - 1)
+		v = (1 << DTU_SCENERY_GF_BITS) - 1;
+	for (i = 0; i < DTU_SCENERY_GF_BITS; i++)
+		dtu_script_set_gflag(first + i, (v >> i) & 1);
+}
+
+// The crate of the fire trap (0xA6D5A, dtu_fire_trap): object 0x29 of
+// level 0, a piece of scenery that is in the level
+static object *scenery_trap_object(void)
+{
+	object *d;
+
+	if (Current_level_num - 1 != 0 || Highest_object_index < 0x29)
+		return NULL;
+	d = &Objects[0x29];
+	if (d->type != OBJ_DRESSING || (d->flags & (OF_SHOULD_BE_DEAD|OF_DESTROYED)) || d->segnum < 0 || d->segnum > Highest_segment_index)
+		return NULL;
+	return d;
+}
+
+// The side of the segment of the crate nearest to it: the automap shows a
+// found trap there (side flag 8, as 0xB3ABB). The side flags are in the
+// level state.
+static int scenery_trap_side(object *d)
+{
+	int side, best = 0;
+	fix bd = 0;
+
+	for (side = 0; side < 6; side++) {
+		vms_vector c;
+		fix dd;
+
+		compute_center_point_on_side(&c, &Segments[d->segnum], side);
+		dd = vm_vec_dist_quick(&c, &d->pos);
+		if (side == 0 || dd < bd) {
+			bd = dd;
+			best = side;
+		}
+	}
+	return best;
+}
+
+int dtu_scenery_trap_disabled(object *d)
+{
+	// the crate is already marked dead here (dtu_break_dressing)
+	return dtu_scenery_traps_on() && d && Current_level_num - 1 == 0 && d - Objects == 0x29 && dtu_script_gflag(DTU_SCENERY_GF_DISABLED);
+}
+
+// As 0xB396C for a trap record: the reach (40.0, quick distance), the find
+// roll, the box, the removal roll and its texts. The crate is in front of
+// the player (as a side that faces the player: the direction to it at
+// most about 75 degrees from the view) with no wall between.
+static void search_scenery_traps(int spell)
+{
+	object *p = ConsoleObject, *d = scenery_trap_object();
+	int level = (thief_level() + 1) & 0xFF, roll, side;
+	vms_vector to;
+
+	if (!d || !dtu_scenery_traps_on() || dtu_script_gflag(DTU_SCENERY_GF_DISABLED))
+		return;
+	if (vm_vec_dist_quick(&d->pos, &p->pos) > i2f(40))
+		return;
+	vm_vec_sub(&to, &d->pos, &p->pos);
+	vm_vec_normalize_quick(&to);
+	if (vm_vec_dot(&to, &p->orient.fvec) < F1_0/4 || !object_to_object_visibility(p, d, 0))
+		return;
+	Search_reach++;
+	// a failed find roll: no new roll until the thief level changes
+	if (gf_get_level(DTU_SCENERY_GF_FIND) == level)
+		return;
+	if (!dtu_script_gflag(DTU_SCENERY_GF_FOUND)) {
+		dtu_char_log("thief: search the fire trap of obj %d", (int) (d - Objects));
+		if (!dtu_thief_roll(3, NULL)) {
+			gf_set_level(DTU_SCENERY_GF_FIND, level);
+			return;
+		}
+	}
+	if (Scenery_declined || gf_get_level(DTU_SCENERY_GF_REMOVE) == level) {
+		if (gf_get_level(DTU_SCENERY_GF_REMOVE) == level)
+			Search_locked_trap = 1;
+		return;
+	}
+	Search_found = 1;
+	side = scenery_trap_side(d);
+	side_flag(d->segnum, side, 1, 8);
+	dtu_script_set_gflag(DTU_SCENERY_GF_FOUND, 1);
+	if (spell) {
+		found_sound(0);
+		HUD_init_message("You found a trap!");
+		dtu_char_log("thief: the spell finds the fire trap of obj %d", (int) (d - Objects));
+		gf_set_level(DTU_SCENERY_GF_REMOVE, level);
+		return;
+	}
+	dtu_char_log("thief: found the fire trap of obj %d (seg %d side %d)", (int) (d - Objects), d->segnum, side);
+	if (dtu_char_choice(text(945, "You found a trap!\nWould you like to disable it?"), 2, text(32, "Yes"), text(33, "No")) != 0) {
+		Scenery_declined = 1;
+		return;
+	}
+	if (!dtu_thief_roll(3, &roll)) {
+		gf_set_level(DTU_SCENERY_GF_REMOVE, level);
+		if (roll >= 96) {
+			// as a level trap fires its trigger: the crate breaks and the
+			// fire trap goes off (0xA6ACB, 0xA6D5A)
+			message(942, "Ooops!!!");
+			side_flag(d->segnum, side, 0, 8);
+			dtu_break_dressing(d, p, 0);
+		}
+		else
+			message(946, "You failed to disable the trap.");
+		return;
+	}
+	side_flag(d->segnum, side, 0, 8);
+	dtu_script_set_gflag(DTU_SCENERY_GF_DISABLED, 1);
+	message(947, "You disabled the trap.");
+}
+
+// The test command scenerytrap=N (dtuchar.c): 0 logs the state, 1 puts the
+// player 12.0 in front of the crate, facing it, 2 clears the state
+void dtu_scenery_trap_test(int n)
+{
+	object *d = scenery_trap_object(), *p = ConsoleObject;
+
+	if (n == 2) {
+		int i;
+		for (i = DTU_SCENERY_GF_FOUND; i < DTU_SCENERY_GF_END; i++)
+			dtu_script_set_gflag(i, 0);
+	}
+	if (n == 1 && d && p) {
+		vms_vector c, to;
+		int seg;
+
+		compute_segment_center(&c, &Segments[d->segnum]);
+		vm_vec_sub(&to, &d->pos, &c);
+		to.y = 0;
+		if (vm_vec_mag_quick(&to) < F1_0)
+			to.x = F1_0;
+		vm_vec_normalize(&to);
+		vm_vec_scale_add(&p->pos, &d->pos, &to, -i2f(12));
+		p->pos.y = d->pos.y;
+		seg = find_point_seg(&p->pos, d->segnum);
+		if (seg < 0) {
+			p->pos = c;
+			seg = d->segnum;
+			vm_vec_sub(&to, &d->pos, &c);
+			vm_vec_normalize(&to);
+		}
+		vm_vector_2_matrix(&p->orient, &to, NULL, NULL);
+		obj_relink(p - Objects, seg);
+	}
+	dtu_char_log("scenery trap: on %d, obj %s, found %d, disabled %d, find level %d, remove level %d, side flags 0x%x", dtu_scenery_traps_on(),
+		d ? "in the level" : "not in the level", dtu_script_gflag(DTU_SCENERY_GF_FOUND), dtu_script_gflag(DTU_SCENERY_GF_DISABLED),
+		gf_get_level(DTU_SCENERY_GF_FIND), gf_get_level(DTU_SCENERY_GF_REMOVE), d ? Segments[d->segnum].sides[scenery_trap_side(d)].pad & 0xFF : 0);
+}
+
 // 0xB4040
 static void search_frame(void)
 {
@@ -923,6 +1109,9 @@ static void search_frame(void)
 	seg = hit.hit_seg >= 0 ? hit.hit_seg : p->segnum;
 	if (seg < 0 || seg > Highest_segment_index)
 		return;
+	// ASCENT: Dtu_scenery_traps, the fire trap of the inn crate
+	if (Dtu_char.pa.find_traps != 0 || spell)
+		search_scenery_traps(spell);
 	for (side = 0; side < 6; side++) {
 		if (vm_vec_dot(&Segments[seg].sides[side].normals[1], &p->orient.fvec) > F1_0/4)
 			continue;

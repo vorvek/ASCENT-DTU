@@ -69,6 +69,31 @@ extern int Dtu_fix_find_traps_skill;
 // first search frame after the key F tells the result. 0 (-origchar): as 1.3.
 extern int Dtu_fix_search_report;
 
+// ASCENT: "Traps in scenery" of the group "Restored and new content"
+// (SceneryTraps of ascent.cfg, on by default; -origobj, -noscenerytraps and
+// -noimprovements clear it for one run). Not in 1.3: the fire trap of the
+// crate of the Yawning Portal (YPINN object 41, 0xA6D5A, dtu_fire_trap) is
+// built into the executable and is no trap record, so no search finds it.
+// With the setting the search finds it as a trap of the level files (the
+// reach, the find roll, the box, the removal roll), and a disabled trap
+// does not fire when the crate breaks. It is the only scenery trap of 1.3.
+// The state is in global flags of the player record (saved with the game;
+// the scripts of 1.3 use 1 to 160): found, disabled, and the thief level + 1
+// of a failed find roll and of a failed removal (5 bits each).
+extern int Dtu_scenery_traps;
+#define DTU_SCENERY_GF_FOUND	177
+#define DTU_SCENERY_GF_DISABLED	178
+#define DTU_SCENERY_GF_FIND		179		// 179 to 183
+#define DTU_SCENERY_GF_REMOVE	184		// 184 to 188
+#define DTU_SCENERY_GF_END		189
+#define DTU_SCENERY_GF_BITS		5
+int dtu_scenery_traps_on(void);
+// 1 if d is the crate of the fire trap and the trap is disabled (the setting on)
+int dtu_scenery_trap_disabled(object *d);
+// The test command scenerytrap=N (dtuchar.c): 0 logs the state, 1 puts the
+// player in front of the crate, 2 clears the state
+void dtu_scenery_trap_test(int n);
+
 // One time in each frame (dtu_char_frame): the search for traps (0xB4040
 // from game.c 0x438F3), Hide In Shadows (0xB333F from pcons.c 0x9DFDE).
 void dtu_thief_frame(void);

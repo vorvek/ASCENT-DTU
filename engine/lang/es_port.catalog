@@ -4120,3 +4120,7 @@ tr: Protección contra el Bien: objetivo %s, lanzador %s, %d minutos.
 id: port.an_attacker_of_good_alignment_has_2_to_h
 en: An attacker of good alignment has -2 to hit the caster, and the caster has +2 to its saves against it.
 tr: Un atacante de alineamiento bueno tiene -2 para impactar al lanzador, y el lanzador tiene +2 a sus salvaciones contra él.
+
+id: port.traps_in_scenery
+en: Traps in scenery
+tr: Trampas en objetos
