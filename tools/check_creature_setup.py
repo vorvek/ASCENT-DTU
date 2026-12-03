@@ -93,8 +93,9 @@ def run_level(args, level, work):
     if args.hddir:
         cmd += ["-hddir", args.hddir]
     cmd += ["-nomovies", "-mute", "-hidden", "-userdir", user, "-level", level, "-frames", "20", "-setuplog"]
-    # The reference is the setup of 1.3: no dragon of the port in DROW2
-    cmd += ["-origtamaramagil"]
+    # The reference is the setup of 1.3: no dragon of the port in DROW2 and
+    # no body of Asborn in DROW5
+    cmd += ["-origtamaramagil", "-noasborn"]
     if args.flag67:
         cmd += ["-scriptflags", "67"]
     if args.orig:
