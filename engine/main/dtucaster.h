@@ -45,12 +45,12 @@ static const caster_spell Caster_lists[CL_COUNT][CASTER_LIST_MAX] = {
 	  { 33, 0, 40, 0 }, { 4, 0, 90, CS_CLOSE }, { 36, 0, 30, 0 }, { 22, 0, 25, 0 }, { 32, 9, 30, 0 }, { 16, 9, 30, 0 },
 	  { 5, 0, 150, CS_TOUCH }, { 255 } },
 	// CL_DROW_PRIEST: the drow priestesses and priests
-	{ { 53, 0, 0, CS_BUFF }, { 38, 0, 0, CS_BUFF },
+	{ { 61, 0, 0, CS_BUFF }, { 38, 0, 0, CS_BUFF },
 	  { 58, 0, 80, CS_SELF }, { 52, 0, 25, 0 }, { 34, 0, 30, 0 }, { 255 } },
 	// CL_DROW_HIGH_PRIEST: the priestesses of about 1000 experience points
 	// and more (rffk8b 975, rffk9 1400, and the two of the inn): also Flame
 	// Strike
-	{ { 53, 0, 0, CS_BUFF }, { 38, 0, 0, CS_BUFF },
+	{ { 61, 0, 0, CS_BUFF }, { 38, 0, 0, CS_BUFF },
 	  { 58, 0, 80, CS_SELF }, { 52, 0, 25, 0 }, { 34, 0, 20, 0 }, { 59, 8, 35, 0 }, { 255 } },
 	// CL_LICH
 	{ { 49, 0, 0, CS_BUFF }, { 45, 0, 0, CS_BUFF }, { 57, 0, 0, CS_BUFF }, { 56, 0, 0, CS_BUFF },
@@ -76,10 +76,10 @@ static const caster_spell Caster_lists[CL_COUNT][CASTER_LIST_MAX] = {
 	// Burn) has the lifetime -1 and is not fired, as in 1.3.
 	{ { 47, 1, 25, 0 }, { 14, 1, 20, 0 }, { 22, 1, 25, 0 }, { 33, 1, 35, 0 }, { 32, 1, 20, 0 }, { 255 } },
 	// CL_MAGE_PRIEST: Thashasa (a mage and a priestess)
-	{ { 45, 0, 0, CS_BUFF }, { 56, 0, 0, CS_BUFF }, { 53, 0, 0, CS_BUFF },
+	{ { 45, 0, 0, CS_BUFF }, { 56, 0, 0, CS_BUFF }, { 61, 0, 0, CS_BUFF },
 	  { 33, 0, 35, 0 }, { 36, 0, 25, 0 }, { 22, 0, 25, 0 }, { 58, 0, 60, CS_SELF }, { 32, 0, 25, 0 }, { 10, 0, 60, CS_HEAL }, { 255 } },
 	// CL_AVATAR: the avatar of Lolth. It fights in melee.
-	{ { 49, 0, 0, CS_BUFF }, { 57, 0, 0, CS_BUFF }, { 53, 0, 0, CS_BUFF },
+	{ { 49, 0, 0, CS_BUFF }, { 57, 0, 0, CS_BUFF }, { 61, 0, 0, CS_BUFF },
 	  { 52, 0, 25, 0 }, { 59, 0, 35, 0 }, { 32, 0, 30, 0 }, { 47, 0, 15, 0 }, { 255 } },
 };
 

@@ -2378,8 +2378,11 @@ class Pages:
                "- **Holds.** A hold that a creature casts on you lasts %g seconds at most, and no creature "
                "holds you again until %g seconds after a hold ends. Each attack on a held target hits with no "
                "roll." % (d["CASTER_HOLD_MAX"], d["CASTER_HOLD_REST"]),
-               "- **Protection From Evil** on a creature gives -2 to your attack rolls against it and +2 to "
-               "its saves against your spells.",
+               "- **Protection From Good.** The evil priestesses (and Thashasa and the avatar of Lolth) "
+               "protect themselves with the reversed form of Protection From Evil. Against a character of "
+               "good alignment (Lawful, Neutral or Chaotic Good) it gives -2 to your attack rolls against "
+               "the caster and +2 to its saves against your spells and attacks. Against a neutral character "
+               "it does nothing, as in AD&D 2nd edition. Dispel Magic ends it.",
                "- **Spiritual Hammer.** A priestess casts it once on herself, then throws the hammer at you "
                "between her casts, at most one throw each %g seconds." % d["CAI_THROW"],
                "- **Chill Touch.** A drow mage with you in its reach casts Chill Touch on itself. For its "

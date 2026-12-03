@@ -734,7 +734,7 @@ Verified in the bytes of DTUGAME.EXE 1.3 (`dtu13.elf`, objdump), 2026-11-25.
 ## 15. The spells of the port (`Dtu_caster_ai`, 2026-11-27)
 
 A decision of the user. 1.3 has the spell lines 0 to 55 (44 tables) or 0 to 51
-(DEMO, MOIN1). The port adds five lines after the table fixup of each table read
+(DEMO, MOIN1). The port adds six lines (five until 2026-12-03) after the table fixup of each table read
 (`bm_load_level_tables`, `dtu_spell_port_line` of `dtuspell.c`). They are not in
 1.3 and follow AD&D 2nd edition. The lines are always there, so that a save with a
 new spell works with the setting off; the setting `Dtu_caster_ai`
@@ -748,6 +748,7 @@ Aleena Paladinstar and the spell lists of the creatures (ai.md, "Caster AI").
 | 58 | Spiritual Hammer | cleric 2 | 5 s | A conjured weapon, as in Baldur's Gate (a decision of the user of 2026-11-27, section 15.6): on the caster, 1 minute a caster level. A throwing hammer of force is the weapon in the hand: the normal attack throws it (1d4 + 1, the rate of the Throwing Hammer), with no count. A magic weapon, +1 to hit and to the damage for each 6 caster levels (+3 at most). |
 | 59 | Flame Strike | priest 5, creatures only | 8 s (a creature: 6 s) | A column of fire on the target: 6d8 fire damage, a save for half. The fire dice of 0x91BC3: Resist Fire halves, Protection From Fire takes it from its pool, the fire resistance of items applies. |
 | 60 | Mind Blast | the illithids only | 1 s | A cone 60 feet (120 units) long, about 21 degrees to each side. Each creature of the other side in it saves against wands (category 1) at -4, or is stunned. |
+| 61 | Protection From Good | priest 1, creatures only (2026-12-03) | 4 s | The reversed form of Protection From Evil, on the caster, 3 rounds (minutes) a level. An attacker of good alignment has -2 to hit the caster, and the caster saves at +2 against its attacks. The player has no evil alignment: a good player (LG, NG, CG) is warded against, a neutral one is not. Section 15.7. |
 
 ### 15.1 The paths of the globe and the images
 
@@ -902,6 +903,23 @@ range; the duration there is 3 rounds + 1 a level.
   (`dtu_spell_hammer_bonus` in `to_hit_roll` and `damage_dice`). The weapon in the
   hand of its model is not tinted (the model has no submodel with the flag).
 - **Tests.** `tools/check_caster_ai.py`, part `hammer`.
+
+### 15.7 Protection From Good (2026-12-03)
+
+A decision of the user. The evil casters of the lists (ai.md, "Caster AI" rule 16)
+cast it in place of Protection From Evil, which wards against evil attackers: the
+player has no evil alignment (character.md, P+0xE3: LG, NG, LN, TN, CG, CN). AD&D
+2e: the reversed spell wards against good attackers, -2 to their attack rolls and
++2 to the saves of the warded creature against their attacks. The port: against
+the player only (the creatures have no alignment), and only when the player is
+good; a neutral player is not affected. The effect is kept outside of the effect
+word (Xfx, `dtu_spell_prot_good`), so it is not in a save game and ends at a level
+change, as Mirror Image. Dispel Magic ends it. The cast shows the vclip and the
+sound of line 53. Messages: "%s %s Protection From Good for %d minutes." (have)
+and "Protection From Good cast on %s by %s for %d minutes.", the combat log
+"Protection From Good" on the attack roll; Spanish "Protección contra el Bien".
+The player cannot learn it (creatures only, as Flame Strike; the cheat that
+gives all spells leaves it out).
 
 ## 16. The combat log of the spells (2026-12-01)
 

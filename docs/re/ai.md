@@ -1346,25 +1346,24 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
    | List | Types | Contingency | Attacks |
    |---|---|---|---|
    | drow mage | rmme1, rmmf1, rmmq1, rmmk1, rmmf3, rmmk3, rmmk5, rmmk7, rmmk9, rmmk9b | Shield, Mirror Image, Minor Globe (level 9) | Magic Missile, Burning Hands (in its reach), Melf's Acid Arrows, Hold Person, Lightning Bolt and Fireball (level 9), Chill Touch on itself (the player in its reach, rule 15) |
-   | drow priestess | rffk1, rffk5, rfft1, rfft4, rfft6, rmft1, rmfk1, rmfk4, rmfk5, rmfk9, prstsprt | Protection From Evil, Prayer | Spiritual Hammer, Hold Person, Magical Stone |
-   | drow high priestess | rffk8, rffk8b, rffk9, rfft9, drowfem, priestes | Protection From Evil, Prayer | the same and Flame Strike (level 8) |
+   | drow priestess | rffk1, rffk5, rfft1, rfft4, rfft6, rmft1, rmfk1, rmfk4, rmfk5, rmfk9, prstsprt | Protection From Good, Prayer | Spiritual Hammer, Hold Person, Magical Stone |
+   | drow high priestess | rffk8, rffk8b, rffk9, rfft9, drowfem, priestes | Protection From Good, Prayer | the same and Flame Strike (level 8) |
    | lich | lich1, lich2, lich3 | Stone Skin, Shield, Minor Globe, Mirror Image | Fireball, Lightning Bolt, Hold Person, Magic Missile, Slow |
    | archmage | halaster, ibbalar, Aleena, hmmnpc | as the lich | as the lich and Melf's Acid Arrows |
    | mage | kob_spel, hmmk1, hfmk1, Daspel, Mage Spirit | Shield, Mirror Image | Magic Missile, Burning Hands, Melf's Acid Arrows, Hold Person, Lightning Bolt |
    | human cleric | hffk1, hfft1, hfft4, hfft9, hmct1, hmfk1, hmft4, hmft7 | Bless | Hold Person; Cure Light Wounds (Cure Serious Wounds from level 7) on itself below half of its hit points; then melee |
    | illithid | flayer | none | Mind Blast (a power: no points, 18 seconds between two), Hold Person (the weapon spell of the type in 1.3, 0xAC7B2); it walks to the player and touches (2d4) |
    | beholder | Beholder, xabash | none | Slow, Fear, Hold Person, Magic Missile, Lightning Bolt: its eyes as the spells that the tables have (AD&D 2e: slow, fear, charm or sleep, cause serious wounds, disintegrate) |
-   | Thashasa | thashasa | Shield, Mirror Image, Protection From Evil | Magic Missile, Melf's Acid Arrows, Hold Person, Spiritual Hammer, Lightning Bolt; Cure Light Wounds on itself |
-   | avatar of Lolth | avatar | Stone Skin, Minor Globe, Protection From Evil | Hold Person, Flame Strike, Lightning Bolt, Slow; it fights in melee |
+   | Thashasa | thashasa | Shield, Mirror Image, Protection From Good | Magic Missile, Melf's Acid Arrows, Hold Person, Spiritual Hammer, Lightning Bolt; Cure Light Wounds on itself |
+   | avatar of Lolth | avatar | Stone Skin, Minor Globe, Protection From Good | Hold Person, Flame Strike, Lightning Bolt, Slow; it fights in melee |
 
    The dragon ("Dragon") and its hatchlings ("hatchlng") have no list: their casts
    are those of 1.3. The priestess types of about 1000 experience points and more
    (rffk8b 975, rffk9 1400; drowfem 2000 and priestes 1400 of the inn) have Flame
    Strike, in each level where they are (the list goes by the type name).
-   Protection From Evil on a creature also gives -2 to the attack rolls against
-   it and +2 to its saves against the player (for the drow it is the reverse of
-   the spell, Protection From Good); 1.3 has the effect only against creatures
-   (0x2AD36).
+   The priest lists cast Protection From Good (port line 61, rule 16) since
+   2026-12-03; before, they cast Protection From Evil, and the port gave it -2 to
+   the attack rolls of the player and +2 to the saves against the player.
 
 2. **Senses.** The loop does nothing before the creature is hostile, active and
    in a fight (`dtu_creature_in_fight`): with Improved AI it has seen or heard the
@@ -1573,6 +1572,45 @@ it; `dtucaster.h`: the lists; `dtuobj_ai.c`: `caster_move`, `choose_attack_goal`
     "The chill drains your strength." and "Your strength returns." (Spanish in
     `engine/lang/es_port.catalog`). With `-origcasterai` nothing changes: the
     loss of strength needs a creature of the lists.
+
+16. **Protection From Good** (2026-12-03, a decision of the user: "They gain
+    nothing from protection from evil, because the player cannot be evil").
+    Checked in the code: the drow priest lists (rffk*, rfft*, rmft1, rmfk*,
+    prstsprt, drowfem, priestes), Thashasa and the avatar of Lolth had
+    Protection From Evil (line 53) in their contingency. In 1.3 the effect
+    (bit 23) on a creature acts only against creatures (0x2AD36: -2 to the
+    attack roll of a creature attacker, an extraplanar attacker always
+    misses). The player has an alignment, 0 to 5 (P+0xE3, character.md): LG,
+    NG, LN, TN, CG, CN. No evil alignment, so by the book the spell of these
+    casters did nothing against the player. The port had given it anyway, with
+    the setting: -2 to the armor class of the creature against each attacker
+    (`dtu_spell_creature_ac_vs`) and +2 to its saves against the player
+    (`dtu_spell_save_from`). Both are gone. Now the lists cast line 61,
+    Protection From Good (spells.md 15.7), the reversed form of AD&D 2e, kept
+    outside of the effect word (Xfx, as Mirror Image; the effect word has no
+    free bit). A player of good alignment (LG, NG, CG) has -2 to hit the
+    caster (`dtu_hit_test_vs`, the combat log "Protection From Good") and the
+    caster saves at +2 against the spells and the attacks of that player. A
+    neutral player (LN, TN, CN) gets nothing, as in the book: the spell wards
+    only against good attackers. The second clause of the spell (no mental
+    control of the warded creature) is not given: Hold Person of the player
+    still holds a priestess, as before. Dispel Magic ends it, as it ends
+    Mirror Image and the globe (`fx_expire`, the list of `dispel_names`). The
+    Protection From Evil of the player is unchanged.
+
+    Measured (2026-12-03, the build before and after): `tools/check_caster_ai.py`
+    93 checks pass, and its table differs only in the name of the protection
+    (the player of the tool does not attack, and its character is Neutral
+    Good, so the +2 to the saves is the same as before). `tools/caster_balance.py
+    lich` and `hold`: the same wins, deaths and hold damage before and after
+    (the lich has no Protection From Good; the fighter wins 6 of 6 with the
+    Dispel Magic scroll or the phylactery destroyed, the cleric 3 and 2 of 6,
+    the thief/mage 2 and 5 of 6; 0 of 6 for each with nothing). DROW1, a
+    fighter of level 8 with a long sword against the priestess obj 55
+    (`autofight`, `-verbosecombat`, the test command `align=N`): with
+    alignment 1 (NG) each attack roll shows "-2 Protection From Good", with
+    alignment 3 (TN) none does. Dispel Magic of the player on her: "Dispel
+    Magic cast on Drow Priestess by You ends: Bless, Protection From Good."
 
 The measures of `tools/check_caster_ai.py --table` (the player is a fighter of
 level 8 with armor class 10 who stands in front of the caster for 60 seconds and

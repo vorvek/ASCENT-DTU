@@ -183,6 +183,7 @@ static int port_cast_time(int spell)
 		case DTU_SPELL_SPIRITUAL_HAMMER:	return 5;
 		case DTU_SPELL_FLAME_STRIKE:		return 8;
 		case DTU_SPELL_MIND_BLAST:			return 1;
+		case DTU_SPELL_PROT_GOOD:			return 4;		// as line 53
 	}
 	return -1;
 }
@@ -209,6 +210,8 @@ const char *dtu_spell_port_line(int k)
 			"fire_damage_dice=8 #fire_damage_dice=6 cast_sound=2115 monster_hit_vclip=111 size=3 modifier=1.0",
 		"$SPELL 60 name=\"Mind Blast\" level=4 range=120 type=TARGET radius=0 weapon_vclip=24 cast_sound=2104 cast_on_top=133 "
 			"size=3 modifier=1.0",
+		// the vclip and the sound of the cast are those of line 53 (cast_effects)
+		"$SPELL 61 name=\"Protection From Good\" level=1 range=0 type=TARGET radius=0 self_cast_ok size=3 modifier=1.0",
 	};
 
 	return (k >= 0 && k < (int)(sizeof(lines) / sizeof(lines[0]))) ? lines[k] : NULL;
@@ -1235,7 +1238,7 @@ void dtu_spell_log_timers(object *obj)
 // ASCENT: Mirror Image and Minor Globe of Invulnerability (dtuspell.h). The
 // effect word of an object has no free bit, so the two effects are kept
 // here by the object number and its signature.
-static struct { int signature; int images; fix images_end, globe_end; fix hammer_end; int hammer_level; } Xfx[MAX_OBJECTS];
+static struct { int signature; int images; fix images_end, globe_end; fix hammer_end; int hammer_level; fix good_end; } Xfx[MAX_OBJECTS];
 static int Hammer_hand = -1, Hammer_hand_type, Hammer_hand_id;		// the item in the hand when the player got the hammer
 
 static int hammer_hand_same(void)
@@ -1313,6 +1316,32 @@ static void xfx_end(object *obj,int what,int message)
 		if (message && obj->type == OBJ_PLAYER)
 			HUD_init_message("%s expired.",spell_name(DTU_SPELL_MINOR_GLOBE));
 	}
+	if ((what & 8) && Xfx[n].good_end != 0) {
+		Xfx[n].good_end = 0;
+		dtu_spell_log("spell: Protection From Good of obj %d %s ends",n,target_name(obj));
+	}
+}
+
+int dtu_spell_prot_good(object *obj)
+{
+	int n = xfx_n(obj);
+
+	return n >= 0 && Xfx[n].good_end != 0;
+}
+
+// The alignment of the player (dtuchar.h, docs/re/character.md): 0 Lawful
+// Good, 1 Neutral Good, 2 Lawful Neutral, 3 True Neutral, 4 Chaotic Good,
+// 5 Chaotic Neutral. No evil alignment.
+static int player_good(void)
+{
+	int a = Dtu_char.pa.alignment;
+
+	return a == 0 || a == 1 || a == 4;
+}
+
+int dtu_spell_prot_good_vs(object *obj,object *attacker)
+{
+	return attacker != NULL && attacker->type == OBJ_PLAYER && obj != NULL && obj->type == OBJ_ROBOT && dtu_spell_prot_good(obj) && player_good();
 }
 
 int dtu_spell_mirror_takes(object *target,object *attacker)
@@ -1383,6 +1412,8 @@ static void xfx_frame(void)
 			xfx_end(o,2,1);
 		if (Xfx[i].hammer_end != 0 && dtu_time_past(Xfx[i].hammer_end))
 			xfx_end(o,4,1);
+		if (Xfx[i].good_end != 0 && dtu_time_past(Xfx[i].good_end))
+			xfx_end(o,8,1);
 	}
 	// Spiritual Hammer of the player: the spell stays in the hand after its
 	// cast (0x56A0D): it is put away, the hammer is the weapon. Another item
@@ -1440,7 +1471,7 @@ static void fx_expire(object *obj,int force)
 	int b, w = obj->dtu.m_88;
 
 	if (force)
-		xfx_end(obj,7,1);		// ASCENT: Dispel Magic ends Mirror Image, the globe and the Spiritual Hammer
+		xfx_end(obj,15,1);		// ASCENT: Dispel Magic ends Mirror Image, the globe, the Spiritual Hammer and Protection From Good
 	if (w == 0)
 		return;
 	for (b=0;b<32;b++) {
@@ -1577,8 +1608,11 @@ int dtu_spell_save_from(object *obj,int cat,object *source)
 	if (Dtu_fix_prot_evil && source && source != obj && source->type == OBJ_ROBOT && (obj->type == OBJ_PLAYER || obj->type == OBJ_ROBOT) &&
 		 (obj->dtu.m_88 & DTU_FX_PROT_EVIL))
 		need -= evil = PROT_EVIL_SAVE;
-	// ASCENT: Dtu_caster_ai: the same for a creature against the player
-	else if (source && source->type == OBJ_PLAYER && obj->type == OBJ_ROBOT && (obj->dtu.m_88 & DTU_FX_PROT_EVIL) && dtu_caster_ai())
+	// ASCENT: Protection From Good of a creature (dtuspell.h): the same
+	// against a player of good alignment. (Before 2026-12-03 the Protection
+	// From Evil of a creature gave it against each player; the player is
+	// never evil.)
+	else if (dtu_spell_prot_good_vs(obj,source))
 		need -= evil = PROT_EVIL_SAVE;
 	// ASCENT: the weak invisibility of the invisibility rules (dtuinvis.h):
 	// +4 against a creature that does not see invisible creatures
@@ -1735,6 +1769,8 @@ static void cast_effects(int spell,object *c)
 	int sound, vclip, objnum;
 	fix light, life = F1_0;
 
+	if (spell == DTU_SPELL_PROT_GOOD)		// ASCENT: the vclip and the sound of Protection From Evil
+		spell = 53;
 	if (c == NULL || (c->type != OBJ_PLAYER && c->type != OBJ_ROBOT) || !spell_ok(spell))
 		return;
 	sound = spell_int(spell,"cast_sound",10);
@@ -2739,6 +2775,7 @@ static fix spell_time(int spell,int L,int mode)
 		case 38:	return L*MINUTE;						// Prayer
 		case 39:	return 2*L*MINUTE;					// Protection From Evil (mage)
 		case 53:	return 3*L*MINUTE;					// Protection From Evil (cleric)
+		case DTU_SPELL_PROT_GOOD:	return 3*L*MINUTE;	// Protection From Good: as line 53
 		case 43:	return L*MINUTE;						// Resist Fire
 		case 45:	return 5*L*MINUTE;					// Shield
 		case 46:	return 5*L*MINUTE;					// Sleep
@@ -2851,7 +2888,7 @@ static void spell_damage_args(int spell,int L,int *group,int *count,int *level)
 // functions spell_time, spell_amount and spell_damage_args, which both
 // read too. dtu_spell_rule_check tests that the kind of each line fits its
 // other values.
-#define N_SPELL_RULES	61		// ASCENT: 56 lines of 1.3 and the 5 of the port (dtuspell.h)
+#define N_SPELL_RULES	62		// ASCENT: 56 lines of 1.3 and the 6 of the port (dtuspell.h)
 
 #define SR_OTHERS	DTU_SR_SPARES_CASTER
 
@@ -2918,6 +2955,7 @@ static const struct { ubyte kind, save; ushort flags; int fx, stopped_by; } Spel
 	{ DTU_SK_HAMMER, DTU_SS_NONE, 0, 0 },						// 58 Spiritual Hammer: a conjured weapon
 	{ DTU_SK_DAMAGE, DTU_SS_HALF, SR_OTHERS, 0 },				// 59 Flame Strike
 	{ DTU_SK_STUN, DTU_SS_NEGATES, SR_OTHERS, DTU_FX_HOLD },	// 60 Mind Blast: a save against wands at -4
+	{ DTU_SK_PROT_GOOD, DTU_SS_NONE, 0, 0 },					// 61 Protection From Good (Xfx, not a bit)
 };
 
 static int rule_flags(int spell)
@@ -3121,6 +3159,8 @@ static void dispel_names(object *obj,char *out,int size)
 			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_MINOR_GLOBE));
 		if (Xfx[n].hammer_end != 0)
 			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_SPIRITUAL_HAMMER));
+		if (Xfx[n].good_end != 0)
+			snprintf(out + strlen(out),size - strlen(out),"%s%s",out[0] ? ", " : "",spell_name(DTU_SPELL_PROT_GOOD));
 	}
 }
 
@@ -3680,6 +3720,16 @@ static fix apply_spell_rules(int spell,object *target,object *caster,int L)
 			if (fx_set(target,rule_fx,dur = spell_time(spell,L,ROLL)))
 				say_effect(self,"%s %s Protection From Evil for %d minutes.",V_HAVE,
 					"Protection From Evil cast on %s by %s for %d minutes.",MINUTES(dur));
+			break;
+		case DTU_SPELL_PROT_GOOD:		// ASCENT: Protection From Good (dtuspell.h): on the caster, 3 L rounds
+			if (self && xfx_n(target) >= 0 && Xfx[xfx_n(target)].good_end == 0) {
+				dur = spell_time(spell,L,ROLL);
+				Xfx[xfx_n(target)].good_end = GameTime + dur ? GameTime + dur : 1;
+				dtu_spell_log("spell: Protection From Good on obj %d %s until %.1f",(int)(target-Objects),target_name(target),
+					f2fl(Xfx[xfx_n(target)].good_end));
+				say_effect(self,"%s %s Protection From Good for %d minutes.",V_HAVE,
+					"Protection From Good cast on %s by %s for %d minutes.",MINUTES(dur));
+			}
 			break;
 		case 40:		// Protection From Fire: a pool of 12 L hit points
 			// ASCENT: 0x8F1B2: no effect while the pool of bit 9 lasts (the
@@ -4859,12 +4909,10 @@ int dtu_spell_creature_ac_vs(object *c,int ac,int missile)
 		ac += 4;
 		if (ac > 10) ac = 10;
 	}
-	// ASCENT: Dtu_caster_ai: Protection From Evil of a creature (for the
-	// drow it is the reverse, Protection From Good, AD&D 2e): -2 to the
-	// attack rolls against it. 1.3 has the effect on a creature only against
-	// other creatures (0x2AD36).
-	if ((w & DTU_FX_PROT_EVIL) && dtu_caster_ai())
-		ac -= PROT_EVIL_SAVE;
+	// ASCENT: Protection From Good of a creature takes 2 from the attack roll
+	// of a good player (the attack roll of dtuobj_combat.c, it needs the
+	// attacker). The Protection From Evil of a creature has its effect of
+	// 1.3 only against other creatures (0x2AD36): the player is never evil.
 	return ac;
 }
 
@@ -4964,7 +5012,7 @@ void dtu_spell_rest_effects(object *obj,int keep)
 
 	if (!Dtu_fix_rest_effects || obj == NULL)
 		return;
-	xfx_end(obj,7,0);		// ASCENT: Mirror Image, the globe and the Spiritual Hammer
+	xfx_end(obj,15,0);		// ASCENT: Mirror Image, the globe, the Spiritual Hammer and Protection From Good
 	for (b=0;b<32;b++) {
 		int mask = (b == 31) ? DTU_FX_VESTMENT : (1 << b), end = 0;
 
@@ -6990,7 +7038,7 @@ int dtu_spell_rule_check(void)
 			k == DTU_SK_RARY || k == DTU_SK_STONESKIN || k == DTU_SK_STRENGTH || k == DTU_SK_STUN;
 		int timed = k == DTU_SK_GIVE || k == DTU_SK_CAUSE || k == DTU_SK_AC || k == DTU_SK_BLIND || k == DTU_SK_HOLD ||
 			k == DTU_SK_HOLD_UNDEAD || k == DTU_SK_FEAR || k == DTU_SK_AID || k == DTU_SK_COLOR || k == DTU_SK_MIRROR ||
-			k == DTU_SK_GLOBE || k == DTU_SK_STUN || k == DTU_SK_HAMMER;
+			k == DTU_SK_GLOBE || k == DTU_SK_STUN || k == DTU_SK_HAMMER || k == DTU_SK_PROT_GOOD;
 		int amount = k == DTU_SK_HEAL || k == DTU_SK_AID || k == DTU_SK_ARMOR || k == DTU_SK_FIRE_POOL ||
 			k == DTU_SK_STONESKIN || k == DTU_SK_STRENGTH || k == DTU_SK_HOLD || k == DTU_SK_MIRROR;
 		dtu_spell_facts f;

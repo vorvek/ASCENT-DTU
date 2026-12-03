@@ -179,9 +179,9 @@ void dtu_cheat_key(int key)
 	// player records
 	if (step(Mesmart, sizeof(Mesmart), &Mesmart_i, key, 0)) {
 		// ASCENT: not the two spells of the port that only creatures cast
-		// (dtuspell.h: Flame Strike, Mind Blast)
+		// (dtuspell.h: Flame Strike, Mind Blast, Protection From Good)
 		for (i = 0; i < N_spell_types; i++)
-			if (i != DTU_SPELL_FLAME_STRIKE && i != DTU_SPELL_MIND_BLAST)
+			if (i != DTU_SPELL_FLAME_STRIKE && i != DTU_SPELL_MIND_BLAST && i != DTU_SPELL_PROT_GOOD)
 				give(OBJ_SPELL, i);
 		for (i = 0; i < 2; i++)
 			for (j = 0; j < (i ? 7 : 9); j++)

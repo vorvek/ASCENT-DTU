@@ -4485,6 +4485,7 @@ static void run_command(char *cmd, char *value)
 		dtu_char_log("script: Khelben: mission %d", Fe_khelben_mission);
 	}
 	else if (!strcmp(cmd, "race"))		Dtu_char.pa.race = Dtu_char.base.race = a;		// test: race=N
+	else if (!strcmp(cmd, "align") && a >= 0 && a <= 5)	Dtu_char.pa.alignment = Dtu_char.base.alignment = (short) a;	// ASCENT: test: align=N, 0 LG 1 NG 2 LN 3 TN 4 CG 5 CN (Protection From Good)
 	else if (!strcmp(cmd, "class"))		Dtu_char.pa.class1 = Dtu_char.base.class1 = a;	// test: class=N, the first class
 	else if (!strcmp(cmd, "class2"))	Dtu_char.pa.class2 = Dtu_char.base.class2 = a;	// ASCENT: test: class2=N, the second class (-1: none)
 	else if (!strcmp(cmd, "female"))		Dtu_char.pa.female = Dtu_char.base.female = (ubyte) (a != 0);	// ASCENT: test: female=0|1

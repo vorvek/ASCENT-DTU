@@ -359,7 +359,22 @@ int dtu_spell_priest_check(void);
 #define DTU_SPELL_SPIRITUAL_HAMMER	58
 #define DTU_SPELL_FLAME_STRIKE		59
 #define DTU_SPELL_MIND_BLAST		60
-// The text of the line k (0 to 4) of the port for the table reader, NULL
+// 61 Protection From Good (priest 1, creatures only, 2026-12-03, a decision
+//    of the user): the reversed form of Protection From Evil, for the evil
+//    casters of the lists (dtucaster.h). The player has no evil alignment
+//    (0 to 5: LG, NG, LN, TN, CG, CN), so the Protection From Evil that these
+//    casters had did nothing by the book. 3 rounds a level, on the caster.
+//    AD&D 2e: an attacker of good alignment has -2 to hit the warded creature,
+//    and the warded creature saves at +2 against its attacks. Against the
+//    player: a good player (LG, NG, CG); a neutral player gets nothing, as
+//    in the book. It is kept outside of the effect word (Xfx, as Mirror
+//    Image); Dispel Magic ends it.
+#define DTU_SPELL_PROT_GOOD		61
+// 1 if obj has Protection From Good, and 1 if it wards obj against attacker
+// (obj has it and attacker is the player with a good alignment)
+int dtu_spell_prot_good(object *obj);
+int dtu_spell_prot_good_vs(object *obj, object *attacker);
+// The text of the line k (0 to 5) of the port for the table reader, NULL
 // after the last one
 const char *dtu_spell_port_line(int k);
 // The images of Mirror Image that an object has left, and 1 if it is in a
@@ -768,6 +783,7 @@ void dtu_spell_log(char *format, ...);
 #define DTU_SK_GLOBE			25		// ASCENT: Minor Globe of Invulnerability
 #define DTU_SK_STUN			26		// ASCENT: Mind Blast: stuns the targets in a cone
 #define DTU_SK_HAMMER		27		// ASCENT: Spiritual Hammer: a conjured throwing hammer, attack_bonus by the level
+#define DTU_SK_PROT_GOOD		28		// ASCENT: Protection From Good: -2 to hit and +2 to saves against good attackers
 
 // ASCENT: the conditions of a spell line (Spell_rule of dtuspell.c). The
 // cases of the effect function test them through one predicate, and the

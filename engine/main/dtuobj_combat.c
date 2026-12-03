@@ -182,6 +182,12 @@ int dtu_hit_test_vs(object *target,object *attacker,int roll,int thac0,int *ac_o
 		roll = (Monster_info[attacker->id].flags & MONSTER_F_EXTRAPLANAR) ? 0 : roll - 2;
 		dtu_xp_hit_mod(roll - r0,LN("Protection From Evil"));
 	}
+	// ASCENT: Protection From Good of a creature of the caster lists
+	// (dtuspell.h): a player of good alignment has -2
+	if (robot_target && dtu_spell_prot_good_vs(target,attacker)) {
+		roll -= 2;
+		dtu_xp_hit_mod(-2,LN("Protection From Good"));
+	}
 	// 0x2AD70: the attack on an extraplanar creature ends Protection From
 	// Evil of the attacker (its timer +0xE0 is 0)
 	if ((aw & DTU_FX_PROT_EVIL) && robot_target && (Monster_info[target->id].flags & MONSTER_F_EXTRAPLANAR))
