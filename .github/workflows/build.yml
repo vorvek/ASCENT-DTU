@@ -23,7 +23,7 @@ on:
     inputs:
       version:
         description: The version of the Linux tarball (ASCENT_VERSION), for a release
-        default: "1.0"
+        default: "1.1"
 
 jobs:
   windows:
@@ -96,7 +96,7 @@ jobs:
       - name: Release tarball
         if: matrix.cc == 'gcc'
         env:
-          ASCENT_VERSION: ${{ inputs.version || '1.0' }}
+          ASCENT_VERSION: ${{ inputs.version || '1.1' }}
         run: sh installer/build-linux.sh
       - name: Keep the tarball
         if: matrix.cc == 'gcc'

@@ -8,8 +8,8 @@ Usage:
     python -I tools/content_pack.py [--hd DIR] [--patch ZIP_OR_DIR] [--out DIR]
                                     [--lang DIR] [--version V] [PACK ...]
 
-PACK is one of patch13, textures, ui, movies, lang_es, music, models
-(default: all but lang_es, music and models).
+PACK is one of patch13, textures, ui, movies, lang_es, lang_de, lang_fr,
+lang_it, music, models (default: patch13, textures, ui and movies).
 
   patch13   the files of the 1.3 patch that ascent-import needs
             (installer/patch13.txt), from the patch archive dtu1_3.zip or a
@@ -24,6 +24,8 @@ PACK is one of patch13, textures, ui, movies, lang_es, music, models
             language <hd>/lang/es/ (orig/ and ui/, made by tools/ui_lang.py).
             The catalog is checked first: an error of `lang_extract.py
             check` stops the pack.
+  lang_de, lang_fr, lang_it
+            the same for the German, French and Italian text.
   music     <hd>/music: the replacement music NAME.ogg that the setting
             "Streaming safe music" plays in place of NAME.TUN
             (engine/main/dtumusic.c), with README.txt and the notes
@@ -63,6 +65,9 @@ TITLES = {
     'ui': 'Upscaled interface pictures',
     'movies': 'Upscaled movies',
     'lang_es': 'Spanish text and pictures (translation, subtitles, interface pictures)',
+    'lang_de': 'German text and pictures (translation, subtitles, interface pictures)',
+    'lang_fr': 'French text and pictures (translation, subtitles, interface pictures)',
+    'lang_it': 'Italian text and pictures (translation, subtitles, interface pictures)',
     'music': 'Replacement music (for the setting Streaming safe music)',
     'models': 'Improved character and monster models',
 }

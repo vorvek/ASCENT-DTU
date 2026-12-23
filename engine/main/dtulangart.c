@@ -4,10 +4,12 @@
  *
  * DTUGAME.EXE has the button sheets of the play screen and some front end
  * bitmaps for each language (FEBGND 70 + language, 78 + language; the
- * PORTAL.EGG bitmaps whose last letter is the language letter), but the
- * Spanish ones on the disc are empty templates. The other interface
- * pictures have the English words painted into them. tools/ui_lang.py
- * makes the pictures of a language from the English art:
+ * PORTAL.EGG bitmaps whose last letter is the language letter). On the
+ * disc the French, German and Italian button sheets are complete, the
+ * Spanish ones are empty templates, and the other bitmaps are complete
+ * only in part (docs/re/frontend.md). The other interface pictures have the
+ * English words painted into them. tools/ui_lang.py makes the pictures of
+ * a language from the art of the disc:
  *
  *   <lang dir>/<code>/orig/febgnd_<n>.png  the 8-bit picture n (a patch)
  *   <lang dir>/<code>/orig/egg_<name>.png  a bitmap of PORTAL.EGG (a patch)
@@ -32,7 +34,11 @@ extern unsigned char *gputex_load_png(const char *path, int *w, int *h);
 
 int dtu_lang_art_index(void)
 {
-	return Dtu_language == DTU_LANG_ES ? 4 : 0;
+	// the order of the letters "efgi" and the Spanish pictures in the
+	// executable, by DTU_LANG_*
+	static const int index[DTU_LANG_COUNT] = { 0, 4, 2, 1, 3 };
+
+	return Dtu_language >= 0 && Dtu_language < DTU_LANG_COUNT ? index[Dtu_language] : 0;
 }
 
 static char *art_path(char *out, int size, const char *kind, const char *file)

@@ -25,9 +25,10 @@
 ; and screenshots of the player are not in the installation folder.
 ;
 ; The setup program is in English, Spanish, German, French and Italian. The
-; Spanish text of the game (task langes, pack lang_es) is checked by default
-; in the Spanish setup program, which then also writes default.cfg
-; (Language=es) into the installation folder.
+; text of the game in a language (tasks langes, langde, langfr, langit, packs
+; lang_<code>) is checked by default in the setup program of that language,
+; which then also writes default.cfg (Language=<code>) into the installation
+; folder.
 
 #ifndef STAGE
   #define STAGE "..\build-rel\stage"
@@ -41,7 +42,7 @@
   #define APPID "{{6C2E9A57-3B1D-4E8F-9A40-5D1E0C7A2B13}"
 #endif
 #ifndef APPVERSION
-  #define APPVERSION "1.0"
+  #define APPVERSION "1.1"
 #endif
 #ifndef TEXTURES_MB
   #define TEXTURES_MB "520"
@@ -51,6 +52,15 @@
 #endif
 #ifndef LANG_ES_KB
   #define LANG_ES_KB "2775"
+#endif
+#ifndef LANG_DE_KB
+  #define LANG_DE_KB "2775"
+#endif
+#ifndef LANG_FR_KB
+  #define LANG_FR_KB "2775"
+#endif
+#ifndef LANG_IT_KB
+  #define LANG_IT_KB "2775"
 #endif
 #ifndef MUSIC_KB
   #define MUSIC_KB "2278"
@@ -102,9 +112,16 @@ Name: "startmenu"; Description: "{cm:TaskStartMenu}"; GroupDescription: "{cm:Gro
 Name: "desktopicon"; Description: "{cm:TaskDesktop}"; GroupDescription: "{cm:GroupShortcuts}"; Flags: unchecked
 Name: "hdtextures"; Description: "{cm:TaskTextures,{#TEXTURES_MB}}"; GroupDescription: "{cm:GroupContent}"; Check: HasContentServer
 Name: "hdmovies"; Description: "{cm:TaskMovies,{#MOVIES_MB}}"; GroupDescription: "{cm:GroupContent}"; Flags: unchecked; Check: HasContentServer
-; The Spanish text of the game: checked when the setup program is in Spanish
+; The text of the game in the other languages: checked when the setup program
+; is in that language
 Name: "langes"; Description: "{cm:TaskLangEs,{#LANG_ES_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: spanish; Check: HasContentServer
 Name: "langes"; Description: "{cm:TaskLangEs,{#LANG_ES_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: english german french italian; Flags: unchecked; Check: HasContentServer
+Name: "langde"; Description: "{cm:TaskLangDe,{#LANG_DE_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: german; Check: HasContentServer
+Name: "langde"; Description: "{cm:TaskLangDe,{#LANG_DE_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: english spanish french italian; Flags: unchecked; Check: HasContentServer
+Name: "langfr"; Description: "{cm:TaskLangFr,{#LANG_FR_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: french; Check: HasContentServer
+Name: "langfr"; Description: "{cm:TaskLangFr,{#LANG_FR_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: english spanish german italian; Flags: unchecked; Check: HasContentServer
+Name: "langit"; Description: "{cm:TaskLangIt,{#LANG_IT_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: italian; Check: HasContentServer
+Name: "langit"; Description: "{cm:TaskLangIt,{#LANG_IT_KB}}"; GroupDescription: "{cm:GroupContent}"; Languages: english spanish german french; Flags: unchecked; Check: HasContentServer
 ; The replacement music (pack music) for the setting "Streaming safe music":
 ; checked, because the pack is small. The setting stays off.
 Name: "music"; Description: "{cm:TaskMusic,{#MUSIC_KB}}"; GroupDescription: "{cm:GroupContent}"; Check: HasContentServer
@@ -153,6 +170,9 @@ english.GroupContent=Downloadable content (can also be added later with ASCENT-D
 english.TaskTextures=Upscaled textures and interface (for the GPU renderer; download, about %1 MB)
 english.TaskMovies=Upscaled movies (for the GPU renderer; download, about %1 MB)
 english.TaskLangEs=Spanish translation of the game text (download, about %1 KB)
+english.TaskLangDe=German translation of the game text (download, about %1 KB)
+english.TaskLangFr=French translation of the game text (download, about %1 KB)
+english.TaskLangIt=Italian translation of the game text (download, about %1 KB)
 english.TaskMusic=Replacement music for the setting "Streaming safe music" (download, about %1 KB)
 english.TaskModels=Improved character and monster models (for the GPU renderer; download, about %1 KB)
 english.ShortcutContent=ASCENT-DTU Content
@@ -181,6 +201,9 @@ english.ErrImport=The game files cannot be copied.
 english.PackTextures=Upscaled textures and interface
 english.PackMovies=Upscaled movies
 english.PackLangEs=Spanish translation of the game text
+english.PackLangDe=German translation of the game text
+english.PackLangFr=French translation of the game text
+english.PackLangIt=Italian translation of the game text
 english.PackMusic=Replacement music
 english.PackModels=Improved character and monster models
 english.StepPack=Downloading: %1...
@@ -195,6 +218,9 @@ spanish.GroupContent=Contenido descargable (también se puede añadir más tarde
 spanish.TaskTextures=Texturas e IU en alta resolución (para el renderizador por GPU; descarga de unos %1 MB)
 spanish.TaskMovies=Vídeos en alta resolución (para el renderizador por GPU; descarga de unos %1 MB)
 spanish.TaskLangEs=Traducción al español de los textos del juego (descarga de unos %1 KB)
+spanish.TaskLangDe=Traducción al alemán de los textos del juego (descarga de unos %1 KB)
+spanish.TaskLangFr=Traducción al francés de los textos del juego (descarga de unos %1 KB)
+spanish.TaskLangIt=Traducción al italiano de los textos del juego (descarga de unos %1 KB)
 spanish.TaskMusic=Música de reemplazo para la opción "Música apta para streaming" (descarga de unos %1 KB)
 spanish.TaskModels=Modelos mejorados de personajes y monstruos (para el renderizador por GPU; descarga de unos %1 KB)
 spanish.ShortcutContent=Contenido de ASCENT-DTU
@@ -223,6 +249,9 @@ spanish.ErrImport=No se pueden copiar los archivos del juego.
 spanish.PackTextures=Texturas e IU en alta resolución
 spanish.PackMovies=Vídeos en alta resolución
 spanish.PackLangEs=Traducción al español de los textos del juego
+spanish.PackLangDe=Traducción al alemán de los textos del juego
+spanish.PackLangFr=Traducción al francés de los textos del juego
+spanish.PackLangIt=Traducción al italiano de los textos del juego
 spanish.PackMusic=Música de reemplazo
 spanish.PackModels=Modelos mejorados de personajes y monstruos
 spanish.StepPack=Descargando: %1...
@@ -237,6 +266,9 @@ german.GroupContent=Herunterladbare Inhalte (auch später mit ASCENT-DTU Inhalte
 german.TaskTextures=Hochskalierte Texturen und Oberfläche (für den GPU-Renderer; Download, etwa %1 MB)
 german.TaskMovies=Hochskalierte Videos (für den GPU-Renderer; Download, etwa %1 MB)
 german.TaskLangEs=Spanische Übersetzung der Spieltexte (Download, etwa %1 KB)
+german.TaskLangDe=Deutsche Übersetzung der Spieltexte (Download, etwa %1 KB)
+german.TaskLangFr=Französische Übersetzung der Spieltexte (Download, etwa %1 KB)
+german.TaskLangIt=Italienische Übersetzung der Spieltexte (Download, etwa %1 KB)
 german.TaskMusic=Ersatzmusik für die Einstellung "Streaming safe music" (Download, etwa %1 KB)
 german.TaskModels=Verbesserte Charakter- und Monstermodelle (für den GPU-Renderer; Download, etwa %1 KB)
 german.ShortcutContent=ASCENT-DTU Inhalte
@@ -265,6 +297,9 @@ german.ErrImport=Die Spieldateien können nicht kopiert werden.
 german.PackTextures=Hochskalierte Texturen und Oberfläche
 german.PackMovies=Hochskalierte Videos
 german.PackLangEs=Spanische Übersetzung der Spieltexte
+german.PackLangDe=Deutsche Übersetzung der Spieltexte
+german.PackLangFr=Französische Übersetzung der Spieltexte
+german.PackLangIt=Italienische Übersetzung der Spieltexte
 german.PackMusic=Ersatzmusik
 german.PackModels=Verbesserte Charakter- und Monstermodelle
 german.StepPack=Download: %1...
@@ -279,6 +314,9 @@ french.GroupContent=Contenu téléchargeable (peut aussi être ajouté plus tard
 french.TaskTextures=Textures et interface en haute résolution (pour le rendu GPU ; téléchargement d'environ %1 Mo)
 french.TaskMovies=Vidéos en haute résolution (pour le rendu GPU ; téléchargement d'environ %1 Mo)
 french.TaskLangEs=Traduction espagnole des textes du jeu (téléchargement d'environ %1 Ko)
+french.TaskLangDe=Traduction allemande des textes du jeu (téléchargement d'environ %1 Ko)
+french.TaskLangFr=Traduction française des textes du jeu (téléchargement d'environ %1 Ko)
+french.TaskLangIt=Traduction italienne des textes du jeu (téléchargement d'environ %1 Ko)
 french.TaskMusic=Musique de remplacement pour l'option « Streaming safe music » (téléchargement d'environ %1 Ko)
 french.TaskModels=Modèles améliorés des personnages et des monstres (pour le rendu GPU ; téléchargement d'environ %1 Ko)
 french.ShortcutContent=Contenu ASCENT-DTU
@@ -307,6 +345,9 @@ french.ErrImport=Impossible de copier les fichiers du jeu.
 french.PackTextures=Textures et interface en haute résolution
 french.PackMovies=Vidéos en haute résolution
 french.PackLangEs=Traduction espagnole des textes du jeu
+french.PackLangDe=Traduction allemande des textes du jeu
+french.PackLangFr=Traduction française des textes du jeu
+french.PackLangIt=Traduction italienne des textes du jeu
 french.PackMusic=Musique de remplacement
 french.PackModels=Modèles améliorés des personnages et des monstres
 french.StepPack=Téléchargement : %1...
@@ -321,6 +362,9 @@ italian.GroupContent=Contenuti scaricabili (si possono aggiungere anche in segui
 italian.TaskTextures=Texture e interfaccia ad alta risoluzione (per il renderer GPU; download di circa %1 MB)
 italian.TaskMovies=Filmati ad alta risoluzione (per il renderer GPU; download di circa %1 MB)
 italian.TaskLangEs=Traduzione spagnola dei testi del gioco (download di circa %1 KB)
+italian.TaskLangDe=Traduzione tedesca dei testi del gioco (download di circa %1 KB)
+italian.TaskLangFr=Traduzione francese dei testi del gioco (download di circa %1 KB)
+italian.TaskLangIt=Traduzione italiana dei testi del gioco (download di circa %1 KB)
 italian.TaskMusic=Musica sostitutiva per l'opzione "Streaming safe music" (download di circa %1 KB)
 italian.TaskModels=Modelli migliorati di personaggi e mostri (per il renderer GPU; download di circa %1 KB)
 italian.ShortcutContent=Contenuti ASCENT-DTU
@@ -349,6 +393,9 @@ italian.ErrImport=Impossibile copiare i file del gioco.
 italian.PackTextures=Texture e interfaccia ad alta risoluzione
 italian.PackMovies=Filmati ad alta risoluzione
 italian.PackLangEs=Traduzione spagnola dei testi del gioco
+italian.PackLangDe=Traduzione tedesca dei testi del gioco
+italian.PackLangFr=Traduzione francese dei testi del gioco
+italian.PackLangIt=Traduzione italiana dei testi del gioco
 italian.PackMusic=Musica sostitutiva
 italian.PackModels=Modelli migliorati di personaggi e mostri
 italian.StepPack=Download: %1...
@@ -654,42 +701,65 @@ begin
       mbError, MB_OK, IDOK);
 end;
 
+// The code of the language of this setup program
+function SetupLang(): String;
+begin
+  Result := 'en';
+  if ActiveLanguage() = 'spanish' then Result := 'es';
+  if ActiveLanguage() = 'german' then Result := 'de';
+  if ActiveLanguage() = 'french' then Result := 'fr';
+  if ActiveLanguage() = 'italian' then Result := 'it';
+end;
+
 // default.cfg in the installation folder (dtuopts.c): SetupLanguage= is the
-// language of this setup program (en or es), for the launcher and the
-// content window before the player chooses a language (the game does not
-// read it). The Spanish setup program with the Spanish text also makes
-// Spanish the default language of the game: Language=es. The game reads
-// default.cfg before ascent.cfg of the user, so a language that the player
-// chose stays.
-procedure WriteDefaultCfg(GameSpanish: Boolean);
+// language of this setup program, for the launcher and the content window
+// before the player chooses a language (the game does not read it). A setup
+// program that installed the text of the game in its own language (GameText)
+// also makes it the default language of the game: Language=<code>. The game
+// reads default.cfg before ascent.cfg of the user, so a language that the
+// player chose stays.
+procedure WriteDefaultCfg(GameText: Boolean);
 var
   Text: String;
 begin
-  if ActiveLanguage() = 'spanish' then
-    Text := 'SetupLanguage=es' + #13#10
-  else
-    Text := 'SetupLanguage=en' + #13#10;
-  if GameSpanish then
-    Text := Text + 'Language=es' + #13#10;
+  Text := 'SetupLanguage=' + SetupLang() + #13#10;
+  if GameText then
+    Text := Text + 'Language=' + SetupLang() + #13#10;
   if not SaveStringToFile(ExpandConstant('{app}\default.cfg'), Text, False) then
     Log('Cannot write default.cfg');
 end;
 
+// The task lang<code>: installs the pack lang_<code>. True if the text of
+// the game is installed in the language of this setup program.
+function InstallLang(const Code, What: String): Boolean;
+begin
+  Result := False;
+  if WizardIsTaskSelected('lang' + Code) then
+    if InstallPacks('lang_' + Code, What) then
+      Result := SetupLang() = Code;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  GameSpanish: Boolean;
+  GameText: Boolean;
 begin
   if CurStep = ssPostInstall then begin
-    GameSpanish := False;
+    GameText := False;
     if ExpandConstant('{param:CONTENTURL|}') <> '' then
       SetIniString('content', 'base_url', ExpandConstant('{param:CONTENTURL|}'), ExpandConstant('{app}\content.ini'));
     if WizardIsTaskSelected('hdtextures') or WizardIsTaskSelected('hdmovies') or WizardIsTaskSelected('langes')
+      or WizardIsTaskSelected('langde') or WizardIsTaskSelected('langfr') or WizardIsTaskSelected('langit')
       or WizardIsTaskSelected('music') or WizardIsTaskSelected('models') then begin
       ProgressPage.Show();
       try
-        if WizardIsTaskSelected('langes') then
-          if InstallPacks('lang_es', 'PackLangEs') and (ActiveLanguage() = 'spanish') then
-            GameSpanish := True;
+        if InstallLang('es', 'PackLangEs') then
+          GameText := True;
+        if InstallLang('de', 'PackLangDe') then
+          GameText := True;
+        if InstallLang('fr', 'PackLangFr') then
+          GameText := True;
+        if InstallLang('it', 'PackLangIt') then
+          GameText := True;
         if WizardIsTaskSelected('hdtextures') then
           InstallPacks('textures ui', 'PackTextures');
         if WizardIsTaskSelected('hdmovies') then
@@ -702,7 +772,7 @@ begin
         ProgressPage.Hide();
       end;
     end;
-    WriteDefaultCfg(GameSpanish);
+    WriteDefaultCfg(GameText);
   end;
 end;
 

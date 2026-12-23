@@ -28,7 +28,7 @@ Commands:
       front end (~c ~s ~p ~e ~n ~m and the number after it), the script
       tokens ({name} ...) and the escapes are the same, and the lengths fit
       the places that show the text, and the gender and plural of the item
-      names (gender m or f). Prints the problems (a warning is not an
+      names (gender m or f, in German also n). Prints the problems (a warning is not an
       error), returns 1 on an error.
 
 The catalogs hold text of the game (never commit them). The tool needs the
@@ -344,6 +344,12 @@ def port_strings(engine_dir):
                 if args[i] == ',' and rules[fn] == 'first':
                     break
                 i += 1
+        # the new lines of Aleena (dtuscript.c, patch_aleena): macros that
+        # the code joins with the bytes of the script
+        for m in re.finditer(r'^#define[ \t]+AL_\w+[ \t]+(?=")', text, re.M):
+            r = c_literals(text, m.end())
+            if r:
+                out.append((r[0], '%s:%d' % (name, text.count('\n', 0, m.start()) + 1), 'LN'))
     return out
 
 
@@ -613,7 +619,9 @@ def cmd_extract(args):
     # code
     seen_port = {}
     for b, where, fn in port_strings(engine):
-        en = escape(b)
+        # the script tokens of the lines of dtuclassgear.c. The byte 0x0A is
+        # a new line in the text of the code, not {class}.
+        en = escape(b, tokens=any(9 <= c <= 0x11 and c != 0x0A for c in b))
         if en in seen_port:
             seen_port[en]['ctx'] += ', ' + where
             continue
@@ -866,7 +874,12 @@ def is_creature_name(e):
     return e['id'].startswith('tex.') and 'creature name' in e.get('ctx', '')
 
 
-def check_name(e, tr, t, problems):
+# The languages whose names have a neuter gender. The game takes the first
+# form of a token ({item:FIRST|SECOND}) for m and n.
+NEUTER_LANGS = ('de',)
+
+
+def check_name(e, tr, t, lang, problems):
     """The fields gender and plural t of the translation tr."""
     i = e['id']
     has = [k for k in NAME_FIELDS if k in t]
@@ -879,8 +892,8 @@ def check_name(e, tr, t, problems):
         problems.append(('error', i, 'the fields %s are only for the names of the tables (tbl.*) and the gender '
                          'of the creature names (tex.*)' % ', '.join(has)))
         return
-    if 'gender' in t and t['gender'] not in ('m', 'f'):
-        problems.append(('error', i, 'gender is %r: m or f' % t['gender']))
+    if 'gender' in t and t['gender'] not in ('m', 'f') + (('n',) if lang in NEUTER_LANGS else ()):
+        problems.append(('error', i, 'gender is %r: m or f%s' % (t['gender'], ' or n' if lang in NEUTER_LANGS else '')))
     if 'plural' in t:
         pl = t['plural']
         if not pl.strip():
@@ -899,7 +912,7 @@ def check_names(en, tr, names, lang, problems):
     """The gender and plural of the item names: each item name of a
     language that uses them (any tbl entry has one) needs both."""
     for i, t in names.items():
-        check_name(en[i], tr[i], t, problems)
+        check_name(en[i], tr[i], t, lang, problems)
     if not any(names.values()):
         return      # a language without gender and plural
     for i in en:
@@ -922,14 +935,14 @@ def check_form(e, tr):
         a, b = sorted(MARK_RE.findall(en)), sorted(MARK_RE.findall(tr))
         if a != b:
             problems.append(('error', e['id'], 'markup %s, translation has %s' % (' '.join(a), ' '.join(b))))
-    if kind == 'gab':
+    if kind in ('gab', 'port'):
         a, b = sorted(t.lower() for t in TOK_RE.findall(en)), sorted(t.lower() for t in TOK_RE.findall(tr))
         if a != b:
             problems.append(('error', e['id'], 'tokens %s, translation has %s' % (' '.join(a) or '-', ' '.join(b) or '-')))
     a, b = sorted(ESC_RE.findall(en)), sorted(ESC_RE.findall(tr))
     if a != b and kind != 'sub':
         problems.append(('error', e['id'], 'byte escapes %s, translation has %s' % (' '.join(a), ' '.join(b))))
-    raw = unescape(tr, tokens=(kind == 'gab'))
+    raw = unescape(tr, tokens=(kind in ('gab', 'port')))
     bad = [c for c in tr if ord(c) > 255 and c not in '\u2018\u2019\u201c\u201d\u2013\u2014\u2026']
     if bad:
         problems.append(('error', e['id'], 'characters that the fonts cannot show: %s' % ''.join(sorted(set(bad)))))
@@ -1042,7 +1055,7 @@ def cmd_merge(args, write=True):
             elif i.startswith(FIX_NAMES):
                 fixes.append(e)
                 t = {k: e[k] for k in NAME_FIELDS if k in e}
-                check_name(e, e['tr'], t, problems)
+                check_name(e, e['tr'], t, lang, problems)
                 if len(t) < len(NAME_FIELDS) or not e.get('en'):
                     problems.append(('error', i, 'a corrected item name needs en, tr, gender and plural'))
             elif write and i.startswith('port.') and i in en and i not in tr and e.get('en') == en[i]['en']:

@@ -280,10 +280,11 @@ order:
    or `.cue` with `.bin`), or a `.zip` archive with one of them (read without
    unpacking). `ascent-import --check` examines it. An installed game is refused,
    also in a ZIP archive, as in the Windows setup program.
-3. The language of the game: `en` or `es`.
+3. The language of the game: `en`, `es`, `de`, `fr` or `it`.
 4. The downloads, with the sizes of `manifest.txt`: the upscaled textures and
    interface (packs `textures` and `ui`, default yes), the upscaled movies (default
-   no), the Spanish text (`lang_es`; always with the language `es`), the replacement
+   no), the translations (`lang_es`, `lang_de`, `lang_fr`, `lang_it`: the pack of the
+   chosen language always; one question for the others, default none), the replacement
    music (`music`, default yes).
 
 Then it shows a summary and the free space, and asks once more. The steps:
@@ -300,8 +301,8 @@ Then it shows a summary and the free space, and asks once more. The steps:
   into `hd` and the state file `content/installed/<pack>.txt` (the format of
   `ascent-content`). A damaged pack is deleted. A pack that fails is a warning: the
   game works without it.
-- With the language `es` and `lang_es` installed it writes `default.cfg` with
-  `Language=es`, as the Spanish Windows setup does. The player's `ascent.cfg` is not
+- With a language other than English and its pack installed it writes `default.cfg` with
+  `Language=<code>`, as the Windows setup in that language does. The player's `ascent.cfg` is not
   changed, so a language chosen in the game stays.
 - The icon: `ascent-dtu.png` from `data/DTU.ICO` of the disc, made with `icotool`
   (package `icoutils`), `magick` or `convert` (ImageMagick). Without one of them the
@@ -321,8 +322,8 @@ Each question is also an option, for an install without questions:
 |---|---|
 | `--prefix DIR` | the installation folder |
 | `--source PATH` | the game disc |
-| `--lang en\|es` | the language |
-| `--textures yes\|no`, `--movies yes\|no`, `--spanish yes\|no`, `--music yes\|no` | the downloads |
+| `--lang en\|es\|de\|fr\|it` | the language |
+| `--textures yes\|no`, `--movies yes\|no`, `--spanish yes\|no`, `--german yes\|no`, `--french yes\|no`, `--italian yes\|no`, `--music yes\|no` | the downloads |
 | `--yes` | the default of each answer that is not given |
 | `--url URL` | another content server (as `/CONTENTURL=`; also `ASCENT_CONTENT_URL`; `file://` works with curl) |
 | `--patch PATH` | the 1.3 patch archive or folder, instead of the download |
@@ -359,7 +360,7 @@ installer/build-linux.sh
 It configures `build-rel-linux` (Release, `ASCENT_RELEASE=ON`), builds `ascent` and
 `ascent-import`, stages the files and packs
 `build-rel-linux/ascent-dtu-<version>-linux-x86_64.tar.gz`. The variables:
-`ASCENT_VERSION` (default 1.0), `ASCENT_BUILD_DIR`, and `SDL3_SOURCE_DIR` (an SDL
+`ASCENT_VERSION` (default 1.1), `ASCENT_BUILD_DIR`, and `SDL3_SOURCE_DIR` (an SDL
 checkout of the tag in `CMakeLists.txt`, to build without the download).
 
 - SDL3 is built from the source and linked statically
@@ -427,11 +428,14 @@ files keep their upper case names: the game finds them with any case.
 | `ui` | `hd/ui` | 39 | 39 | 119,884,683 bytes |
 | `movies` | `hd/*.m1v` | 5 | 5 | 485,625,672 bytes |
 | `lang_es` (version 4) | `gamedata/lang/es.catalog` and `*.es.srt` as `hd/lang/...`, and the pictures of the language `hd/lang/es/` (`tools/ui_lang.py`) (only when named: `content_pack.py lang_es`; the catalog must pass `lang_extract.py check`) | 46 | 45 | 3,502,119 bytes |
+| `lang_de` (version 1) | the same for German (only when named) | 46 | 45 | 4,989,707 bytes |
+| `lang_fr` (version 1) | the same for French (only when named) | 46 | 45 | 4,975,536 bytes |
+| `lang_it` (version 1) | the same for Italian (only when named) | 44 | 43 | 4,015,871 bytes |
 | `music` | `hd/music`: the replacement music `STARTPUB.ogg` (`engine/main/dtumusic.c`), `README.txt` and the notes `STARTPUB.txt` of `tools/music_replace.py` (only when named: `content_pack.py music`; see below) | 3 | 3 | 2,332,194 bytes |
 | `models` | `hd/polymodels`: the improved character and monster models `*.pom` (`tools/model_zoo.py build`, [formats/pom.md](formats/pom.md)) (only when named: `content_pack.py models`) | 851 | 103 | about 0.8 MB |
 
-The language packs hold the Spanish text of the game files, the subtitles and the
-interface pictures with Spanish words (`docs/formats/lang.md`); they are made from the translations that
+The language packs hold the text of the game files in the language, the subtitles and the
+interface pictures with the words of the language (`docs/formats/lang.md`); they are made from the translations that
 `tools/lang_extract.py merge` writes. The translation of the text of the program is
 part of the program.
 
@@ -696,16 +700,17 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
   program then waits ("click Update all again"). The button is dark when there is
   nothing to update, and the line under the list says "Everything is up to date."
   instead of "Select a pack to update, or click Update all.".
-- The window is in English or Spanish, by the rule of the launcher (`lc_ui_lang` of
+- The window is in English, Spanish, German, French or Italian, by the rule of the launcher (`lc_ui_lang` of
   `launcher_core.h`): `Language=` of `ascent.cfg` of the player, else `Language=` of
   `default.cfg`, else `SetupLanguage=` of `default.cfg` (the language of the setup
-  program), else English; `--lang en|es` overrides it, and the launcher gives its own
+  program), else English; `--lang en|es|de|fr|it` overrides it, and the launcher gives its own
   language that way, so the two windows agree. Every text of the window (title, the
   program line, columns, states, hints, buttons, progress, errors and dialogs, and the
-  messages of `update.c`) is marked with `LN()` and has its Spanish text in
-  `engine/lang/es_port.catalog`; `test_launcher` fails for a marked text without one.
+  messages of `update.c`) is marked with `LN()` and has its translations in
+  `engine/lang/<code>_port.catalog`; `test_launcher` fails for a marked text without one
+  in any of the languages.
   The names of the known packs come from the program, shorter than the English titles
-  of the manifest (`textures`, `ui`, `movies`, `lang_es` "Spanish text and pictures",
+  of the manifest (`textures`, `ui`, `movies`, `lang_es` "Spanish text and pictures" and the same for `lang_de`, `lang_fr`, `lang_it`,
   `music` "Replacement music", `models`, `patch13`, and `sounds` "Port sounds", the pack
   of 2026-11 that some installations still have); another pack shows the title of the
   manifest. The output of the commands (`PROGRESS`, `ERROR:`, `INFO`, `PACK`,
@@ -730,7 +735,7 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
 
 `installer/build.sh [CONTENT_DIR]` builds `build-rel/setup/ascent-dtu-setup-<version>.exe`
 (the download sizes come from `CONTENT_DIR/manifest.txt`: MB for the textures and the
-movies, KB for `lang_es` and `music`).
+movies, KB for the packs `lang_*` and `music`).
 
 The setup program is in English, Spanish, German, French and Italian. It starts with
 the language dialog (`ShowLanguageDialog=yes`; the language of Windows is preselected).
@@ -751,20 +756,21 @@ downloadable content: "Upscaled textures and interface (for the GPU renderer; do
 about 493 MB)", checked; "Upscaled movies (for the GPU renderer; download, about 463
 MB)", unchecked because of the size; "Spanish translation of the game text (download,
 about 2775 KB)", task `langes`, pack `lang_es`, checked only in the Spanish setup
-program; "Replacement music for the setting 'Streaming safe music' (download, about
+program, and the same for German (`langde`), French (`langfr`) and Italian (`langit`), each
+checked only in the setup program of its language; "Replacement music for the setting 'Streaming safe music' (download, about
 2278 KB)" (the text has double quotes), task `music`, pack `music`, checked in every language), ready, the progress page of the patch download and the import (a failure
 stops Setup with the message of the tool), the content downloads (a failure is a
 warning: the game works without them), and the last page with "Play ASCENT-DTU".
 
-The default language of the game: when the setup program is in Spanish and `lang_es`
-is installed, Setup writes `default.cfg` with the line `Language=es` into the
+The default language of the game: when the setup program is in Spanish, German, French or
+Italian and the pack of that language is installed, Setup writes `default.cfg` with the
+line `Language=<code>` (`es`, `de`, `fr`, `it`) into the
 installation folder. The game reads it before `ascent.cfg` (Runtime, above): a new
-player starts in Spanish, and a player whose `ascent.cfg` has a `Language=` line keeps
+player starts in that language, and a player whose `ascent.cfg` has a `Language=` line keeps
 that language. When the player changes a setting, the game writes `ascent.cfg` with all
-the settings, `Language=` included; from then on the language is the player's own. In the other languages Setup does not
+the settings, `Language=` included; from then on the language is the player's own. In English, or without the pack, Setup does not
 write `Language=` (the language can be chosen in the options menu of the game).
-Setup always writes `SetupLanguage=es` (Spanish setup program) or `SetupLanguage=en`
-(the others) into `default.cfg`: the launcher and the content window use it until a
+Setup always writes `SetupLanguage=` with the code of its language into `default.cfg`: the launcher and the content window use it until a
 `Language=` line exists (The launcher); the game does not read it. `setup.sh` writes
 `SetupLanguage=` with its language too. The uninstaller removes `default.cfg`.
 
@@ -779,7 +785,7 @@ the launcher at the end, also in a silent install (both for the program update o
 
 Command line: `/SOURCE=`, `/PATCH=`, `/CONTENTURL=`, `/UPDATE=1`, `/RUNLAUNCHER=1`, and `/LANG=` (`english`,
 `spanish`, `german`, `french`, `italian`), `/DIR=`, `/TASKS=` (`startmenu`,
-`desktopicon`, `hdtextures`, `hdmovies`, `langes`, `music`), `/VERYSILENT`,
+`desktopicon`, `hdtextures`, `hdmovies`, `langes`, `langde`, `langfr`, `langit`, `music`), `/VERYSILENT`,
 `/SUPPRESSMSGBOXES`, `/LOG=`.
 
 The uninstaller (Windows "Installed apps") removes the program, `data`, `hd` and

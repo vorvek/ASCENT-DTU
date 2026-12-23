@@ -740,7 +740,7 @@ def session_log(d):
     for root, _, files in os.walk(d):
         for f in files:
             if f.startswith("ascent-") and f.endswith(".log"):
-                with open(os.path.join(root, f), errors="replace") as fh:
+                with open(os.path.join(root, f), encoding="utf-8", errors="replace") as fh:
                     return fh.read()
     return ""
 
@@ -1292,10 +1292,10 @@ def test_desc_window(t):
     lines += ["click %d %d" % (x, y), "wait 5", "rclick %d %d" % DESC_CELLS["armor"], "wait 5", "move 600 400", "wait 3",
               "shot held", "click 600 400", "wait 5"]
     s, d = t.run("desc_items", lines, extra=["-charlog", log])
-    # the longest texts in the small box of the low resolution, in Spanish
-    # and in English, to look at (--shots)
+    # the longest texts in the small box of the low resolution, in each
+    # language, to look at (--shots)
     longest = {}
-    for lang in ("es", "en"):
+    for lang in ("es", "de", "fr", "it", "en"):
         for what, cmd in (("item", "descitem=5.54"), ("spell", "descspell=5"), ("spell2", "descspell=41")):
             sh, dl = t.run("desc_low_%s_%s" % (lang, what), ["gamekeys", "wait 60", "shot w"],
                            extra=["-fixedfps", "30", "-lowres", "-language", lang, "-chartest", "30:" + cmd])
@@ -1347,7 +1347,7 @@ XP_CHAR = "5:class=3,6:class2=1,7:xp=4224"
 
 def test_next_level_window(t):
     """The right click on the experience field and on the class line opens
-    the window; a click closes it. The window in both languages and both
+    the window; a click closes it. The window in all languages and both
     interfaces, to look at (--shots)."""
     log = os.path.join(t.tmp, "xp_window", "char.log")
     # Enter closes the box of the new thief level
@@ -1363,7 +1363,7 @@ def test_next_level_window(t):
     for want in ("Thief, level 2: 2112 of 2500", "Mage, level 1: 2112 of 2500", "one half of each award"):
         assert want in text, "the window has no " + want
     shots = {"high_en": s["field"]}
-    for lang in ("en", "es"):
+    for lang in ("en", "es", "de", "fr", "it"):
         for res, extra in (("high", []), ("low", ["-lowres"])):
             if (res, lang) == ("high", "en"):
                 continue
@@ -1441,7 +1441,7 @@ def test_settings_menus_fit(t):
     of each one, and the check of each frame (nm_scroll_check, fe_scroll_check)
     finds no line outside the box, no cursor line out of view and no line
     wider than the box. The Improvements menu is higher than the box of
-    newmenu (200 pixels), so its list scrolls. In English and Spanish, in
+    newmenu (200 pixels), so its list scrolls. In all languages, in
     the high and the low resolution."""
     walk = ["key down", "wait 2"] * 30
     down = lambda n: ["key down", "wait 2"] * n
@@ -1460,9 +1460,9 @@ def test_settings_menus_fit(t):
         fe += ["key enter", "wait 20"] + down(steps) + ["key enter", "wait 20"] + walk + \
             ["key esc", "wait 20", "key esc", "wait 20"]
     expect = {"en": ("Options:", "Improvements", "Graphics", "Language", "Controls", "Options"),
-              "es": ("Mejoras",)}
+              "es": ("Mejoras",), "de": ("Verbesserungen",), "fr": ("Améliorations",), "it": ("Miglioramenti",)}
     failures = []
-    for lang in ("en", "es"):
+    for lang in ("en", "es", "de", "fr", "it"):
         for res in ("hi", "lo"):
             extra = ["-fixedfps", "30", "-language", lang] + (["-lowres"] if res == "lo" else [])
             seen = {}

@@ -36,7 +36,7 @@
 #include "launcher_core.h"
 
 // The texts of the launcher. LN marks them for tools/lang_extract.py; the
-// Spanish texts are in engine/lang/es_port.catalog.
+// translations are in engine/lang/<code>_port.catalog.
 #define LN(s)	(s)
 #include "dtuopts_table.h"	// DTU_MENU_*, DTU_OPT_GFX_FIRST_GPU
 
@@ -48,7 +48,6 @@ static const char *program_version(void)
 	return ASCENT_PROGRAM_VERSION[0] ? ASCENT_PROGRAM_VERSION : "dev";
 }
 
-extern const unsigned char Lang_port_es[];	// engine/lang/es_port.catalog (cmake/embed_text.cmake)
 
 static char Install[INST_PATH];		// the folder of the launcher and the game
 static char User[INST_PATH];		// the folder of the player
@@ -337,8 +336,11 @@ static void create_controls(void)
 	Gfx_note = make("STATIC", SS_LEFT, 0, Font);
 	Lang_label = make("STATIC", SS_LEFT, 0, Font);
 	Lang_combo = make("COMBOBOX", CBS_DROPDOWNLIST | WS_TABSTOP, ID_LANG, Font);
-	SendMessageW(Lang_combo, CB_ADDSTRING, 0, (LPARAM) L"English");
-	SendMessageW(Lang_combo, CB_ADDSTRING, 0, (LPARAM) L"Español");
+	for (i = 0; i < LC_LANG_COUNT; i++) {
+		wchar_t label[32];
+		MultiByteToWideChar(CP_UTF8, 0, lc_lang_label(i), -1, label, 32);
+		SendMessageW(Lang_combo, CB_ADDSTRING, 0, (LPARAM) label);
+	}
 	SendMessageW(Lang_combo, CB_SETCURSEL, S.lang, 0);
 	Check_box = make("BUTTON", BS_AUTOCHECKBOX | WS_TABSTOP, ID_AUTOCHECK, Font);
 	SendMessageW(Check_box, BM_SETCHECK, St.check ? BST_CHECKED : BST_UNCHECKED, 0);
@@ -499,7 +501,8 @@ static LRESULT CALLBACK wnd_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 		switch (id) {
 		case ID_LANG:
 			if (HIWORD(wp) == CBN_SELCHANGE) {
-				S.lang = (int) SendMessageW(Lang_combo, CB_GETCURSEL, 0, 0) == 1 ? LC_LANG_ES : LC_LANG_EN;
+				int l = (int) SendMessageW(Lang_combo, CB_GETCURSEL, 0, 0);
+				S.lang = l >= 0 && l < LC_LANG_COUNT ? l : LC_LANG_EN;
 				Changed = 1;
 				set_texts();
 				layout();
@@ -577,7 +580,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
 		else if (!strcmp(a, "--releases") && b[0]) { snprintf(Releases_arg, sizeof(Releases_arg), "%s", b); i++; }
 	}
 	paths_done();
-	lc_catalog_load((const char *) Lang_port_es);
+	lc_catalogs_load();
 	lc_settings_load(&S, Install_cfg, User_cfg);
 	upd_state_read(State_path, &St);
 
@@ -868,7 +871,7 @@ int main(int argc, char **argv)
 	gargv[g] = NULL;
 	paths_done();
 	lc_ini_get(Ini, "content", "user_agent", User_agent, sizeof(User_agent));
-	lc_catalog_load((const char *) Lang_port_es);
+	lc_catalogs_load();
 	lc_settings_load(&S, Install_cfg, User_cfg);
 	upd_state_read(State_path, &St);
 	Upd_tr = upd_text;

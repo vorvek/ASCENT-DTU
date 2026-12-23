@@ -10,7 +10,8 @@
 #include "gr.h"
 
 // The language number of DTUGAME.EXE for the language of the text (0
-// English, 4 Spanish; the order of the letters "efgi123" at 0x145750).
+// English, 1 French, 2 German, 3 Italian, 4 Spanish; the order of the
+// letters "efgi123" at 0x145750).
 int dtu_lang_art_index(void);
 
 // The 8-bit picture of the language for picture n of FEBGND.DAT: the

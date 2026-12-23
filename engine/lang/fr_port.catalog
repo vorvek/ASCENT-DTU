@@ -1,0 +1,4139 @@
+# ASCENT text catalog: fr, the text of the program (port strings)
+# Format: docs/formats/lang.md. tools/lang_extract.py merge writes this file.
+# The entries tbl.fix.* (the corrected item names of engine/main/dtuitemfix.c) are
+# written by hand: merge keeps them.
+
+id: port.auto_run_is_on
+en: Auto Run is on.
+tr: Course automatique activée.
+
+id: port.auto_run_is_off
+en: Auto Run is off.
+tr: Course automatique désactivée.
+
+id: port.immersive_mode
+en: Immersive Mode
+tr: Mode immersif
+
+id: port.levitate_cancelled
+en: Levitate cancelled.
+tr: Lévitation annulée.
+
+id: port.the_chill_drains_your_strength
+en: The chill drains your strength.
+tr: Le froid draine votre force.
+
+id: port.your_strength_returns
+en: Your strength returns.
+tr: Votre force revient.
+
+id: port.you_need_a_s_to_fire_ss
+en: You need a %s to fire %ss
+tr: Il vous faut %s pour tirer des %s
+
+id: port.bow
+en: bow
+tr: un arc
+
+id: port.crossbow
+en: crossbow
+tr: une arbalète
+
+id: port.arrow
+en: arrow
+tr: flèches
+
+id: port.bolt
+en: bolt
+tr: carreaux
+
+id: port.paralyzation_poison_death
+en: Paralyzation/Poison/Death
+tr: Paralysie/Poison/Mort
+
+id: port.rod_staff_wand
+en: Rod/Staff/Wand
+tr: Sceptre/Bâton/Baguette
+
+id: port.petrification_polymorph
+en: Petrification/Polymorph
+tr: Pétrification/Métamorphose
+
+id: port.breath_weapon
+en: Breath Weapon
+tr: Souffle
+
+id: port.spell
+en: Spell
+tr: Sort
+
+id: port.para
+en: Para
+tr: Paral
+
+id: port.rod
+en: Rod
+tr: Sceptre
+
+id: port.petri
+en: Petri
+tr: Pétrif
+
+id: port.breath
+en: Breath
+tr: Souffle
+
+id: port.you_were_disarmed
+en: You were disarmed!
+tr: Vous avez été {sex:désarmé|désarmée} !
+
+id: port.you_dropped_your_weapon
+en: You dropped your weapon!
+tr: Vous avez lâché votre arme !
+
+id: port.potion_of_hill_giant_intelligence_expire
+en: Potion of Hill Giant Intelligence expired.
+tr: La potion d'intelligence de géant des collines ne fait plus effet.
+
+id: port.potion_of_hill_giant_strength_expired
+en: Potion of Hill Giant Strength expired.
+tr: La potion de force de géant des collines ne fait plus effet.
+
+id: port.potion_of_dragon_s_blood_expired
+en: Potion of Dragon's Blood expired.
+tr: La potion de sang de dragon ne fait plus effet.
+
+id: port.potion_of_agility_expired
+en: Potion of Agility expired.
+tr: La potion d'agilité ne fait plus effet.
+
+id: port.your_luck_just_ran_out
+en: Your luck just ran out.
+tr: Votre chance vient de tourner.
+
+id: port.you_cannot_use_the_gem_of_curing_at_this
+en: You cannot use the Gem Of Curing at this time.
+tr: Vous ne pouvez pas utiliser la gemme de guérison pour le moment.
+
+id: port.and_now_you_can_see
+en: ...And now you can see!
+tr: ...Et maintenant, vous voyez !
+
+id: port.nothing_happens
+en: Nothing happens...
+tr: Il ne se passe rien...
+
+id: port.you_have_increased_agility_for_d_minutes
+en: You have increased agility for %d minutes.
+tr: Votre agilité est accrue pendant %d minutes.
+
+id: port.you_have_increased_strength_for_d_minute
+en: You have increased strength for %d minutes.
+tr: Votre force est accrue pendant %d minutes.
+
+id: port.you_feel_much_better
+en: You feel much better.
+tr: Vous vous sentez beaucoup mieux.
+
+id: port.you_have_fire_resistance_for_d_minutes
+en: You have Fire Resistance for %d minutes.
+tr: Vous résistez au feu pendant %d minutes.
+
+id: port.you_are_immune_to_paralysis_for_awhile
+en: You are immune to paralysis for awhile.
+tr: Vous êtes {sex:immunisé|immunisée} contre la paralysie pour un certain temps.
+
+id: port.you_feel_better
+en: You feel better.
+tr: Vous vous sentez mieux.
+
+id: port.you_have_hill_giant_strength_for_awhile
+en: You have Hill Giant strength for awhile.
+tr: Vous avez la force d'un géant des collines pour un certain temps.
+
+id: port.you_feel_lucky_today
+en: You feel lucky today.
+tr: Vous vous sentez en veine aujourd'hui.
+
+id: port.you_don_t_feel_so_good
+en: You don't feel so good.
+tr: Vous ne vous sentez pas très bien.
+
+id: port.you_feel_tougher
+en: You feel tougher.
+tr: Vous vous sentez plus {sex:résistant|résistante}.
+
+id: port.the_scroll_is_cursed
+en: The scroll is cursed!
+tr: Le parchemin est maudit !
+
+id: port.the_curse_casts_on_you_s
+en: The curse casts on you: %s.
+tr: La malédiction vous lance le sort : %s.
+
+id: port.the_curse_wipes_the_map_of_this_level_fr
+en: The curse wipes the map of this level from your memory.
+tr: La malédiction efface de votre mémoire la carte de ce niveau.
+
+id: port.the_curse_lowers_your_s_from_d_to_d
+en: The curse lowers your %s from %d to %d.
+tr: La malédiction réduit votre %s de %d à %d.
+
+id: port.you_no_longer_think_that_reading_the_scr
+en: You no longer think that reading the scroll was such a good idea...
+tr: Finalement, lire ce parchemin n'était peut-être pas une si bonne idée...
+
+id: port.you_can_not_rest_here
+en: You can not rest here
+tr: Vous ne pouvez pas vous reposer ici
+
+id: port.you_feel_refreshed
+en: You feel refreshed
+tr: Vous vous sentez {sex:reposé|reposée}
+
+id: port.ok
+en: Ok
+tr: Valider
+
+id: port.you_made_a_critical_hit
+en: You made a critical hit!
+tr: Vous avez réussi un coup critique !
+
+id: port.you_made_a_critical_fumble
+en: You made a critical fumble!
+tr: Vous avez commis une maladresse !
+
+id: port.you_lost_your_balance
+en: You lost your balance!
+tr: Vous avez perdu l'équilibre !
+
+id: port.your_weapon_was_entangled
+en: Your weapon was entangled!
+tr: Votre arme s'est empêtrée !
+
+id: port.the_wind_was_knocked_out_of_you
+en: The wind was knocked out of you!
+tr: Vous avez le souffle coupé !
+
+id: port.bonus
+en: bonus
+tr: bonus
+
+id: port.launcher
+en: launcher
+tr: arme de tir
+
+id: port.gloves
+en: gloves
+tr: gants
+
+id: port.backstab
+en: backstab
+tr: attaque sournoise
+
+id: port.flame_tongue
+en: Flame Tongue
+tr: Langue de feu
+
+id: port.frost_brand
+en: Frost Brand
+tr: Lame de givre
+
+id: port.luck
+en: luck
+tr: chance
+
+id: port.your_backstab_was_very_successful
+en: Your backstab was very successful!
+tr: Votre attaque sournoise a fait merveille !
+
+id: port.your_backstab_was_successful
+en: Your backstab was successful!
+tr: Votre attaque sournoise a réussi !
+
+id: port.weapon
+en: weapon
+tr: arme
+
+id: port.fire
+en: fire
+tr: feu
+
+id: port.acid
+en: acid
+tr: acide
+
+id: port.electric
+en: electric
+tr: électricité
+
+id: port.the_sword_of_win
+en: The sword of win!
+tr: L'épée de la victoire !
+
+id: port.ready_or_not_here_we_go
+en: Ready or not, here we go!
+tr: {sex:Prêt|Prête} ou pas, c'est parti !
+
+id: port.the_queen_of_the_demonweb_pits_awaits
+en: The Queen of the Demonweb Pits awaits!
+tr: La Reine des Fosses de la Toile démoniaque vous attend !
+
+id: port.they_were_sick_anyway
+en: They were sick anyway....
+tr: De toute façon, ils étaient malades...
+
+id: port.ahh_a_fellow_student_of_the_art_for_you_
+en: Ahh, a fellow student of the Art! For you, {name}, I keep a few things besides my scrolls. Can I interest you in any of them?
+tr: Ah, {sex:un confrère|une consoeur} dans l'étude de l'Art ! Pour vous, {name}, je garde quelques petites choses en plus de mes parchemins. L'une d'elles pourrait-elle vous intéresser ?
+
+id: port.i_d_like_to_see_your_scrolls
+en: I'd like to see your scrolls.
+tr: J'aimerais voir vos parchemins.
+
+id: port.have_you_any_wands_to_spare
+en: Have you any wands to spare?
+tr: Auriez-vous des baguettes à céder ?
+
+id: port.scrolls_of_spells_i_already_know_perchan
+en: Scrolls of spells I already know, perchance?
+tr: Des parchemins de sorts que je connais déjà ?
+
+id: port.what_is_that_pearl_you_wear
+en: What is that pearl you wear?
+tr: Quelle est cette perle que vous portez ?
+
+id: port.those_bracers_on_your_wrists
+en: Those bracers on your wrists...
+tr: Ces brassards à vos poignets...
+
+id: port.nothing_today
+en: Nothing today.
+tr: Rien aujourd'hui.
+
+id: port.a_true_wizard_with_no_sword_arm_to_lean_
+en: A true wizard, with no sword arm to lean on: just like me! We spellcasters should look after each other. I can let you have this wand for half of what they ask in the Marketplace.
+tr: {sex:Un vrai magicien|Une vraie magicienne}, sans bras armé sur qui compter : tout comme moi ! Entre lanceurs de sorts, il faut s'entraider. Je peux vous laisser cette baguette pour la moitié de ce qu'ils en demandent au marché.
+
+id: port.these_are_the_wands_i_can_spare_each_one
+en: These are the wands I can spare. Each one is fully charged; I checked them myself.
+tr: Voici les baguettes dont je peux me passer. Chacune est entièrement chargée ; je les ai vérifiées moi-même.
+
+id: port.the_wand_of_magic_missiles_for_750_gold
+en: The Wand of Magic Missiles, for 750 gold.
+tr: La baguette de projectiles, 750 pièces d'or.
+
+id: port.the_wand_of_paralyzation_for_1000_gold
+en: The Wand of Paralyzation, for 1000 gold.
+tr: La baguette de paralysie, 1000 pièces d'or.
+
+id: port.the_wand_of_fireballs_for_1500_gold
+en: The Wand of Fireballs, for 1500 gold.
+tr: La baguette de feu, 1500 pièces d'or.
+
+id: port.something_else
+en: Something else.
+tr: Autre chose.
+
+id: port.copies_of_spells_you_already_know_i_pen_
+en: Copies of spells you already know. I pen them myself, so they work flawlessly, every time! Read one, and your memory stays just as it was.
+tr: Des copies de sorts que vous connaissez déjà. Je les écris moi-même, alors ils marchent parfaitement, à tous les coups ! Lisez-en un, et votre mémoire reste exactement comme elle était.
+
+id: port.five_magic_missile_scrolls_for_250_gold
+en: Five Magic Missile scrolls, for 250 gold.
+tr: Cinq Projectiles magiques, 250 pièces d'or.
+
+id: port.three_lightning_bolt_scrolls_for_1500_go
+en: Three Lightning Bolt scrolls, for 1500 gold.
+tr: Trois parchemins d'Éclair, 1500 pièces d'or.
+
+id: port.this_is_a_pearl_of_power_hold_it_think_o
+en: This is a Pearl of Power. Hold it, think of a spell you have already cast, and it comes back to you! But only once each time you go below, I'm afraid.
+tr: C'est une perle de pouvoir. Tenez-la, pensez à un sort que vous avez déjà lancé, et il vous revient ! Mais une seule fois par descente, j'en ai peur.
+
+id: port.a_pearl_of_the_first_circle_for_2500_gol
+en: A pearl of the first circle, for 2500 gold.
+tr: La perle du premier cercle, 2500 pièces d'or.
+
+id: port.a_pearl_of_the_second_circle_for_6000_go
+en: A pearl of the second circle, for 6000 gold.
+tr: La perle du deuxième cercle, 6000 pièces d'or.
+
+id: port.a_pearl_of_the_third_circle_for_12000_go
+en: A pearl of the third circle, for 12000 gold.
+tr: La perle du troisième cercle, 12000 pièces d'or.
+
+id: port.my_bracers_of_defense_father_had_a_pair_
+en: My Bracers of Defense. Father had a pair made so I would be safe in the city, and then a second pair, just in case. They turn a blade as well as any mail, and they never get in the way of a spell. Five thousand gold.
+tr: Mes brassards défensifs. Père en a fait faire une paire pour que je sois en sécurité en ville, puis une seconde, au cas où. Ils détournent une lame aussi bien que n'importe quelle maille, et ne gênent jamais un sort. Cinq mille pièces d'or.
+
+id: port.i_ll_take_them
+en: I'll take them.
+tr: Je les prends.
+
+id: port.keep_it_close_it_grows_warm_when_it_is_r
+en: Keep it close. It grows warm when it is ready again.
+tr: Gardez-la contre vous. Elle devient chaude quand elle est de nouveau prête.
+
+id: port.there_you_are_use_it_well_and_come_back_
+en: There you are! Use it well, and come back and tell me all about it. I envy you, {sir}.
+tr: Et voilà ! Faites-en bon usage, et revenez tout me raconter. Je vous envie, {sir}.
+
+id: port.i_m_afraid_you_don_t_have_enough_currenc
+en: I'm afraid you don't have enough currency. I can't go any lower, not even for a fellow wizard.
+tr: Je crains que vous n'ayez pas assez d'argent. Je ne peux pas descendre plus bas, pas même pour {sex:un confrère magicien|une consoeur magicienne}.
+
+id: port.what_else_do_you_have
+en: What else do you have?
+tr: Qu'avez-vous d'autre ?
+
+id: port.i_ll_be_back
+en: I'll be back.
+tr: Je reviendrai.
+
+id: port.ah_a_professional_i_can_always_tell_i_wa
+en: Ah, a professional! I can always tell; I was one myself, once. For a rogue of your obvious refinement, I have a little bow and sixteen arrows dipped in something unkind. Three hundred gold, and I never saw you.
+tr: Ah, {sex:un professionnel|une professionnelle} ! Je le vois toujours ; j'en étais un moi-même, autrefois. Pour {sex:un roublard|une roublarde} de votre évident raffinement, j'ai un petit arc et seize flèches trempées dans quelque chose de peu aimable. Trois cents pièces d'or, et je ne vous ai jamais {sex:vu|vue}.
+
+id: port.i_ll_take_the_bow_and_the_arrows
+en: I'll take the bow and the arrows.
+tr: Je prends l'arc et les flèches.
+
+id: port.no_thanks
+en: No thanks.
+tr: Non merci.
+
+id: port.hullo_friend_i_hope_you_are_profiting_fr
+en: Hullo, friend. I hope you are profiting from your adventures. Might a professional need anything from my little stock?
+tr: Bien le bonjour, {sex:mon ami|mon amie}. J'espère que vos aventures vous sont profitables. {sex:Un professionnel aurait-il|Une professionnelle aurait-elle} besoin de quelque chose dans ma petite réserve ?
+
+id: port.about_that_bow_and_the_arrows
+en: About that bow and the arrows...
+tr: À propos de cet arc et des flèches...
+
+id: port.more_of_those_arrows
+en: More of those arrows.
+tr: D'autres flèches comme celles-là.
+
+id: port.have_you_any_potions_of_invisibility
+en: Have you any potions of invisibility?
+tr: Avez-vous des potions d'invisibilité ?
+
+id: port.just_saying_hello
+en: Just saying hello.
+tr: Je passais juste vous saluer.
+
+id: port.more_arrows_eight_for_one_hundred_sixty_
+en: More arrows? Eight for one hundred sixty. The recipe is an Oddpepper family secret, and the family is not proud of it.
+tr: Encore des flèches ? Huit pour cent soixante. La recette est un secret de la famille Oddpepper, et la famille n'en est pas fière.
+
+id: port.eight_more_then
+en: Eight more, then.
+tr: Huit de plus, alors.
+
+id: port.potions_of_invisibility_i_put_three_by_f
+en: Potions of invisibility. I put three by for a rainy day, but you seem to have more rainy days than I. Four hundred gold each.
+tr: Des potions d'invisibilité. J'en ai mis trois de côté pour les mauvais jours, mais vous semblez en avoir plus que moi, des mauvais jours. Quatre cents pièces d'or chacune.
+
+id: port.one_please
+en: One, please.
+tr: Une, s'il vous plaît.
+
+id: port.the_bargain_is_sealed_aim_for_the_soft_p
+en: The bargain is sealed! Aim for the soft parts, and whatever you do, do not lick your fingers.
+tr: Marché conclu ! Visez les parties tendres et, quoi que vous fassiez, ne vous léchez pas les doigts.
+
+id: port.eight_more_freshly_dipped_mind_the_tips
+en: Eight more, freshly dipped. Mind the tips.
+tr: Huit de plus, trempées de frais. Attention aux pointes.
+
+id: port.one_potion_of_invisibility_if_anyone_ask
+en: One potion of invisibility. If anyone asks, you never saw me either.
+tr: Une potion d'invisibilité. Si on vous interroge, vous ne m'avez jamais vu non plus.
+
+id: port.alas_your_purse_is_lighter_than_your_fin
+en: Alas, your purse is lighter than your fingers, friend. Come back when it has caught up with them.
+tr: Hélas, votre bourse est plus légère que vos doigts, {sex:mon ami|mon amie}. Revenez quand elle les aura rattrapés.
+
+id: port.so_you_work_alone_no_spells_no_sword_bro
+en: So you work alone, {boy}. No spells, no sword-brother at your back. I remember that life, before I repented. I kept a few things from my guild days. They aren't free, mind you; I'm a merchant now.
+tr: Alors comme ça, vous travaillez {sex:seul|seule}, {boy}. Pas de sorts, pas de frère d'armes pour couvrir vos arrières. Je me souviens de cette vie, avant mon repentir. J'ai gardé quelques affaires de mes années de guilde. Elles ne sont pas gratuites, attention ; je suis marchand, à présent.
+
+id: port.here_s_what_i_kept_have_a_look_and_keep_
+en: Here's what I kept. Have a look, and keep your voice down; Durnan has big ears.
+tr: Voilà ce que j'ai gardé. Jetez un oeil, et parlez bas ; Durnan a de grandes oreilles.
+
+id: port.the_leather_armor
+en: The leather armor.
+tr: L'armure de cuir.
+
+id: port.the_lockpicks
+en: The lockpicks.
+tr: Les crochets.
+
+id: port.the_boots
+en: The boots.
+tr: Les bottes.
+
+id: port.the_bracers
+en: The bracers.
+tr: Les brassards.
+
+id: port.the_short_sword
+en: The short sword.
+tr: L'épée courte.
+
+id: port.the_girdle
+en: The girdle.
+tr: La ceinture.
+
+id: port.the_arrows_with_the_dark_tips
+en: The arrows with the dark tips.
+tr: Les flèches aux pointes sombres.
+
+id: port.the_bow_that_hums
+en: The bow that hums.
+tr: L'arc qui bourdonne.
+
+id: port.any_news_mirt
+en: Any news, Mirt?
+tr: Des nouvelles, Mirt ?
+
+id: port.farewell_mirt
+en: Farewell, Mirt.
+tr: Adieu, Mirt.
+
+id: port.leather_armor_enchanted_twice_over_it_cr
+en: Leather armor, enchanted twice over. It creaks less than you'd think, and in our line of work that matters. Two thousand gold.
+tr: Une armure de cuir, enchantée deux fois plutôt qu'une. Elle grince moins qu'on ne croirait, et dans notre métier, ça compte. Deux mille pièces d'or.
+
+id: port.my_old_picks_they_opened_every_lock_in_t
+en: My old picks. They opened every lock in the Dock Ward once, and a few in the Castle Ward. Six hundred gold, and don't tell the Lords where you got them.
+tr: Mes vieux crochets. Ils ont ouvert toutes les serrures du quartier des Docks, dans le temps, et quelques-unes du quartier du Château. Six cents pièces d'or, et ne dites pas aux Seigneurs où vous les avez eus.
+
+id: port.elven_boots_walk_where_you_like_nobody_h
+en: Elven boots. Walk where you like; nobody hears a thing. I'd wear them still if I could fit into them. Five thousand gold.
+tr: Des bottes elfiques. Marchez où il vous plaît ; personne n'entend rien. Je les porterais encore si mes pieds y entraient. Cinq mille pièces d'or.
+
+id: port.bracers_of_archery_the_drow_are_fond_of_
+en: Bracers of Archery. The drow are fond of bowmen in the shadows; with these you can answer them in kind. Seven thousand five hundred gold.
+tr: Des brassards d'archer. Les drows aiment poster des archers dans l'ombre ; avec ça, vous pourrez leur rendre la pareille. Sept mille cinq cents pièces d'or.
+
+id: port.the_short_sword_of_quickness_it_strikes_
+en: The Short Sword of Quickness. It strikes twice before the other fellow blinks. Four thousand five hundred gold.
+tr: L'épée courte de vitesse. Elle frappe deux fois avant que l'autre ait cligné de l'oeil. Quatre mille cinq cents pièces d'or.
+
+id: port.a_girdle_of_hill_giant_strength_it_never
+en: A Girdle of Hill Giant Strength. It never did much for my waist, but it puts an ogre's arm on a slip of a thief. Six thousand gold.
+tr: Une ceinture de force de géant des collines. Elle n'a jamais rien fait pour mon tour de taille, mais elle donne un bras d'ogre à {sex:un gringalet de voleur|un brin de voleuse}. Six mille pièces d'or.
+
+id: port.i_accept_your_bargain
+en: I accept your bargain.
+tr: J'accepte le marché.
+
+id: port.let_me_see_the_rest
+en: Let me see the rest.
+tr: Montrez-moi le reste.
+
+id: port.venom_arrows_the_shadow_thieves_buy_them
+en: Venom arrows. The Shadow Thieves buy them from the same drow they swear they never deal with. I buy them from the same Shadow Thieves. Twenty for four hundred gold, and wash your hands after.
+tr: Des flèches empoisonnées. Les Voleurs de l'Ombre les achètent à ces mêmes drows avec qui ils jurent ne jamais traiter. Moi, je les achète à ces mêmes Voleurs de l'Ombre. Vingt pour quatre cents pièces d'or, et lavez-vous les mains après.
+
+id: port.you_came_back_from_the_beholder_caves_so
+en: You came back from the beholder caves, so you've earned a look at this. A storm wizard of Luskan paid a gambling debt with it. Every arrow you loose from it carries a bit of the storm. Fifteen thousand gold, and that's the price between friends.
+tr: Vous êtes {sex:revenu|revenue} des cavernes du tyrannoeil, alors vous avez bien mérité de jeter un oeil à ceci. Un sorcier des tempêtes de Luskan a réglé une dette de jeu avec. Chaque flèche que vous tirez emporte un peu de la tempête. Quinze mille pièces d'or, et c'est un prix d'ami.
+
+id: port.very_good_if_khelben_asks_you_found_it_i
+en: Very good. If Khelben asks, you found it in the dungeon. Let me know if I can help you further.
+tr: Très bien. Si Khelben pose la question, vous l'avez trouvé dans le donjon. Dites-moi si je peux encore vous être utile.
+
+id: port.you_re_short_i_gave_up_charity_when_i_ga
+en: You're short, {boy}. I gave up charity when I gave up the guild.
+tr: Il vous en manque, {boy}. J'ai renoncé à la charité en quittant la guilde.
+
+id: port.your_weapon_has_no_effect_on_s
+en: Your weapon has no effect on %s.
+tr: Votre arme est sans effet sur la créature (%s).
+
+id: port.chill_touch
+en: Chill Touch
+tr: Contact glacial
+
+id: port.you_need_a_bow_to_fire_arrows
+en: You need a bow to fire arrows.
+tr: Il vous faut un arc pour tirer des flèches.
+
+id: port.you_need_a_crossbow_to_fire_bolts
+en: You need a crossbow to fire bolts.
+tr: Il vous faut une arbalète pour tirer des carreaux.
+
+id: port.you_can_no_longer_attempt_to_turn_the_s
+en: You can no longer attempt to turn the %s.
+tr: Vous ne pouvez plus tenter de repousser la créature (%s).
+
+id: port.you_destroyed_the_s
+en: You destroyed the %s.
+tr: Vous avez détruit la créature (%s).
+
+id: port.you_lost_your_eyesight
+en: You lost your eyesight!
+tr: Vous avez perdu la vue !
+
+id: port.you_lost_your_hearing
+en: You lost your hearing!
+tr: Vous avez perdu l'ouïe !
+
+id: port.you_set_off_a_fire_trap
+en: You set off a fire trap!!!
+tr: Vous avez déclenché un piège de feu !!!
+
+id: port.d_to_d
+en: %d to %d
+tr: %d à %d
+
+id: port.1_second
+en: 1 second
+tr: 1 seconde
+
+id: port.d_seconds
+en: %d seconds
+tr: %d secondes
+
+id: port.d_to_d_seconds
+en: %d to %d seconds
+tr: %d à %d secondes
+
+id: port.1_hour
+en: 1 hour
+tr: 1 heure
+
+id: port.d_hours
+en: %d hours
+tr: %d heures
+
+id: port.d_to_d_hours
+en: %d to %d hours
+tr: %d à %d heures
+
+id: port.1_minute
+en: 1 minute
+tr: 1 minute
+
+id: port.d_minutes
+en: %d minutes
+tr: %d minutes
+
+id: port.d_to_d_minutes
+en: %d to %d minutes
+tr: %d à %d minutes
+
+id: port.s_ft
+en: %s ft
+tr: %s pieds
+
+id: port.fighter
+en: Fighter
+tr: Guerrier
+
+id: port.thief
+en: Thief
+tr: Voleur
+
+id: port.mage
+en: Mage
+tr: Mage
+
+id: port.cleric
+en: Cleric
+tr: Clerc
+
+id: port.all_classes
+en: All classes
+tr: Toutes les classes
+
+id: port.none
+en: None
+tr: Aucun
+
+id: port.lockpicks
+en: Lockpicks
+tr: Crochets
+
+id: port.cloak
+en: Cloak
+tr: Cape
+
+id: port.neck
+en: Neck
+tr: Cou
+
+id: port.body
+en: Body
+tr: Corps
+
+id: port.hands
+en: Hands
+tr: Mains
+
+id: port.shield_arm
+en: Shield arm
+tr: Bras du bouclier
+
+id: port.ring_finger
+en: Ring finger
+tr: Doigt
+
+id: port.waist
+en: Waist
+tr: Taille
+
+id: port.feet
+en: Feet
+tr: Pieds
+
+id: port.bow_2
+en: Bow
+tr: Arc
+
+id: port.crossbow_2
+en: Crossbow
+tr: Arbalète
+
+id: port.hand
+en: Hand
+tr: Main
+
+id: port.sets_strength_to_s
+en: Sets strength to %s.
+tr: Force fixée à %s.
+
+id: port.sets_constitution_to_d
+en: Sets constitution to %d.
+tr: Constitution fixée à %d.
+
+id: port.raises_your_dexterity_by_d
+en: Raises your dexterity by %d.
+tr: Dextérité augmentée de %d.
+
+id: port.sets_hide_in_shadows_to_d
+en: Sets Hide In Shadows to %d%%.
+tr: Se cacher dans l'ombre : %d%%.
+
+id: port.open_locks_d_for_a_thief
+en: Open Locks +%d%% for a thief.
+tr: Crocheter les serrures +%d%% pour un voleur.
+
+id: port.open_locks_d_for_other_classes
+en: Open Locks %d%% for other classes.
+tr: Crocheter les serrures %d%% pour les autres classes.
+
+id: port.a_thief_cannot_hide_in_shadows_move_sile
+en: A thief cannot Hide In Shadows, Move Silently or Climb Walls in it.
+tr: Un voleur qui porte cet objet ne peut ni se cacher dans l'ombre, ni se déplacer en silence, ni escalader les murs.
+
+id: port.find_remove_traps_and_open_locks_do_not_
+en: Find/Remove Traps and Open Locks do not work.
+tr: Trouver/désamorcer les pièges et Crocheter les serrures ne fonctionnent pas.
+
+id: port.sets_find_remove_traps_and_climb_walls_t
+en: Sets Find/Remove Traps and Climb Walls to %d%%.
+tr: Trouver/désamorcer les pièges et Escalader les murs : %d%%.
+
+id: port.only_the_highest_magic_protection_bonus_
+en: Only the highest magic protection bonus counts. A Cloak of Protection +1 does not improve a +2 armor and does not add to a Ring or Amulet of Protection.
+tr: Seul le meilleur bonus de protection magique compte. Une cape de protection +1 n'améliore pas une armure +2 et ne s'ajoute pas à un anneau ou à une amulette de protection.
+
+id: port.no_armor_class_bonus_with_a_shield_magic
+en: No armor class bonus with a shield, magic armor or heavy armor.
+tr: Aucun bonus de classe d'armure avec un bouclier, une armure magique ou une armure lourde.
+
+id: port.of_two_rings_of_protection_only_the_bett
+en: Of two rings of protection only the better one counts.
+tr: De deux anneaux de protection, seul le meilleur compte.
+
+id: port.only_the_highest_magic_protection_bonus__2
+en: Only the highest magic protection bonus counts. A Ring of Protection +1 does not improve a +2 armor and does not add to a Cloak or Amulet of Protection.
+tr: Seul le meilleur bonus de protection magique compte. Un anneau de protection +1 n'améliore pas une armure +2 et ne s'ajoute pas à une cape ou à une amulette de protection.
+
+id: port.no_armor_class_bonus_with_magic_armor
+en: No armor class bonus with magic armor.
+tr: Aucun bonus de classe d'armure avec une armure magique.
+
+id: port.a_mage_gets_1_better_armor_class_after_a
+en: A mage gets 1 better armor class after Armor, Magical Vestment and Shield.
+tr: Un mage gagne 1 point de classe d'armure de plus après Armure, Vêtement magique et Bouclier.
+
+id: port.doubles_the_mage_spell_slots_of_levels_1
+en: Doubles the mage spell slots of levels 1 to 3.
+tr: Double les emplacements de sorts de mage des niveaux 1 à 3.
+
+id: port.use_casts_s_around_you
+en: Use: casts %s around you.
+tr: Utiliser : lance %s autour de vous.
+
+id: port.the_turn_undead_key_works_with_it
+en: The Turn Undead key works with it.
+tr: La touche Repousser les morts-vivants fonctionne avec cet objet.
+
+id: port.attacks_twice_as_fast_does_not_add_to_ha
+en: Attacks twice as fast. Does not add to Haste.
+tr: Attaque deux fois plus vite. Ne se cumule pas avec Rapidité.
+
+id: port.saving_throws_d_better_of_several_protec
+en: Saving throws: %d better. Of several protection items only the best one counts.
+tr: Jets de sauvegarde : meilleurs de %d. De plusieurs objets de protection, seul le meilleur compte.
+
+id: port.only_the_highest_magic_protection_bonus__3
+en: Only the highest magic protection bonus counts. An Amulet of Protection +1 does not improve a +2 armor and does not add to a Ring or Cloak of Protection.
+tr: Seul le meilleur bonus de protection magique compte. Une amulette de protection +1 n'améliore pas une armure +2 et ne s'ajoute pas à un anneau ou à une cape de protection.
+
+id: port.a_spell_missile_or_an_eye_ray_of_a_creat
+en: A spell missile or an eye ray of a creature that hits you from the front (up to 60 degrees from where you look) flies back to the creature.
+tr: Un projectile de sort ou un rayon oculaire d'une créature qui vous touche de face (jusqu'à 60 degrés de la direction de votre regard) est renvoyé vers la créature.
+
+id: port.area_spells_arrows_bolts_and_thrown_weap
+en: Area spells, arrows, bolts and thrown weapons hit you as before.
+tr: Les sorts de zone, les flèches, les carreaux et les armes de jet vous touchent comme avant.
+
+id: port.arrows_and_bolts_get_d_to_hit_and_d_dama
+en: Arrows and bolts get +%d to hit and +%d damage.
+tr: Flèches et carreaux : +%d au toucher et +%d aux dégâts.
+
+id: port.arrows_and_bolts_get_d_to_hit
+en: Arrows and bolts get +%d to hit.
+tr: Flèches et carreaux : +%d au toucher.
+
+id: port.heals_1_hit_point_each_d_seconds
+en: Heals 1 hit point each %d seconds.
+tr: Rend 1 point de vie toutes les %d secondes.
+
+id: port.you_seem_to_stand_beside_your_true_place
+en: You seem to stand beside your true place: the first weapon attack that would hit you misses.
+tr: Vous semblez vous tenir à côté de votre vraie position : la première attaque d'arme qui devrait vous toucher vous manque.
+
+id: port.ready_again_d_seconds_later_spells_are_n
+en: Ready again %d seconds later. Spells are not fooled.
+tr: De nouveau prête %d secondes plus tard. Les sorts ne s'y trompent pas.
+
+id: port.d_more_mage_spell_slot_at_each_spell_lev
+en: %d more mage spell slot at each spell level that you can cast.
+tr: %d emplacement de sort de mage de plus à chaque niveau de sort que vous pouvez lancer.
+
+id: port.saving_throws_against_spells_d_better
+en: Saving throws against spells %d better.
+tr: Jets de sauvegarde contre les sorts : meilleurs de %d.
+
+id: port.d_more_to_hit_and_damage_against_fire_cr
+en: %d more to hit and damage against fire creatures.
+tr: %d de plus au toucher et aux dégâts contre les créatures de feu.
+
+id: port.a_hit_poisons_the_creature_unless_it_sav
+en: A hit poisons the creature unless it saves against poison: 1 hit point each second for %d seconds.
+tr: Un coup empoisonne la cible, sauf sauvegarde contre le poison : 1 PV par seconde pendant %d s.
+
+id: port.undead_and_extraplanar_creatures_are_imm
+en: Undead and extraplanar creatures are immune. A new hit starts the time again.
+tr: Morts-vivants et créatures extraplanaires sont immunisés. Un autre coup relance la durée.
+
+id: port.a_backstab_with_it_multiplies_the_damage
+en: A backstab with it multiplies the damage by %d more.
+tr: Une attaque sournoise avec cette arme multiplie les dégâts par %d de plus.
+
+id: port.sets_move_silently_to_d
+en: Sets Move Silently to %d%%.
+tr: Se déplacer en silence : %d%%.
+
+id: port.1_to_attack_rolls
+en: +1 to attack rolls.
+tr: +1 aux jets d'attaque.
+
+id: port.each_melee_hit_the_target_saves_or_takes
+en: Each melee hit: the target saves or takes 1d4 more damage; undead get Fear.
+tr: À chaque coup au corps à corps, la cible réussit un jet de sauvegarde ou subit 1d4 dégâts de plus ; les morts-vivants subissent Terreur.
+
+id: port.magic_items_magic_scenery_spell_missiles
+en: Magic items, magic scenery, spell missiles and false walls in view are drawn in blue.
+tr: Les objets magiques, les décors magiques, les projectiles de sorts et les faux murs en vue sont dessinés en bleu.
+
+id: port.you_fall_slowly_at_most_7_5_ft_a_second_
+en: You fall slowly, at most 7.5 ft a second, and a fall does no damage.
+tr: Vous tombez lentement, au plus à 7,5 pieds par seconde, et une chute ne cause aucun dégât.
+
+id: port.you_do_not_fall_you_stay_at_your_height
+en: You do not fall: you stay at your height.
+tr: Vous ne tombez pas : vous restez à votre hauteur.
+
+id: port.fire_damage_to_you_is_halved
+en: Fire damage to you is halved.
+tr: Vous ne subissez que la moitié des dégâts de feu.
+
+id: port.you_fly_where_you_look_and_can_go_up_and
+en: You fly where you look and can go up and down; you do not fall.
+tr: Vous volez dans la direction de votre regard, vous pouvez monter et descendre, et vous ne tombez pas.
+
+id: port.s_s_and_the_stun_of_s_do_not_work_on_you
+en: %s, %s and the stun of %s do not work on you, and nothing slows your movement.
+tr: %s, %s et l'étourdissement de %s sont sans effet sur vous, et rien ne ralentit vos mouvements.
+
+id: port.you_move_twice_as_fast_a_melee_swing_tak
+en: You move twice as fast, a melee swing takes half the time, and shots wait half as long.
+tr: Vous vous déplacez deux fois plus vite, un coup au corps à corps prend deux fois moins de temps, et l'attente entre deux tirs est réduite de moitié.
+
+id: port.you_move_twice_as_fast_a_melee_attack_co
+en: You move twice as fast; a melee attack comes once each 1.5 swing times.
+tr: Vous vous déplacez deux fois plus vite ; une attaque au corps à corps part toutes les 1,5 durées de coup.
+
+id: port.lets_you_turn_on_infravision_only_a_huma
+en: Lets you turn on infravision. Only a human needs it: the other races have it.
+tr: Vous permet d'activer l'infravision. Seuls les humains en ont besoin : les autres races l'ont déjà.
+
+id: port.creatures_do_not_see_you_a_hostile_actio
+en: Creatures do not see you. A hostile action makes it weak for one minute: they see you, but those that do not see invisible creatures have -4 to hit you, and you have +4 to saving throws against them.
+tr: Les créatures ne vous voient pas. Une action hostile affaiblit l'effet pendant une minute : elles vous voient, mais celles qui ne voient pas les créatures invisibles ont -4 pour vous toucher, et vous avez +4 aux jets de sauvegarde contre elles.
+
+id: port.creatures_do_not_see_you_even_while_you_
+en: Creatures do not see you, even while you attack.
+tr: Les créatures ne vous voient pas, même quand vous attaquez.
+
+id: port.creatures_do_not_see_you_a_hostile_actio_2
+en: Creatures do not see you. A hostile action makes you visible for one minute.
+tr: Les créatures ne vous voient pas. Une action hostile vous rend visible pendant une minute.
+
+id: port.creatures_do_not_see_you_until_a_hostile
+en: Creatures do not see you until a hostile action: an attack, or a spell on a creature.
+tr: Les créatures ne vous voient pas jusqu'à une action hostile : une attaque, ou un sort sur une créature.
+
+id: port.creatures_do_not_see_you_until_you_make_
+en: Creatures do not see you until you make a weapon attack or cast a spell missile.
+tr: Les créatures ne vous voient pas tant que vous n'avez pas attaqué avec une arme ou lancé un projectile de sort.
+
+id: port.creatures_below_level_4_and_weapons_that
+en: Creatures below level 4 and weapons that are not magic cannot hurt you, spells deal you no damage, and your armor class is 2 better.
+tr: Les créatures de niveau inférieur à 4 et les armes non magiques ne peuvent pas vous blesser, les sorts ne vous infligent aucun dégât, et votre classe d'armure est meilleure de 2.
+
+id: port.your_jumps_go_higher_and_farther
+en: Your jumps go higher and farther.
+tr: Vos sauts vont plus haut et plus loin.
+
+id: port.your_jumps_go_farther_forward
+en: Your jumps go farther forward.
+tr: Vos sauts vont plus loin vers l'avant.
+
+id: port.you_find_and_remove_traps_with_a_chance_
+en: You find and remove traps with a chance of 100%%, and the search for traps runs all the time.
+tr: Vous trouvez et désamorcez les pièges avec 100%% de chances, et la recherche des pièges est permanente.
+
+id: port.you_float_and_move_only_up_and_down_you_
+en: You float and move only up and down. You cannot cast spells while you levitate.
+tr: Vous flottez et ne bougez que vers le haut et vers le bas. Vous ne pouvez pas lancer de sorts pendant la lévitation.
+
+id: port.armor_class_and_saving_throws_2_better_a
+en: Armor class and saving throws 2 better against creatures.
+tr: Classe d'armure et jets de sauvegarde meilleurs de 2 contre les créatures.
+
+id: port.armor_class_2_better_against_creatures
+en: Armor class 2 better against creatures.
+tr: Classe d'armure meilleure de 2 contre les créatures.
+
+id: port.an_extraplanar_creature_always_misses_yo
+en: An extraplanar creature always misses you; attacking one ends the spell.
+tr: Une créature extraplanaire vous manque toujours ; en attaquer une met fin au sort.
+
+id: port.charm_and_fear_spells_of_creatures_fail_
+en: Charm and fear spells of creatures fail: %s.
+tr: Les sorts de charme et de peur des créatures échouent : %s.
+
+id: port.you_can_climb_walls_with_a_chance_of_100
+en: You can climb walls, with a chance of 100%%.
+tr: Vous pouvez escalader les murs, avec 100%% de chances.
+
+id: port.in_the_hand_s
+en: In the hand: %s.
+tr: En main : %s.
+
+id: port.while_worn_s
+en: While worn: %s.
+tr: Une fois porté : %s.
+
+id: port.protects_like_worn_armor_of_armor_class_
+en: Protects like worn armor of armor class %d.
+tr: Protège comme une armure de classe d'armure %d.
+
+id: port.heals_s_hit_points
+en: Heals %s hit points.
+tr: Rend %s points de vie.
+
+id: port.dexterity_becomes_at_least_d_for_s
+en: Dexterity becomes at least %d for %s.
+tr: La Dextérité passe à au moins %d pendant %s.
+
+id: port.strength_becomes_at_least_d_for_s
+en: Strength becomes at least %d for %s.
+tr: La Force passe à au moins %d pendant %s.
+
+id: port.a_fighter_gets_a_random_percent_value_wi
+en: A fighter gets a random percent value with it.
+tr: Un guerrier reçoit en plus un pourcentage aléatoire.
+
+id: port.intelligence_becomes_s_for_s
+en: Intelligence becomes %s for %s.
+tr: L'Intelligence passe à %s pendant %s.
+
+id: port.gives_s_for_s
+en: Gives %s for %s.
+tr: Effet : %s pendant %s.
+
+id: port.you_can_drink_it_while_you_are_held_and_
+en: You can drink it while you are held, and it ends the hold.
+tr: Vous pouvez la boire même {sex:immobilisé|immobilisée}, et elle met fin à l'immobilisation.
+
+id: port.casts_s_on_you
+en: Casts %s on you.
+tr: Lance %s sur vous.
+
+id: port.ends_all_spell_and_potion_effects_on_you
+en: Ends all spell and potion effects on you.
+tr: Met fin à tous les effets de sorts et de potions sur vous.
+
+id: port.for_s_one_attack_roll_is_a_20_or_one_dam
+en: For %s, one attack roll is a 20 or one damage roll is the highest.
+tr: Pendant %s, un jet d'attaque vaut 20 ou un jet de dégâts est maximal.
+
+id: port.adds_s_hit_points_above_the_maximum_and_
+en: Adds %s hit points above the maximum and Bless for %s.
+tr: Ajoute %s points de vie au-delà du maximum et Bénédiction pendant %s.
+
+id: port.a_second_one_while_above_the_maximum_can
+en: A second one while above the maximum can kill (system shock).
+tr: En boire une seconde au-delà du maximum peut tuer (choc physique).
+
+id: port.cures_blindness_else_casts_s_one_use_for
+en: Cures blindness, else casts %s. One use for each mission.
+tr: Guérit la cécité, sinon lance %s. Une utilisation par mission.
+
+id: port.shows_a_text
+en: Shows a text.
+tr: Affiche un texte.
+
+id: port.harms_you_by_chance_spells_the_map_your_
+en: Harms you by chance: spells, the map, your abilities and hit points. It is not used up.
+tr: Vous nuit au hasard : sorts, carte, caractéristiques et points de vie. Il ne s'use pas.
+
+id: port.it_is_cursed_each_harm_has_a_chance_of_1
+en: It is cursed. Each harm has a chance of 1 in 2:
+tr: Il est maudit. Chaque méfait a 1 chance sur 2 :
+
+id: port.casts_each_of_these_on_you_s
+en: Casts each of these on you: %s.
+tr: Lance chacun de ces sorts sur vous : %s.
+
+id: port.you_forget_the_map_of_the_level
+en: You forget the map of the level.
+tr: Vous oubliez la carte du niveau.
+
+id: port.each_ability_drops_for_good_to_a_random_
+en: Each ability drops for good to a random value from 1 to its value.
+tr: Chaque caractéristique tombe définitivement à une valeur aléatoire entre 1 et sa valeur actuelle.
+
+id: port.then_it_takes_up_to_all_but_one_of_your_
+en: Then it takes up to all but one of your hit points.
+tr: Ensuite, il peut vous prendre jusqu'à tous vos points de vie sauf un.
+
+id: port.then_it_takes_less_than_one_hit_point
+en: Then it takes less than one hit point.
+tr: Ensuite, il vous prend moins d'un point de vie.
+
+id: port.it_is_not_used_up
+en: It is not used up.
+tr: Il ne s'use pas.
+
+id: port.turns_undead_as_a_cleric_of_level_d
+en: Turns undead as a cleric of level %d.
+tr: Repousse les morts-vivants comme un clerc de niveau %d.
+
+id: port.shows_the_whole_map
+en: Shows the whole map.
+tr: Montre toute la carte.
+
+id: port.fires_a_missile_at_each_creature_in_sigh
+en: Fires a missile at each creature in sight.
+tr: Tire un projectile sur chaque créature en vue.
+
+id: port.casts_s_around_you_then_s_on_you
+en: Casts %s around you, then %s on you.
+tr: Lance %s autour de vous, puis %s sur vous.
+
+id: port.the_view_visits_each_creature_of_the_lev
+en: The view visits each creature of the level.
+tr: La vue passe par chaque créature du niveau.
+
+id: port.raises_an_ability_by_one_point
+en: Raises an ability by one point.
+tr: Augmente une caractéristique d'un point.
+
+id: port.heals_all_hit_points_and_casts_s_on_you
+en: Heals all hit points and casts %s on you.
+tr: Rend tous les points de vie et lance %s sur vous.
+
+id: port.casts_s_on_you_with_no_end
+en: Casts %s on you, with no end.
+tr: Lance %s sur vous, sans fin.
+
+id: port.quest_item_it_can_be_used
+en: Quest item. It can be used.
+tr: Objet de quête. Il est utilisable.
+
+id: port.classes_s
+en: Classes: %s
+tr: Classes : %s
+
+id: port.charges_d_of_1
+en: Charges: %d of 1
+tr: Charges : %d sur 1
+
+id: port.each_use_casts_s_at_caster_level_d
+en: Each use casts %s at caster level %d.
+tr: Chaque utilisation lance %s au niveau de lanceur %d.
+
+id: port.it_is_never_used_up_a_rest_charges_it_ag
+en: It is never used up: a rest charges it again.
+tr: Ne s'épuise jamais : un repos le recharge.
+
+id: port.charges_d
+en: Charges: %d
+tr: Charges : %d
+
+id: port.each_use_casts_s
+en: Each use casts %s.
+tr: Chaque utilisation lance %s.
+
+id: port.thac0_d
+en: THAC0: %d
+tr: TAC0 : %d
+
+id: port.damage_s
+en: Damage: %s
+tr: Dégâts : %s
+
+id: port.fire_damage_s
+en: Fire damage: %s
+tr: Dégâts de feu : %s
+
+id: port.acid_damage_s
+en: Acid damage: %s
+tr: Dégâts d'acide : %s
+
+id: port.to_hit_s
+en: To hit: %s
+tr: Toucher : %s
+
+id: port.melee_weapon_s_s_for_each_attack
+en: Melee weapon, %s s for each attack.
+tr: Arme de corps à corps, %s s par attaque.
+
+id: port.thrown_weapon_range_s
+en: Thrown weapon, range %s.
+tr: Arme de jet, portée %s.
+
+id: port.thrown_weapon
+en: Thrown weapon.
+tr: Arme de jet.
+
+id: port.arrow_for_a_bow_range_s
+en: Arrow for a bow, range %s.
+tr: Flèche pour arc, portée %s.
+
+id: port.arrow_for_a_bow
+en: Arrow for a bow.
+tr: Flèche pour arc.
+
+id: port.bolt_for_a_crossbow_range_s
+en: Bolt for a crossbow, range %s.
+tr: Carreau pour arbalète, portée %s.
+
+id: port.bolt_for_a_crossbow
+en: Bolt for a crossbow.
+tr: Carreau pour arbalète.
+
+id: port.missile_range_s
+en: Missile, range %s.
+tr: Projectile, portée %s.
+
+id: port.missile
+en: Missile.
+tr: Projectile.
+
+id: port.s_s_for_each_shot
+en: %s s for each shot.
+tr: %s s par tir.
+
+id: port.count_d
+en: Count: %d
+tr: Quantité : %d
+
+id: port.magic_it_hurts_what_a_d_weapon_hurts
+en: Magic: it hurts what a +%d weapon hurts.
+tr: Magique : blesse comme une arme +%d.
+
+id: port.magic
+en: Magic.
+tr: Magique.
+
+id: port.not_magic
+en: Not magic.
+tr: Non magique.
+
+id: port.with_a_bow_the_bonuses_to_hit_add_the_hi
+en: With a bow the bonuses to hit add; the higher damage bonus of the two counts.
+tr: Avec un arc, les bonus au toucher s'ajoutent ; seul le meilleur bonus aux dégâts compte.
+
+id: port.with_a_crossbow_the_bonuses_to_hit_add_t
+en: With a crossbow the bonuses to hit add; the higher damage bonus of the two counts.
+tr: Avec une arbalète, les bonus au toucher s'ajoutent ; seul le meilleur bonus aux dégâts compte.
+
+id: port.a_hit_casts_dispel_magic_on_the_creature
+en: A hit casts Dispel Magic on the creature: all its spell effects end.
+tr: Un coup réussi lance Dissipation de la magie sur la créature : tous ses effets de sorts prennent fin.
+
+id: port.armor_class_d_better_while_in_the_hand
+en: Armor class %d better while in the hand.
+tr: Classe d'armure meilleure de %d quand l'arme est en main.
+
+id: port.more_damage_and_to_hit_against_undead_an
+en: More damage and to hit against undead and regenerating creatures.
+tr: Plus de dégâts et de bonus au toucher contre les morts-vivants et les créatures qui se régénèrent.
+
+id: port.can_destroy_undead_creatures
+en: Can destroy undead creatures.
+tr: Peut détruire les morts-vivants.
+
+id: port.a_backstab_with_a_roll_of_19_or_20_does_
+en: A backstab with a roll of 19 or 20 does more damage.
+tr: Une attaque sournoise avec un jet de 19 ou 20 fait plus de dégâts.
+
+id: port.arrows_get_s_to_hit_added_to_the_bonus_o
+en: Arrows get %s to hit, added to the bonus of the arrow.
+tr: Les flèches ont %s au toucher, en plus du bonus de la flèche.
+
+id: port.bolts_get_s_to_hit_added_to_the_bonus_of
+en: Bolts get %s to hit, added to the bonus of the bolt.
+tr: Les carreaux ont %s au toucher, en plus du bonus du carreau.
+
+id: port.damage_of_an_arrow_s_or_the_bonus_of_the
+en: Damage of an arrow: %s, or the bonus of the arrow if it is higher.
+tr: Dégâts d'une flèche : %s, ou le bonus de la flèche s'il est plus élevé.
+
+id: port.damage_of_a_bolt_s_or_the_bonus_of_the_b
+en: Damage of a bolt: %s, or the bonus of the bolt if it is higher.
+tr: Dégâts d'un carreau : %s, ou le bonus du carreau s'il est plus élevé.
+
+id: port.no_damage_bonus_of_its_own_an_arrow_does
+en: No damage bonus of its own: an arrow does its own damage.
+tr: Aucun bonus propre aux dégâts : une flèche fait ses propres dégâts.
+
+id: port.no_damage_bonus_of_its_own_a_bolt_does_i
+en: No damage bonus of its own: a bolt does its own damage.
+tr: Aucun bonus propre aux dégâts : un carreau fait ses propres dégâts.
+
+id: port.a_hit_with_an_arrow_from_it_deals_s_elec
+en: A hit with an arrow from it deals %s electric damage more.
+tr: Une flèche tirée avec cet arc inflige %s dégâts d'électricité de plus.
+
+id: port.thrown_weapons_get_s_to_hit_and_damage
+en: Thrown weapons get %s to hit and damage.
+tr: Les armes de jet ont %s au toucher et aux dégâts.
+
+id: port.arrows_get_s_to_hit_and_damage
+en: Arrows get %s to hit and damage.
+tr: Les flèches ont %s au toucher et aux dégâts.
+
+id: port.bolts_and_thrown_weapons_get_s_to_hit_an
+en: Bolts and thrown weapons get %s to hit and damage.
+tr: Les carreaux et les armes de jet ont %s au toucher et aux dégâts.
+
+id: port.slot_s
+en: Slot: %s
+tr: Emplacement : %s
+
+id: port.armor_class_d
+en: Armor class: %d
+tr: Classe d'armure : %d
+
+id: port.armor_class_d_better
+en: Armor class: %d better
+tr: Classe d'armure : meilleure de %d
+
+id: port.use_gives_back_one_spent_mage_spell_slot
+en: Use: gives back one spent mage spell slot of spell level %d.
+tr: Utiliser : rend un emplacement de sort de mage dépensé de niveau %d.
+
+id: port.once_in_each_dungeon_level_ready_again_a
+en: Once in each dungeon level; ready again at the next level and after a rest.
+tr: Une fois par niveau du donjon ; de nouveau prête au niveau suivant et après un repos.
+
+id: port.read_it_to_release_its_magic
+en: Read it to release its magic.
+tr: Lisez-le pour libérer sa magie.
+
+id: port.it_cannot_be_dropped_or_sold
+en: It cannot be dropped or sold.
+tr: Impossible de le laisser ou de le vendre.
+
+id: port.key
+en: Key.
+tr: Clé.
+
+id: port.quest_item_it_cannot_be_dropped_or_sold
+en: Quest item. It cannot be dropped or sold.
+tr: Objet de quête. Impossible de le laisser ou de le vendre.
+
+id: port.item
+en: Item.
+tr: Objet.
+
+id: port.sale_price_d_gold_each
+en: Sale price: %d gold each
+tr: Prix de vente : %d pièces d'or l'unité
+
+id: port.price_d_gold_each
+en: Price: %d gold each
+tr: Prix : %d pièces d'or l'unité
+
+id: port.sale_price_d_gold
+en: Sale price: %d gold
+tr: Prix de vente : %d pièces d'or
+
+id: port.price_d_gold
+en: Price: %d gold
+tr: Prix : %d pièces d'or
+
+id: port.with_more_caster_levels_up_to_s
+en: With more caster levels: up to %s.
+tr: Avec plus de niveaux de lanceur : jusqu'à %s.
+
+id: port.with_more_caster_levels_up_to_d_missiles
+en: With more caster levels: up to %d missiles.
+tr: Avec plus de niveaux de lanceur : jusqu'à %d projectiles.
+
+id: port.no_effect_if_your_armor_is_better
+en: No effect if your armor is better.
+tr: Sans effet si votre armure est meilleure.
+
+id: port.armor_class_d_against_melee_weapons_and_
+en: Armor class %d against melee weapons and %d against missiles.
+tr: Classe d'armure %d contre les armes de corps à corps et %d contre les projectiles.
+
+id: port.stops_magic_missile
+en: Stops Magic Missile.
+tr: Arrête Projectile magique.
+
+id: port.deals_s_damage
+en: Deals %s damage.
+tr: Inflige %s dégâts.
+
+id: port.deals_s_fire_damage
+en: Deals %s fire damage.
+tr: Inflige %s dégâts de feu.
+
+id: port.deals_s_acid_damage
+en: Deals %s acid damage.
+tr: Inflige %s dégâts d'acide.
+
+id: port.deals_s_electric_damage
+en: Deals %s electric damage.
+tr: Inflige %s dégâts d'électricité.
+
+id: port.each_missile_needs_an_attack_roll_d_to_h
+en: Each missile needs an attack roll, %+d to hit.
+tr: Chaque projectile exige un jet d'attaque, %+d au toucher.
+
+id: port.each_missile_needs_an_attack_roll
+en: Each missile needs an attack roll.
+tr: Chaque projectile exige un jet d'attaque.
+
+id: port.deals_no_damage
+en: Deals no damage.
+tr: N'inflige aucun dégât.
+
+id: port.s_more_damage_against_undead
+en: %s more damage against undead.
+tr: %s dégâts de plus contre les morts-vivants.
+
+id: port.blinds_each_creature_within_s_of_the_poi
+en: Blinds each creature within %s of the point that fails a save for up to %s, and deafens it unless it saves.
+tr: Aveugle chaque créature à %s ou moins du point d'impact qui rate un jet de sauvegarde, pendant %s au plus, et l'assourdit sauf jet de sauvegarde réussi.
+
+id: port.blinds_each_creature_within_s_of_the_poi_2
+en: Blinds each creature within %s of the point for up to %s, and deafens it unless it saves.
+tr: Aveugle chaque créature à %s ou moins du point d'impact pendant %s au plus, et l'assourdit sauf jet de sauvegarde réussi.
+
+id: port.gives_s
+en: Gives %s.
+tr: Effet : %s.
+
+id: port.only_you_and_the_creatures_that_are_not_
+en: Only you and the creatures that are not hostile to you.
+tr: Seulement vous et les créatures qui ne vous sont pas hostiles.
+
+id: port.causes_s_on_creatures_of_level_d_or_less
+en: Causes %s on creatures of level %d or less. The target may drop its weapon.
+tr: Effet : %s sur les créatures de niveau %d ou moins. La cible peut lâcher son arme.
+
+id: port.causes_s_on_creatures_of_level_d_or_less_2
+en: Causes %s on creatures of level %d or less.
+tr: Effet : %s sur les créatures de niveau %d ou moins.
+
+id: port.causes_s
+en: Causes %s.
+tr: Effet : %s.
+
+id: port.ends_after_s_points_of_weapon_damage
+en: Ends after %s points of weapon damage.
+tr: Prend fin après %s points de dégâts d'armes.
+
+id: port.adds_s_hit_points_above_the_maximum_and__2
+en: Adds %s hit points above the maximum, and Bless.
+tr: Ajoute %s points de vie au-delà du maximum, et Bénédiction.
+
+id: port.ends_all_spell_effects_in_the_area_not_y
+en: Ends all spell effects in the area, not yours.
+tr: Met fin à tous les effets de sorts dans la zone, pas aux vôtres.
+
+id: port.ends_all_spell_effects_in_the_area_yours
+en: Ends all spell effects in the area, yours too.
+tr: Met fin à tous les effets de sorts dans la zone, y compris les vôtres.
+
+id: port.an_extraplanar_creature_may_leave_the_le
+en: An extraplanar creature may leave the level or die.
+tr: Une créature extraplanaire peut quitter le niveau ou mourir.
+
+id: port.gives_more_spell_slots_three_of_level_1_
+en: Gives more spell slots: three of level 1, one of level 1 and one of level 2, or one of level 3.
+tr: Donne des emplacements de sorts en plus : trois de niveau 1, un de niveau 1 et un de niveau 2, ou un de niveau 3.
+
+id: port.opens_a_locked_door
+en: Opens a locked door.
+tr: Ouvre une porte verrouillée.
+
+id: port.cures_blindness_and_deafness
+en: Cures blindness and deafness.
+tr: Guérit la cécité et la surdité.
+
+id: port.takes_the_first_s_points_of_fire_damage
+en: Takes the first %s points of fire damage.
+tr: Absorbe les %s premiers points de dégâts de feu.
+
+id: port.stops_the_next_s_attacks
+en: Stops the next %s attacks.
+tr: Arrête les %s prochaines attaques.
+
+id: port.adds_s_to_strength
+en: Adds %s to strength.
+tr: Ajoute %s à la Force.
+
+id: port.makes_a_light_where_it_lands_blinds_a_cr
+en: Makes a light where it lands. Blinds a creature that it hits.
+tr: Crée une lumière là où il tombe. Aveugle une créature qu'il touche.
+
+id: port.puts_to_sleep_blinds_or_stuns_by_the_lev
+en: Puts to sleep, blinds or stuns, by the level of the target.
+tr: Endort, aveugle ou étourdit, selon le niveau de la cible.
+
+id: port.holds_undead_whose_levels_add_up_to_d_or
+en: Holds undead whose levels add up to %d or less.
+tr: Immobilise des morts-vivants dont les niveaux totalisent %d ou moins.
+
+id: port.holds_undead_of_level_d_or_less
+en: Holds undead of level %d or less.
+tr: Immobilise les morts-vivants de niveau %d ou moins.
+
+id: port.causes_s_the_target_may_drop_its_weapon
+en: Causes %s. The target may drop its weapon.
+tr: Effet : %s. La cible peut lâcher son arme.
+
+id: port.an_attack_roll_a_hit_deals_s_acid_damage
+en: An attack roll; a hit deals %s acid damage, and again in each of the next %d rounds.
+tr: Un jet d'attaque ; s'il touche, il inflige %s dégâts d'acide, et de nouveau à chacun des %d rounds suivants.
+
+id: port.an_attack_roll_a_hit_deals_s_acid_damage_2
+en: An attack roll; a hit deals %s acid damage.
+tr: Un jet d'attaque ; s'il touche, il inflige %s dégâts d'acide.
+
+id: port.holds_up_to_s_humanoids
+en: Holds up to %s humanoids.
+tr: Immobilise jusqu'à %s humanoïdes.
+
+id: port.makes_s_images_of_you
+en: Makes %s images of you.
+tr: Crée %s images de vous.
+
+id: port.an_attack_that_would_hit_you_or_a_spell_
+en: An attack that would hit you, or a spell aimed at you alone, may take an image in your place. The image is gone then.
+tr: Une attaque qui devrait vous toucher, ou un sort dirigé sur vous {sex:seul|seule}, peut frapper une image à votre place. L'image disparaît alors.
+
+id: port.a_spell_with_an_area_is_not_fooled
+en: A spell with an area is not fooled.
+tr: Un sort de zone ne s'y trompe pas.
+
+id: port.no_spell_of_level_1_to_3_has_an_effect_o
+en: No spell of level 1 to 3 has an effect on you, from any source.
+tr: Aucun sort de niveau 1 à 3 n'a d'effet sur vous, d'où qu'il vienne.
+
+id: port.the_spells_that_you_cast_on_yourself_wor
+en: The spells that you cast on yourself work.
+tr: Les sorts que vous lancez sur vous-même fonctionnent.
+
+id: port.dispel_magic_ends_it
+en: Dispel Magic ends it.
+tr: Dissipation de la magie y met fin.
+
+id: port.stuns_each_creature_in_a_cone_in_front_o
+en: Stuns each creature in a cone in front of the caster.
+tr: Étourdit chaque créature dans un cône devant le lanceur.
+
+id: port.an_attacker_of_good_alignment_has_2_to_h
+en: An attacker of good alignment has -2 to hit the caster, and the caster has +2 to its saves against it.
+tr: Un attaquant d'alignement bon a -2 pour toucher le lanceur, et le lanceur a +2 à ses jets de sauvegarde contre lui.
+
+id: port.puts_a_throwing_hammer_of_force_into_you
+en: Puts a throwing hammer of force into your hand. Your attack throws it, and it is in your hand again.
+tr: Place dans votre main un marteau de lancer fait de force. Votre attaque le lance, puis il revient dans votre main.
+
+id: port.a_hit_deals_s_damage_it_is_a_magic_weapo
+en: A hit deals %s damage. It is a magic weapon.
+tr: Un coup réussi inflige %s dégâts. C'est une arme magique.
+
+id: port.d_to_hit
+en: %+d to hit.
+tr: %+d au toucher.
+
+id: port.it_ends_when_you_take_another_item_or_a_
+en: It ends when you take another item or a spell into your hand.
+tr: L'effet prend fin quand vous prenez un autre objet ou un sort en main.
+
+id: port.you_hold_it_now_d_minutes_and_d_seconds_
+en: You hold it now: %d minutes and %d seconds are left.
+tr: Vous le tenez en ce moment : il reste %d minutes et %d secondes.
+
+id: port.it_has_no_effect_in_this_game
+en: It has no effect in this game.
+tr: Il n'a aucun effet dans ce jeu.
+
+id: port.cleric_spell_level_d
+en: Cleric spell, level %d
+tr: Sort de clerc, niveau %d
+
+id: port.mage_spell_level_d
+en: Mage spell, level %d
+tr: Sort de mage, niveau %d
+
+id: port.spell_level_d
+en: Spell, level %d
+tr: Sort, niveau %d
+
+id: port.cast_time_s
+en: Cast time: %s
+tr: Temps d'incantation : %s
+
+id: port.range_s
+en: Range: %s
+tr: Portée : %s
+
+id: port.self
+en: Self
+tr: Vous-même
+
+id: port.area_s
+en: Area: %s
+tr: Zone : %s
+
+id: port.an_arc_of_120_degrees_in_front_of_you
+en: An arc of 120 degrees in front of you
+tr: Un arc de 120 degrés devant vous
+
+id: port.s_around_you
+en: %s around you
+tr: %s autour de vous
+
+id: port.s_where_it_lands
+en: %s where it lands
+tr: %s autour du point d'impact
+
+id: port.each_creature_on_its_line
+en: Each creature on its line
+tr: Chaque créature sur sa trajectoire
+
+id: port.the_first_creature_it_hits
+en: The first creature it hits
+tr: La première créature touchée
+
+id: port.only_you
+en: Only you
+tr: Vous uniquement
+
+id: port.one_target
+en: One target
+tr: Une cible
+
+id: port.also_hits_you_when_you_are_in_the_area
+en: Also hits you when you are in the area.
+tr: Vous touche aussi si vous êtes dans la zone.
+
+id: port.bounces_off_walls_after_a_bounce_it_can_
+en: Bounces off walls. After a bounce it can hit you.
+tr: Rebondit sur les murs. Après un rebond, il peut vous toucher.
+
+id: port.missiles_s
+en: Missiles: %s
+tr: Projectiles : %s
+
+id: port.most_targets_s
+en: Most targets: %s
+tr: Cibles au plus : %s
+
+id: port.until_used_up
+en: Until used up
+tr: Jusqu'à épuisement
+
+id: port.until_the_next_rest
+en: Until the next rest
+tr: Jusqu'au prochain repos
+
+id: port.until_dispel_magic
+en: Until Dispel Magic
+tr: Jusqu'à Dissipation de la magie
+
+id: port.until_a_hostile_action
+en: Until a hostile action
+tr: Jusqu'à une action hostile
+
+id: port.until_you_attack
+en: Until you attack
+tr: Jusqu'à votre attaque
+
+id: port.no_end
+en: No end
+tr: Sans fin
+
+id: port.instant
+en: Instant
+tr: Instantané
+
+id: port.duration_s
+en: Duration: %s
+tr: Durée : %s
+
+id: port.saving_throw_s
+en: Saving throw: %s
+tr: Jet de sauvegarde : %s
+
+id: port.half_damage
+en: Half damage
+tr: Moitié des dégâts
+
+id: port.negates
+en: Negates
+tr: Annule
+
+id: port.some_targets
+en: Some targets
+tr: Certaines cibles
+
+id: port.caster_level_d
+en: Caster level: %d
+tr: Niveau de lanceur : %d
+
+id: port.many
+en: Many
+tr: +++
+
+id: port.lvl_d
+en: Lvl %d
+tr: Niv. %d
+
+id: port.l_d
+en: L-%d
+tr: N-%d
+
+id: port.lvl_d_s
+en: Lvl %d %s
+tr: Niv. %d %s
+
+id: port.find_traps
+en: Find Traps
+tr: Détection des pièges
+
+id: port.none_2
+en: none
+tr: aucun
+
+id: port.d_exp
+en: %d Exp
+tr: %d Exp
+
+id: port.immersive_mode_is_on
+en: Immersive mode is on.
+tr: Mode immersif activé.
+
+id: port.immersive_mode_is_off
+en: Immersive mode is off.
+tr: Mode immersif désactivé.
+
+id: port.press_enter
+en: Press Enter...
+tr: Appuyez sur Enter...
+
+id: port.s_resists_s
+en: %s resists %s.
+tr: %s résiste à %s.
+
+id: port.in_the_corridor_from_whence_you_came_the
+en: In the corridor from whence you came, there is a lever that will release my children. The drow keep it behind a locked door, and its key lies in the cells behind me, where they held the wretches they fed to me. Take the key, open that door and throw the lever, and I shall be grateful. I shall give you the key to my hoard, and let you have all my treasures. At my age, the wealth of life, and the immortality of one's offspring, is more important than gold or jewels and magic. My children must be free! Help me, please!
+tr: Dans le couloir d'où vous venez, il y a un levier qui libérera mes enfants. Les drows le gardent derrière une porte verrouillée, et sa clé se trouve dans les cellules derrière moi, où ils enfermaient les malheureux qu'ils me donnaient à manger. Prenez la clé, ouvrez cette porte et actionnez le levier, et je vous en serai reconnaissante. Je vous donnerai la clé de mon trésor, et je vous laisserai toutes mes richesses. À mon âge, la richesse de la vie et l'immortalité de sa descendance comptent plus que l'or, les joyaux ou la magie. Mes enfants doivent être libres ! Aidez-moi, je vous en prie !
+
+id: port.you_have_not_yet_thrown_the_lever_its_do
+en: You have not yet thrown the lever. Its door is locked, and the key lies in the cells behind me. Oh, that the fate of my loved ones should depend on the twist of a single piece of metal! Please help me, please! The drow will regret it, but you shall not, I promise you!
+tr: Vous n'avez pas encore actionné le levier. Sa porte est verrouillée, et la clé se trouve dans les cellules derrière moi. Ah, dire que le sort de ceux que j'aime dépend du mouvement d'un simple bout de métal ! Aidez-moi, je vous en prie, je vous en supplie ! Les drows le regretteront, mais pas vous, je vous le promets !
+
+id: port.welcome_again_wanderer_champion_of_quest
+en: Welcome again, wanderer, Champion of Quests, slayer of drow. You have done so many great deeds, could you not do a small favor for me? Take the key from the cells behind me, find the lever to the cage that imprisons my offspring, and free them from the tyranny of the spider-worshippers!
+tr: Bienvenue à nouveau, {sex:vagabond, champion|vagabonde, championne} des quêtes, {sex:tueur|tueuse} de drows. Vous avez accompli tant d'exploits, ne pourriez-vous pas me rendre un petit service ? Prenez la clé dans les cellules derrière moi, trouvez le levier de la cage qui emprisonne ma progéniture, et délivrez-la de la tyrannie des adorateurs de l'araignée !
+
+id: port.you_throw_yourself_aside_from_the_worst_
+en: You throw yourself aside from the worst of the dragon's fire.
+tr: Vous vous jetez de côté et évitez le plus gros du feu de la dragonne.
+
+id: port.the_dragon_s_fire_engulfs_you
+en: The dragon's fire engulfs you.
+tr: Le feu de la dragonne vous engloutit.
+
+id: port.your_protection_from_fire_takes_the_flam
+en: Your protection from fire takes the flames.
+tr: Votre protection contre le feu absorbe les flammes.
+
+id: port.s_rears_and_draws_a_deep_breath
+en: %s rears and draws a deep breath.
+tr: %s se cabre et prend une profonde inspiration.
+
+id: port.a_heavy_door_grinds_open_far_down_the_ha
+en: A heavy door grinds open far down the hall, and a deep laugh rolls through the corridor: "Little fool! That was no cage, it was my hatchery, and you have opened it. The hoard stays mine. Come, my children, our dinner has let itself in!"
+tr: Une lourde porte s'ouvre en grinçant tout au bout de la salle, et un rire grave roule dans le couloir : "{sex:Petit sot|Petite sotte} ! Ce n'était pas une cage, c'était ma couveuse, et vous l'avez ouverte. Le trésor reste à moi. Venez, mes enfants, le dîner est entré tout seul !"
+
+id: port.a_heavy_door_grinds_open_far_down_the_ha_2
+en: A heavy door grinds open far down the hall. You hear the beat of small wings.
+tr: Une lourde porte s'ouvre en grinçant tout au bout de la salle. Vous entendez battre de petites ailes.
+
+id: port.a_heavy_door_grinds_open_far_down_the_ha_3
+en: A heavy door grinds open far down the hall.
+tr: Une lourde porte s'ouvre en grinçant tout au bout de la salle.
+
+id: port.tamaramagil_s_roar_shakes_the_hall_my_ch
+en: Tamaramagil's roar shakes the hall: "MY CHILDREN! You dare lay hands on my brood? Come out, little ones, and feed!"
+tr: Le rugissement de Tamaramagil ébranle la salle : "MES ENFANTS ! Vous osez porter la main sur ma nichée ? Sortez, mes petits, et mangez !"
+
+id: port.you_use_the_jailer_s_key_to_unlock_the_d
+en: You use the jailer's key to unlock the door.
+tr: Vous déverrouillez la porte avec la clé du geôlier.
+
+id: port.tamaramagil_s_roar_shakes_the_hall_thief
+en: Tamaramagil's roar shakes the hall: "THIEF! You dare open my hoard before my very eyes? My riches are MINE! You shall burn for this!"
+tr: Le rugissement de Tamaramagil ébranle la salle : "{sex:VOLEUR|VOLEUSE} ! Vous osez ouvrir mon trésor sous mes yeux ? Mes richesses sont À MOI ! Vous brûlerez !"
+
+id: port.improvements
+en: Improvements
+tr: Améliorations
+
+id: port.the_software_renderer
+en: The software renderer
+tr: Le rendu logiciel
+
+id: port.ignores_these_settings
+en: ignores these settings.
+tr: ignore ces réglages.
+
+id: port.graphics
+en: Graphics
+tr: Graphismes
+
+id: port.language
+en: Language
+tr: Langue
+
+id: port.improvements_2
+en: Improvements...
+tr: Améliorations...
+
+id: port.graphics_2
+en: Graphics...
+tr: Graphismes...
+
+id: port.language_2
+en: Language...
+tr: Langue...
+
+id: port.return_to_dungeon
+en: Return to dungeon
+tr: Retour au donjon
+
+id: port.load_game
+en: Load Game
+tr: Charger une partie
+
+id: port.save_game
+en: Save Game
+tr: Sauvegarder la partie
+
+id: port.abort_game
+en: Abort Game
+tr: Abandonner la partie
+
+id: port.esc_menu
+en: ESC Menu\n
+tr: Menu ESC\n
+
+id: port.death_menu
+en: Death Menu\n
+tr: Menu de mort\n
+
+id: port.human
+en: Human
+tr: {sex:Humain|Humaine}
+
+id: port.half_elven
+en: Half Elven
+tr: {sex:Demi-elfe (homme)|Demi-elfe (femme)}
+
+id: port.elven
+en: Elven
+tr: {sex:Elfe (homme)|Elfe (femme)}
+
+id: port.drow
+en: Drow
+tr: {sex:Drow (homme)|Drow (femme)}
+
+id: port.dwarven
+en: Dwarven
+tr: {sex:Nain|Naine}
+
+id: port.halfling
+en: Halfling
+tr: {sex:Halfelin|Halfeline}
+
+id: port.male
+en: Male
+tr: Masculin
+
+id: port.female
+en: Female
+tr: Féminin
+
+id: port.male_s
+en: Male %s
+tr: %s
+
+id: port.female_s
+en: Female %s
+tr: %s
+
+id: port.i_am_a_s_s
+en: I am a %s %s
+tr: Je suis : %s, %s
+
+id: port.quickly_generate_a_s_character
+en: Quickly generate a %s character
+tr: Création rapide : %s
+
+id: port.return_to_main_menu
+en: Return to main menu
+tr: Retour au menu principal
+
+id: port.you_have_selected_a_s
+en: You have selected a %s
+tr: Vous avez choisi : %s
+
+id: port.click_here_to_select_a_s
+en: Click here to select a %s
+tr: Cliquez ici pour choisir : %s
+
+id: port.quickly_generate_a_s_s_character
+en: Quickly generate a %s %s character
+tr: Création rapide : %s, %s
+
+id: port.return_to_race_and_gender_screen
+en: Return to Race and Gender Screen
+tr: Retour à l'écran de race et de sexe
+
+id: port.l_d_d
+en: L%d +%d
+tr: N%d +%d
+
+id: port.return_to_character_class_screen
+en: Return to Character Class Screen
+tr: Retour à l'écran de classe du personnage
+
+id: port.thieves_can_not_have_a_lawful_good_align
+en: Thieves can not have a\nLawful Good alignment
+tr: Un voleur ne peut pas être\nd'alignement Loyal bon
+
+id: port.scroll_up
+en: Scroll up
+tr: Défiler vers le haut
+
+id: port.scroll_down
+en: Scroll down
+tr: Défiler vers le bas
+
+id: port.enter_qty
+en: Enter Qty
+tr: Quantité
+
+id: port.the_rod_of_spellbreaking_has_no_power_le
+en: The Rod of Spellbreaking has no power left. A rest will renew it.
+tr: Le sceptre brise-sort n'a plus de pouvoir. Un repos le rechargera.
+
+id: port.the_rod_of_spellbreaking_is_charged_agai
+en: The Rod of Spellbreaking is charged again.
+tr: Le sceptre brise-sort est rechargé.
+
+id: port.your_cloak_of_displacement_fools_s_the_b
+en: Your Cloak of Displacement fools %s: the blow misses.
+tr: Votre cape de déplacement trompe %s : le coup vous manque.
+
+id: port.the_attack
+en: the attack
+tr: l'attaque
+
+id: port.your_cloak_of_displacement_shimmers_agai
+en: Your Cloak of Displacement shimmers again.
+tr: Votre cape de déplacement miroite de nouveau.
+
+id: port.s_is_poisoned
+en: %s is poisoned.
+tr: Le poison agit sur %s.
+
+id: port.the_pearl_of_power_is_dull_it_glows_agai
+en: The Pearl of Power is dull. It glows again in the next level or after a rest.
+tr: La perle de pouvoir est terne. Elle luira de nouveau au prochain niveau ou après un repos.
+
+id: port.you_have_no_spent_spell_of_level_d_for_t
+en: You have no spent spell of level %d for the pearl to bring back.
+tr: Vous n'avez aucun sort de niveau %d déjà lancé que la perle puisse vous rendre.
+
+id: port.the_pearl_of_power_glows_a_spent_spell_o
+en: The Pearl of Power glows: a spent spell of level %d comes back to you.
+tr: La perle de pouvoir luit : un sort de niveau %d déjà lancé vous revient.
+
+id: port.you_are_asleep_and_cannot_act
+en: You are asleep and cannot act.
+tr: Vous dormez et ne pouvez pas agir.
+
+id: port.you_are_held_and_cannot_act
+en: You are held and cannot act.
+tr: Vous êtes {sex:immobilisé|immobilisée} et ne pouvez pas agir.
+
+id: port.s_expired
+en: %s expired.
+tr: %s : fin de l'effet.
+
+id: port.s_hostile_action_invisibility_lost
+en: %s: hostile action! Invisibility lost.
+tr: %s : action hostile ! Invisibilité perdue.
+
+id: port.s_hostile_action_weak_invisibility_4_ac_
+en: %s: hostile action! Weak invisibility (-4 AC, +4 to saves) for one minute.
+tr: %s : action hostile ! Invisibilité faible (-4 CA, +4 aux sauvegardes) pendant une minute.
+
+id: port.s_hostile_action_invisibility_lost_for_o
+en: %s: hostile action! Invisibility lost for one minute.
+tr: %s : action hostile ! Invisibilité perdue pendant une minute.
+
+id: port.s_invisible
+en: %s: invisible.
+tr: %s : invisible.
+
+id: port.an_altar_of_velsharoon
+en: an altar of Velsharoon
+tr: un autel de Velsharoon
+
+id: port.the_altar_of_velsharoon_cracks_apart_wit
+en: The altar of Velsharoon cracks apart. With a howl of rage the wards of Morik Stormhand fail!
+tr: L'autel de Velsharoon se fend en deux. Dans un hurlement de rage, les protections de Morik Stormhand s'effondrent !
+
+id: port.the_altar_of_velsharoon_cracks_apart_a_t
+en: The altar of Velsharoon cracks apart. A thin scream rises from the crypts far below.
+tr: L'autel de Velsharoon se fend en deux. Un cri ténu s'élève des cryptes, loin en contrebas.
+
+id: port.not_by_steel_alone_a_lich_binds_his_life
+en: Not by steel alone. A lich binds his life to a phylactery, and Morik was a priest of Velsharoon: his will be an altar of his dark god, hidden in some crypt near his lair. While it stands, his wards rise at his call. Break it before you face him. As for me, I am attempting a ritual consecration of this chamber. Once completed, this room will be a strongpoint that I can use to remove undead influences from this place. But the ritual is a very, very long one. If you can keep the undead at bay, I would be grateful.
+tr: Pas par le seul acier. Une liche attache sa vie à un phylactère, et Morik était prêtre de Velsharoon : le sien sera un autel de son dieu sombre, caché dans quelque crypte près de son repaire. Tant que cet autel tient debout, ses protections se lèvent à son appel. Brisez-le avant d'affronter Morik. Quant à moi, je tente de consacrer cette salle par un rituel. Une fois le rituel achevé, cette pièce sera un bastion d'où je pourrai chasser l'influence des morts-vivants de cet endroit. Mais c'est un rituel très, très long. Si vous pouviez tenir les morts-vivants à distance, je vous en serais reconnaissant.
+
+id: port.so_you_found_my_altar_and_broke_it_you_m
+en: So you found my altar and broke it, you meddling worm. No matter. I shall raise another from your bones.
+tr: Ainsi, tu as trouvé mon autel et tu l'as brisé, misérable ver qui te mêles de tout. Peu importe. J'en dresserai un autre avec tes os.
+
+id: port.the_air_here_is_a_bit_stale_and_musty_th
+en: The air here is a bit stale and musty. The floor is covered in dust that reveals the tracks of many different creatures that have passed here. One set of tracks, made by bare bone, leads again and again to the east crypts.
+tr: L'air est un peu vicié et sent le moisi. La poussière qui couvre le sol révèle les traces de nombreuses créatures passées par ici. Une série d'empreintes, laissées par des os nus, mène encore et encore aux cryptes de l'est.
+
+id: port.s_gets_up_again
+en: %s gets up again.
+tr: %s se relève.
+
+id: port.levitating
+en: levitating
+tr: lévitation
+
+id: port.hidden
+en: hidden
+tr: dans l'ombre
+
+id: port.weak_invisibility
+en: weak invisibility
+tr: invisibilité faible
+
+id: port.unseen
+en: unseen
+tr: cible non vue
+
+id: port.bless
+en: Bless
+tr: Bénédiction
+
+id: port.protection_from_evil
+en: Protection From Evil
+tr: Protection contre le mal
+
+id: port.protection_from_good
+en: Protection From Good
+tr: Protection contre le bien
+
+id: port.slow
+en: Slow
+tr: Lenteur
+
+id: port.you_are_protected_by_stoneskin_spell
+en: You are protected by StoneSkin Spell.
+tr: Le sort Peau de pierre vous protège.
+
+id: port.s_protected_by_stoneskin_spell
+en: %s protected by StoneSkin Spell.
+tr: Le sort Peau de pierre protège %s.
+
+id: port.strength_spell
+en: Strength spell
+tr: sort Force
+
+id: port.rat
+en: rat
+tr: rat
+
+id: port.s_falls_but_it_is_not_dead
+en: %s falls, but it is not dead.
+tr: %s s'effondre, mais la créature n'est pas morte.
+
+id: port.you_hit_s_for_d_damage
+en: You hit %s for %d damage.
+tr: Vous touchez %s : %d dégâts.
+
+id: port.level
+en: level
+tr: niveau
+
+id: port.resistance
+en: resistance
+tr: résistance
+
+id: port.you_are_protected_by_invulnerability
+en: You are protected by Invulnerability.
+tr: L'Invulnérabilité vous protège.
+
+id: port.s_hit_you_for_d_damage
+en: %s hit You for %d damage.
+tr: %s vous touche : %d dégâts.
+
+id: port.you_took_d_damage
+en: You took %d damage.
+tr: Vous subissez %d dégâts.
+
+id: port.you_pick_up_d_gold
+en: You pick up %d gold.
+tr: Vous ramassez %d pièces d'or.
+
+id: port.you_pick_up_s
+en: You pick up %s.
+tr: Vous ramassez : %s.
+
+id: port.you_cannot_carry_s
+en: You cannot carry %s.
+tr: Vous ne pouvez pas porter : %s.
+
+id: port.drow_2
+en: drow
+tr: drow
+
+id: port.he_s_in_his_bath_chamber_just_beyond_tha
+en: He's in his bath chamber, just beyond that door. And the key to that door stays with me.
+tr: Il est dans sa salle de bains, juste derrière cette porte. Et la clé de cette porte, c'est moi qui la garde.
+
+id: port.s_tries_to_speak_but_nothing_happens
+en: %s tries to speak, but nothing happens.
+tr: %s essaie de parler, mais aucun son ne sort.
+
+id: port.some_magic_seems_to_hold_s_completely_pa
+en: Some magic seems to hold %s completely paralyzed. Perhaps it can be dispelled.
+tr: Une magie semble maintenir %s en paralysie totale. Peut-être peut-on la dissiper.
+
+id: port.some_magic_seems_to_hold_s_completely_pa_2
+en: Some magic seems to hold %s completely paralyzed. Perhaps your Rod of Spellbreaking can dispel it.
+tr: Une magie semble maintenir %s en paralysie totale. Votre sceptre brise-sort peut peut-être la dissiper.
+
+id: port.i_have_a_new_scroll_of_this_circle_mirro
+en: I have a new scroll of this circle: Mirror Image.
+tr: J'ai un nouveau parchemin de ce cercle : Image miroir.
+
+id: port.the_mirror_image_please
+en: The Mirror Image, please.
+tr: L'Image miroir, s'il vous plaît.
+
+id: port.i_also_have_a_scroll_of_the_minor_globe_
+en: I also have a scroll of the Minor Globe of Invulnerability.
+tr: J'ai aussi un parchemin du Globe mineur d'invulnérabilité.
+
+id: port.the_minor_globe_of_invulnerability_pleas
+en: The Minor Globe of Invulnerability, please.
+tr: Le Globe mineur d'invulnérabilité, s'il vous plaît.
+
+id: port.show_me_the_others
+en: Show me the others.
+tr: Montrez-moi les autres.
+
+id: port.rary_s_mnemonic_enhancer_expired
+en: Rary's Mnemonic Enhancer expired.
+tr: Aide-mémoire de Rary : fin de l'effet.
+
+id: port.armor
+en: Armor
+tr: Armure
+
+id: port.blindness
+en: Blindness
+tr: Cécité
+
+id: port.deafness
+en: Deafness
+tr: Surdité
+
+id: port.confusion
+en: Confusion
+tr: Confusion
+
+id: port.detect_magic
+en: Detect Magic
+tr: Détection de la magie
+
+id: port.feather_fall
+en: Feather Fall
+tr: Feuille morte
+
+id: port.fear
+en: Fear
+tr: Terreur
+
+id: port.protection_from_fire
+en: Protection From Fire
+tr: Protection contre le feu
+
+id: port.resist_fire
+en: Resist Fire
+tr: Résistance au feu
+
+id: port.flying
+en: Flying
+tr: Vol
+
+id: port.free_action
+en: Free Action
+tr: Liberté d'action
+
+id: port.haste
+en: Haste
+tr: Rapidité
+
+id: port.hold_person
+en: Hold Person
+tr: Immobilisation de personne
+
+id: port.infravision
+en: Infravision
+tr: Infravision
+
+id: port.improved_invisibility
+en: Improved Invisibility
+tr: Invisibilité majeure
+
+id: port.invisibility
+en: Invisibility
+tr: Invisibilité
+
+id: port.invulnerability
+en: Invulnerability
+tr: Invulnérabilité
+
+id: port.jump
+en: Jump
+tr: Saut
+
+id: port.levitate
+en: Levitate
+tr: Lévitation
+
+id: port.rary_s_mnemonic_enhancer
+en: Rary's Mnemonic Enhancer
+tr: Aide-mémoire de Rary
+
+id: port.regeneration
+en: Regeneration
+tr: Régénération
+
+id: port.shield
+en: Shield
+tr: Bouclier
+
+id: port.sleep
+en: Sleep
+tr: Sommeil
+
+id: port.spider_climb
+en: Spider Climb
+tr: Pattes d'araignée
+
+id: port.stoneskin
+en: Stoneskin
+tr: Peau de pierre
+
+id: port.strength
+en: Strength
+tr: Force
+
+id: port.magical_vestment
+en: Magical Vestment
+tr: Vêtement magique
+
+id: port.blinded
+en: Blinded
+tr: Cécité
+
+id: port.a_mirror_image_takes_the_attack_images_l
+en: A mirror image takes the attack. Images left: %d.
+tr: Une image miroir encaisse l'attaque. Images restantes : %d.
+
+id: port.you_hit_a_mirror_image_of_s_images_left_
+en: You hit a mirror image of %s. Images left: %d.
+tr: Vous touchez une image miroir de %s. Images restantes : %d.
+
+id: port.magic_resistance
+en: magic resistance
+tr: résistance à la magie
+
+id: port.penalty
+en: penalty
+tr: malus
+
+id: port.s_d_missiles_s
+en: %s, %d missiles:%s
+tr: %s, %d projectiles :%s
+
+id: port.a_trap
+en: a trap
+tr: un piège
+
+id: port.s_cast_s_on_you_d_of_d_missiles_hit_d_da
+en: %s cast %s on you: %d of %d missiles hit, %d damage.
+tr: %s vous lance %s : %d projectiles sur %d touchent, %d dégâts.
+
+id: port.s_cast_s_on_you_d_missiles_d_damage
+en: %s cast %s on you: %d missiles, %d damage.
+tr: %s vous lance %s : %d projectiles, %d dégâts.
+
+id: port.you_cast_s_on_s_d_of_d_missiles_hit_d_da
+en: You cast %s on %s: %d of %d missiles hit, %d damage.
+tr: Vous lancez %s sur %s : %d projectiles sur %d touchent, %d dégâts.
+
+id: port.you_cast_s_on_s_d_missiles_d_damage
+en: You cast %s on %s: %d missiles, %d damage.
+tr: Vous lancez %s sur %s : %d projectiles, %d dégâts.
+
+id: port.s_d_missiles_s_total_d
+en: %s, %d missiles:%s Total %d.
+tr: %s, %d projectiles :%s Total %d.
+
+id: port.spell_2
+en: spell
+tr: sort
+
+id: port.you_miss_s_with_s
+en: You miss %s with %s.
+tr: Vous manquez %s avec %s.
+
+id: port.s_misses_you_with_s
+en: %s misses you with %s.
+tr: %s vous manque avec %s.
+
+id: port.undead
+en: undead
+tr: mort-vivant
+
+id: port.save_for_half
+en: save for half
+tr: sauvegarde : moitié
+
+id: port.you_cast_s_on_s_for_d_damage
+en: You cast %s on %s for %d damage.
+tr: Vous lancez %s sur %s : %d dégâts.
+
+id: port.s_cast_cause_serious_wounds_on_you_for_d
+en: %s cast Cause Serious Wounds on you for %d damage.
+tr: %s vous lance Blessures graves : %d dégâts.
+
+id: port.a_trap_hit_you_with_s_for_d_damage
+en: A trap hit you with %s for %d damage.
+tr: Un piège vous touche avec %s : %d dégâts.
+
+id: port.s_cast_s_on_you_for_d_damage
+en: %s cast %s on you for %d damage.
+tr: %s vous lance %s : %d dégâts.
+
+id: port.you
+en: You
+tr: Vous
+
+id: port.you_were
+en: You were
+tr: Vous avez été
+
+id: port.was
+en: was
+tr: a été
+
+id: port.you_are
+en: You are
+tr: Vous êtes
+
+id: port.is
+en: is
+tr: est
+
+id: port.you_have
+en: You have
+tr: Vous avez
+
+id: port.has
+en: has
+tr: a
+
+id: port.s_stops_s
+en: %s stops %s.
+tr: %s arrête %s.
+
+id: port.s_no_effect
+en: %s: no effect.
+tr: %s : aucun effet.
+
+id: port.s_s_d_aid_hit_points_for_d_minutes
+en: %s %s %d aid hit points for %d minutes.
+tr: %s %s %d points de vie d'Aide pendant %d minutes.
+
+id: port.d_aid_hit_points_cast_on_s_by_s_for_d_mi
+en: %d aid hit points cast on %s by %s for %d minutes.
+tr: Aide de %d points de vie : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_d_armor_hit_points
+en: %s %s %d armor hit points.
+tr: %s %s %d points de vie d'Armure.
+
+id: port.d_armor_hit_points_cast_on_s_by_s
+en: %d armor hit points cast on %s by %s.
+tr: Armure de %d points de vie : cible %s, lanceur %s.
+
+id: port.s_s_blessed_for_d_minutes
+en: %s %s blessed for %d minutes.
+tr: %s %s {sex:béni|bénie} pendant %d minutes.
+
+id: port.bless_cast_on_s_by_s_for_d_minutes
+en: Bless cast on %s by %s for %d minutes.
+tr: Bénédiction : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_chill_touch_for_d_minutes
+en: %s %s chill touch for %d minutes.
+tr: %s %s l'effet Contact glacial pendant %d minutes.
+
+id: port.s_s_struck_unconscious_by_s
+en: %s %s struck unconscious by %s.
+tr: %s %s {sex:assommé|assommée} (par : %s).
+
+id: port.s_s_blinded_by_s
+en: %s %s blinded by %s.
+tr: %s %s {sex:aveuglé|aveuglée} (par : %s).
+
+id: port.s_s_stunned_by_s
+en: %s %s stunned by %s.
+tr: %s %s {sex:étourdi|étourdie} (par : %s).
+
+id: port.confusion_cast_on_s_by_s_for_d_minutes
+en: Confusion cast on %s by %s for %d minutes.
+tr: Confusion : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_blinded_by_s_indefinitely
+en: %s %s blinded by %s indefinitely.
+tr: %s %s {sex:aveuglé|aveuglée} (par : %s) sans limite de temps.
+
+id: port.s_s_blinded_by_s_for_d_minutes
+en: %s %s blinded by %s for %d minutes.
+tr: %s %s {sex:aveuglé|aveuglée} (par : %s) pendant %d minutes.
+
+id: port.cure_light_wounds_cast_on_s_by_s
+en: Cure light wounds cast on %s by %s.
+tr: Soins des blessures légères : cible %s, lanceur %s.
+
+id: port.cure_serious_wounds_cast_on_s_by_s
+en: Cure serious wounds cast on %s by %s.
+tr: Soins des blessures graves : cible %s, lanceur %s.
+
+id: port.s_can_detect_magic_for_d_minutes
+en: %s can detect magic for %d minutes.
+tr: %s : Détection de la magie pendant %d minutes.
+
+id: port.dispel_magic_cast_on_s_by_s_ends_s
+en: Dispel Magic cast on %s by %s ends: %s.
+tr: Dissipation de la magie : cible %s, lanceur %s. Effets terminés : %s.
+
+id: port.dispel_magic_cast_on_s_by_s_no_effect_to
+en: Dispel Magic cast on %s by %s: no effect to end.
+tr: Dissipation de la magie : cible %s, lanceur %s. Aucun effet à dissiper.
+
+id: port.fear_cast_on_s_by_s
+en: Fear cast on %s by %s.
+tr: Terreur : cible %s, lanceur %s.
+
+id: port.s_s_scared
+en: %s %s Scared.
+tr: %s %s {sex:effrayé|effrayée}.
+
+id: port.scare_cast_on_s_by_s
+en: Scare cast on %s by %s.
+tr: Effroi : cible %s, lanceur %s.
+
+id: port.s_was_not_affected_by_abjure
+en: %s was not affected by abjure.
+tr: %s : Abjuration sans effet.
+
+id: port.s_s_rary_s_mnemonic_enhancer_for_1_day
+en: %s %s Rary's Mnemonic Enhancer for 1 day.
+tr: %s %s l'Aide-mémoire de Rary pendant 1 jour.
+
+id: port.rary_s_mnemonic_enhancer_cast_on_s_by_s_
+en: Rary's Mnemonic Enhancer cast on %s by %s for 1 day.
+tr: Aide-mémoire de Rary : cible %s, lanceur %s, 1 jour.
+
+id: port.which_additional_spell_levels_would_you_
+en: Which additional spell levels\nwould you like to cast?
+tr: Quels niveaux de sorts en plus\nvoulez-vous pouvoir lancer ?
+
+id: port.three_1st
+en: Three 1st
+tr: Trois de niveau 1
+
+id: port.one_1st_and_one_2nd
+en: One 1st and one 2nd
+tr: Un de niveau 1 et un de niveau 2
+
+id: port.one_3rd
+en: One 3rd
+tr: Un de niveau 3
+
+id: port.s_s_feather_fall_for_d_minutes
+en: %s %s feather fall for %d minutes.
+tr: %s %s l'effet Feuille morte pendant %d minutes.
+
+id: port.feather_fall_cast_on_s_by_s_for_d_minute
+en: Feather fall cast on %s by %s for %d minutes.
+tr: Feuille morte : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_fire_tolerance_for_d_minutes
+en: %s %s fire tolerance for %d minutes.
+tr: %s %s une tolérance au feu pendant %d minutes.
+
+id: port.flame_walk_cast_on_s_by_s_for_d_minutes
+en: Flame Walk cast on %s by %s for %d minutes.
+tr: Marche dans les flammes : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_flying
+en: %s %s Flying.
+tr: %s %s le pouvoir de voler.
+
+id: port.flying_cast_on_s_by_s
+en: Flying cast on %s by %s.
+tr: Vol : cible %s, lanceur %s.
+
+id: port.s_s_free_action_for_d_minutes
+en: %s %s Free Action for %d minutes.
+tr: %s %s l'effet Liberté d'action pendant %d minutes.
+
+id: port.free_action_cast_on_s_by_s_for_d_minutes
+en: Free Action cast on %s by %s for %d minutes.
+tr: Liberté d'action : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_haste_for_d_minutes
+en: %s %s Haste for %d minutes.
+tr: %s %s l'effet Rapidité pendant %d minutes.
+
+id: port.haste_cast_on_s_by_s_for_d_minutes
+en: Haste cast on %s by %s for %d minutes.
+tr: Rapidité : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_held_for_d_seconds
+en: %s %s held for %d seconds.
+tr: %s %s {sex:immobilisé|immobilisée} pendant %d secondes.
+
+id: port.hold_person_cast_on_s_by_s_for_d_seconds
+en: Hold Person cast on %s by %s for %d seconds.
+tr: Immobilisation de personne : cible %s, lanceur %s, %d secondes.
+
+id: port.s_s_held_for_d_minutes
+en: %s %s held for %d minutes.
+tr: %s %s {sex:immobilisé|immobilisée} pendant %d minutes.
+
+id: port.hold_person_cast_on_s_by_s_for_d_minutes
+en: Hold Person cast on %s by %s for %d minutes.
+tr: Immobilisation de personne : cible %s, lanceur %s, %d minutes.
+
+id: port.hold_undead_cast_on_s_by_s_for_d_minutes
+en: Hold Undead cast on %s by %s for %d minutes.
+tr: Immobilisation de mort-vivant : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_invisible_for_d_minutes
+en: %s %s invisible for %d minutes.
+tr: %s %s invisible pendant %d minutes.
+
+id: port.improved_invisibility_cast_on_s_by_s_for
+en: Improved Invisibility cast on %s by %s for %d minutes.
+tr: Invisibilité majeure : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_infravision_for_d_hours
+en: %s %s Infravision for %d hours.
+tr: %s %s l'Infravision pendant %d heures.
+
+id: port.infravision_cast_on_s_by_s_for_d_hours
+en: Infravision cast on %s by %s for %d hours.
+tr: Infravision : cible %s, lanceur %s, %d heures.
+
+id: port.s_s_invisible
+en: %s %s invisible.
+tr: %s %s invisible.
+
+id: port.invisibility_cast_on_s_by_s
+en: Invisibility cast on %s by %s.
+tr: Invisibilité : cible %s, lanceur %s.
+
+id: port.s_may_leap_for_some_time
+en: %s may leap for some time.
+tr: %s : Saut pendant un certain temps.
+
+id: port.jump_cast_on_s_by_s
+en: Jump cast on %s by %s.
+tr: Saut : cible %s, lanceur %s.
+
+id: port.s_can_levitate_for_d_minutes
+en: %s can levitate for %d minutes.
+tr: %s : Lévitation pendant %d minutes.
+
+id: port.levitate_cast_on_s_by_s_for_d_minutes
+en: Levitate cast on %s by %s for %d minutes.
+tr: Lévitation : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_magical_vestment_for_d_minutes
+en: %s %s Magical Vestment for %d minutes.
+tr: %s %s un Vêtement magique pendant %d minutes.
+
+id: port.magical_vestment_cast_on_s_by_s_for_d_mi
+en: Magical Vestment cast on %s by %s for %d minutes.
+tr: Vêtement magique : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_prayer_for_d_minutes
+en: %s %s Prayer for %d minutes.
+tr: %s %s l'effet Prière pendant %d minutes.
+
+id: port.prayer_cast_on_s_by_s_for_d_minutes
+en: Prayer cast on %s by %s for %d minutes.
+tr: Prière : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_protection_from_evil_for_d_minutes
+en: %s %s Protection From Evil for %d minutes.
+tr: %s %s une Protection contre le mal pendant %d minutes.
+
+id: port.protection_from_evil_cast_on_s_by_s_for_
+en: Protection From Evil cast on %s by %s for %d minutes.
+tr: Protection contre le mal : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_protection_from_good_for_d_minutes
+en: %s %s Protection From Good for %d minutes.
+tr: %s %s une Protection contre le bien pendant %d minutes.
+
+id: port.protection_from_good_cast_on_s_by_s_for_
+en: Protection From Good cast on %s by %s for %d minutes.
+tr: Protection contre le bien : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_d_hit_points_of_fire_immunity
+en: %s %s %d hit points of Fire Immunity.
+tr: %s %s %d points de vie d'immunité au feu.
+
+id: port.d_hit_points_of_protection_from_fire_cas
+en: %d hit points of Protection From Fire cast on %s by %s.
+tr: %d points de vie de Protection contre le feu : cible %s, lanceur %s.
+
+id: port.s_s_no_longer_deaf
+en: %s %s no longer deaf.
+tr: %s %s {sex:guéri|guérie} de la surdité.
+
+id: port.s_s_no_longer_blind
+en: %s %s no longer blind.
+tr: %s %s {sex:guéri|guérie} de la cécité.
+
+id: port.cure_blindness_or_deafness_cast_on_s_by_
+en: Cure Blindness or Deafness cast on %s by %s.
+tr: Guérison de la cécité ou de la surdité : cible %s, lanceur %s.
+
+id: port.s_s_fire_resistance_for_d_minutes
+en: %s %s Fire Resistance for %d minutes.
+tr: %s %s une Résistance au feu pendant %d minutes.
+
+id: port.resist_fire_cast_on_s_by_s_for_d_minutes
+en: Resist Fire cast on %s by %s for %d minutes.
+tr: Résistance au feu : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_shielded_for_d_minutes
+en: %s %s Shielded for %d minutes.
+tr: %s %s sous la protection de Bouclier pendant %d minutes.
+
+id: port.shield_cast_on_s_by_s_for_d_minutes
+en: Shield cast on %s by %s for %d minutes.
+tr: Bouclier : cible %s, lanceur %s, %d minutes.
+
+id: port.s_will_be_sleeping_for_d_minutes
+en: %s will be Sleeping for %d minutes.
+tr: %s : Sommeil pendant %d minutes.
+
+id: port.sleep_cast_on_s_by_s_for_d_minutes
+en: Sleep cast on %s by %s for %d minutes.
+tr: Sommeil : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_slowed_for_d_minutes
+en: %s %s Slowed for %d minutes.
+tr: %s %s {sex:ralenti|ralentie} pendant %d minutes.
+
+id: port.slow_cast_on_s_by_s_for_d_minutes
+en: Slow cast on %s by %s for %d minutes.
+tr: Lenteur : cible %s, lanceur %s, %d minutes.
+
+id: port.s_may_spider_climb_for_d_minutes
+en: %s may Spider Climb for %d minutes.
+tr: %s : Pattes d'araignée pendant %d minutes.
+
+id: port.spider_climb_cast_on_s_by_s_for_d_minute
+en: Spider Climb cast on %s by %s for %d minutes.
+tr: Pattes d'araignée : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_stone_skin_for_d_attacks
+en: %s %s Stone Skin for %d attacks.
+tr: %s %s une Peau de pierre pendant %d attaques.
+
+id: port.stone_skin_cast_on_s_by_s_for_d_attacks
+en: Stone Skin cast on %s by %s for %d attacks.
+tr: Peau de pierre : cible %s, lanceur %s, %d attaques.
+
+id: port.s_s_strength_for_d_hours
+en: %s %s Strength for %d hours.
+tr: %s %s l'effet Force pendant %d heures.
+
+id: port.strength_cast_on_s_by_s_for_d_hours
+en: Strength cast on %s by %s for %d hours.
+tr: Force : cible %s, lanceur %s, %d heures.
+
+id: port.s_can_find_traps_for_d_minutes
+en: %s can Find Traps for %d minutes.
+tr: %s : Détection des pièges pendant %d minutes.
+
+id: port.find_traps_cast_on_s_by_s_for_d_minutes
+en: Find Traps cast on %s by %s for %d minutes.
+tr: Détection des pièges : cible %s, lanceur %s, %d minutes.
+
+id: port.s_s_d_mirror_images_for_d_minutes
+en: %s %s %d mirror images for %d minutes.
+tr: %s %s %d images miroir pendant %d minutes.
+
+id: port.s_s_a_minor_globe_of_invulnerability_for
+en: %s %s a Minor Globe of Invulnerability for %d minutes.
+tr: %s %s un Globe mineur d'invulnérabilité pendant %d minutes.
+
+id: port.s_s_a_spiritual_hammer_for_d_minutes
+en: %s %s a Spiritual Hammer for %d minutes.
+tr: %s %s un Marteau spirituel pendant %d minutes.
+
+id: port.you_resist_s
+en: You resist %s.
+tr: Vous résistez à %s.
+
+id: port.s_is_not_in_this_version
+en: %s is not in this version.
+tr: %s n'existe pas dans cette version.
+
+id: port.you_are_not_a_spell_caster
+en: You are not a spell caster.
+tr: Vous ne savez pas lancer de sorts.
+
+id: port.you_are_not_a_mage
+en: You are not a Mage.
+tr: Vous n'êtes pas mage.
+
+id: port.you_are_not_a_cleric
+en: You are not a Cleric.
+tr: Vous n'êtes pas clerc.
+
+id: port.spell_is_of_too_high_a_level
+en: Spell is of too high a level.
+tr: Le niveau de ce sort est trop élevé.
+
+id: port.out_of_spell_points_for_this_spell_level
+en: Out of spell points for this spell level.
+tr: Plus de points de sort pour ce niveau de sort.
+
+id: port.you_cannot_cast_a_spell_while_wearing_s
+en: You cannot cast a spell while wearing %s.
+tr: Vous ne pouvez pas lancer de sort en portant ceci : %s.
+
+id: port.you_cannot_cast_a_spell_while_climbing
+en: You cannot cast a spell while climbing.
+tr: Vous ne pouvez pas lancer de sort en grimpant.
+
+id: port.casting_time_d_minutes
+en: Casting time: %d minutes ...
+tr: Temps d'incantation : %d minutes ...
+
+id: port.casting_time_d_seconds
+en: Casting time: %d seconds ...
+tr: Temps d'incantation : %d secondes ...
+
+id: port.casting_time_1_second
+en: Casting time: 1 second ...
+tr: Temps d'incantation : 1 seconde ...
+
+id: port.s_for_d_minutes
+en: %s for %d minutes.
+tr: %s pendant %d minutes.
+
+id: port.s_for_d_seconds
+en: %s for %d seconds.
+tr: %s pendant %d secondes.
+
+id: port.your_spell_was_interrupted
+en: Your spell was interrupted!
+tr: Votre sort a été interrompu !
+
+id: port.your_spell_was_aborted
+en: Your spell was aborted.
+tr: Votre sort a été annulé.
+
+id: port.casts_s
+en: casts %s.
+tr: lance %s.
+
+id: port.the_hands_of_s_glow_with_cold
+en: The hands of %s glow with cold.
+tr: Les mains de %s luisent d'un éclat glacial.
+
+id: port.no_spells
+en: No spells
+tr: Aucun sort
+
+id: port.slots_m_d_d_d_d_d_d_c_d_d_d_d_d_d
+en: Slots M %d/%d %d/%d %d/%d C %d/%d %d/%d %d/%d
+tr: Empl. M %d/%d %d/%d %d/%d C %d/%d %d/%d %d/%d
+
+id: port.you_found_a_trigger
+en: You found a trigger!
+tr: Vous avez trouvé un déclencheur !
+
+id: port.you_found_a_trigger_would_you_like_to_di
+en: You found a trigger!\nWould you like to disable it?
+tr: Vous avez trouvé un déclencheur !\nVoulez-vous le désamorcer ?
+
+id: port.yes
+en: Yes
+tr: Oui
+
+id: port.no
+en: No
+tr: Non
+
+id: port.you_found_a_magical_trap
+en: You found a magical trap!
+tr: Vous avez trouvé un piège magique !
+
+id: port.you_found_a_magical_trap_would_you_like_
+en: You found a magical trap!\nWould you like to disable it?
+tr: Vous avez trouvé un piège magique !\nVoulez-vous le désamorcer ?
+
+id: port.you_found_a_trap_would_you_like_to_disab
+en: You found a trap!\nWould you like to disable it?
+tr: Vous avez trouvé un piège !\nVoulez-vous le désamorcer ?
+
+id: port.you_found_a_trap
+en: You found a trap!
+tr: Vous avez trouvé un piège !
+
+id: port.you_found_a_trap_but_you_cannot_disable_
+en: You found a trap, but you cannot disable it.
+tr: Piège trouvé, mais impossible à désamorcer.
+
+id: port.you_found_a_trigger_but_you_cannot_disab
+en: You found a trigger, but you cannot disable it.
+tr: Déclencheur trouvé, impossible à désamorcer.
+
+id: port.you_find_no_traps_here
+en: You find no traps here.
+tr: Vous ne trouvez aucun piège ici.
+
+id: port.you_cannot_perform_this_action_while_wea
+en: You cannot perform this action while wearing %s.
+tr: Vous ne pouvez pas faire cela en portant ceci : %s.
+
+id: port.you_cannot_climb_while_armed
+en: You cannot climb while armed.
+tr: Vous ne pouvez pas escalader l'arme à la main.
+
+id: port.hide_in_shadows
+en: Hide In Shadows
+tr: Discrétion
+
+id: port.move_silently
+en: Move Silently
+tr: Silence
+
+id: port.open_locks
+en: Open Locks
+tr: Crochetage
+
+id: port.find_remove_traps
+en: Find/Remove Traps
+tr: Tr. pièges
+
+id: port.climb_walls
+en: Climb Walls
+tr: Escalade
+
+id: port.you_must_spend_all_points
+en: You must spend all points
+tr: Vous devez dépenser tous les points
+
+id: port.you_have_some_thief_skill_points_availab
+en: You have some thief skill\npoints available.\nSpend them Now?
+tr: Vous avez des points de talents\nde voleur disponibles.\nLes dépenser maintenant ?
+
+id: port.you_come_upon_a_lone_mind_flayer_reading
+en: You come upon a lone mind flayer reading a scroll. Upon seeing you he hides the scroll and attacks.
+tr: Vous tombez sur un flagelleur mental solitaire qui lit un parchemin. En vous voyant, il cache le parchemin et attaque.
+
+id: port.passage_in_and_out_of_undermountain_cost
+en: Passage in and out of\nUndermountain costs one gold.\nYou will need 2 gold\npieces to venture into\nthe dungeon and return to\nWaterdeep
+tr: Le passage vers Montprofond\ncoûte une pièce d'or, à l'aller\ncomme au retour. Il vous faudra\n2 pièces d'or pour descendre\ndans le donjon et revenir\nà Eauprofonde
+
+id: port.if_you_enter_the_well_now_you_will_not_h
+en: If you enter the well\nnow you will not have\nenough gold for passage\nback to Waterdeep.\nProceed anyway?
+tr: Si vous entrez dans le puits\nmaintenant, vous n'aurez pas\nassez d'or pour revenir\nà Eauprofonde.\nContinuer quand même ?
+
+id: port.it_costs_1_gold_piece_to_ascend_back_to_
+en: It costs 1 gold piece\nto ascend back to Waterdeep.\nYou do not have any gold.\nYou will need to search\nthe dungeon for gold
+tr: Il en coûte 1 pièce d'or\npour remonter à Eauprofonde.\nVous n'avez pas d'or.\nIl vous faudra en chercher\ndans le donjon
+
+id: port.you_killed_s
+en: You killed %s.
+tr: Vous avez tué %s.
+
+id: port.you_killed_s_no_experience
+en: You killed %s: no experience.
+tr: Vous avez tué %s : aucune expérience.
+
+id: port.you_killed_s_d_exp
+en: You killed %s: %d Exp.
+tr: Vous avez tué %s : %d Exp.
+
+id: port.s_killed_s_no_experience
+en: %s killed %s: no experience.
+tr: %s a tué %s : aucune expérience.
+
+id: port.s_died_no_experience
+en: %s died: no experience.
+tr: Mort de %s : aucune expérience.
+
+id: port.experience
+en: Experience
+tr: Expérience
+
+id: port.s_level_d_d_the_highest_level
+en: %s, level %d: %d (the highest level)
+tr: %s, niveau %d : %d (le niveau maximum)
+
+id: port.s_level_d_d_of_d
+en: %s, level %d: %d of %d
+tr: %s, niveau %d : %d sur %d
+
+id: port.each_class_gets_one_half_of_each_award
+en: Each class gets one half of each award.
+tr: Chaque classe reçoit la moitié de chaque gain.
+
+id: port.roll_d20_d_natural_20_hit
+en: Roll d20 %d: natural 20, hit.
+tr: Jet d20 %d : 20 naturel, touché.
+
+id: port.roll_d20_d_natural_20_hit_stoneskin_take
+en: Roll d20 %d: natural 20, hit, Stoneskin takes it.
+tr: Jet d20 %d : 20 naturel, touché, Peau de pierre l'absorbe.
+
+id: port.roll_d20_d_critical_hit
+en: Roll d20 %d: critical hit.
+tr: Jet d20 %d : coup critique.
+
+id: port.roll_d20_d_fumble
+en: Roll d20 %d: fumble.
+tr: Jet d20 %d : maladresse.
+
+id: port.roll_d20_d_s_d_vs_d_hit
+en: Roll d20 %d%s = %d vs %d: hit.
+tr: Jet d20 %d%s = %d contre %d : touché.
+
+id: port.roll_d20_d_s_d_vs_d_hit_stoneskin_takes_
+en: Roll d20 %d%s = %d vs %d: hit, Stoneskin takes it.
+tr: Jet d20 %d%s = %d contre %d : touché, Peau de pierre l'absorbe.
+
+id: port.roll_d20_d_s_d_vs_d_miss
+en: Roll d20 %d%s = %d vs %d: miss.
+tr: Jet d20 %d%s = %d contre %d : manqué.
+
+id: port.save_d20_d_s_d_vs_d_made
+en: Save d20 %d%s = %d vs %d: made.
+tr: Sauvegarde d20 %d%s = %d contre %d : réussie.
+
+id: port.save_d20_d_s_d_vs_d_failed
+en: Save d20 %d%s = %d vs %d: failed.
+tr: Sauvegarde d20 %d%s = %d contre %d : ratée.
+
+id: port.save_d20_d_vs_d_made
+en: Save d20 %d vs %d: made.
+tr: Sauvegarde d20 %d contre %d : réussie.
+
+id: port.save_d20_d_vs_d_failed
+en: Save d20 %d vs %d: failed.
+tr: Sauvegarde d20 %d contre %d : ratée.
+
+id: port.damage_s_d
+en: Damage%s = %d.
+tr: Dégâts%s = %d.
+
+id: port.press_f3_to_return_to_cockpit_mode
+en: Press F3 to return to Cockpit mode
+tr: Appuyez sur F3 pour revenir au mode avec interface
+
+id: port.super_s
+en: SUPER %s
+tr: SUPER %s
+
+id: port.extra_life
+en: Extra life!
+tr: Vie supplémentaire !
+
+id: port.exit_path_illuminated
+en: Exit path illuminated!
+tr: Le chemin de la sortie est éclairé !
+
+id: port.stereo_parameters_reset
+en: Stereo parameters reset
+tr: Paramètres stéréo réinitialisés
+
+id: port.high_res
+en: High Res
+tr: Haute rés.
+
+id: port.low_v_res
+en: Low V.Res
+tr: Basse rés. V
+
+id: port.low_h_res
+en: Low H.Res
+tr: Basse rés. H
+
+id: port.low_res
+en: Low Res
+tr: Basse rés.
+
+id: port.right_eye_left_eye
+en: Right Eye -- Left Eye
+tr: Oeil droit -- Oeil gauche
+
+id: port.left_eye_right_eye
+en: Left Eye -- Right Eye
+tr: Oeil gauche -- Oeil droit
+
+id: port.head_tracking_sensitivy_d
+en: Head tracking sensitivy = %d
+tr: Sensibilité du suivi de la tête = %d
+
+id: port.stereoscopic_balance_1f
+en: Stereoscopic balance = %.1f
+tr: Balance stéréoscopique = %.1f
+
+id: port.stereo_separation_1f
+en: Stereo separation = %.1f
+tr: Séparation stéréo = %.1f
+
+id: port.debug_spew_on
+en: Debug Spew: ON
+tr: Messages de débogage : activés
+
+id: port.debug_spew_off
+en: Debug Spew: OFF
+tr: Messages de débogage : désactivés
+
+id: port.continue
+en: Continue
+tr: Continuer
+
+id: port.don_t_save
+en: Don't Save
+tr: Ne pas sauvegarder
+
+id: port.save
+en: Save
+tr: Sauvegarder
+
+id: port.error
+en: ERROR
+tr: ERREUR
+
+id: port.connectivity_errors_detected_in_mine_see
+en: Connectivity errors detected in\nmine.  See monochrome screen for\ndetails, and contact Matt or Mike.
+tr: Erreurs de connexité détectées dans\nla mine. Voir l'écran monochrome pour\nles détails, et contacter Matt ou Mike.
+
+id: port.cancel_save
+en: Cancel Save
+tr: Annuler la sauvegarde
+
+id: port.insert_cd
+en: Insert CD
+tr: Insérez le CD
+
+id: port.retry
+en: Retry
+tr: Réessayer
+
+id: port.exit
+en: Exit
+tr: Quitter
+
+id: port.please_put_the_descent_cd_in_your_cd_rom
+en: Please put the\nDescent CD\nin your CD-ROM drive!\n
+tr: Veuillez mettre\nle CD de Descent\ndans votre lecteur de CD-ROM !\n
+
+id: port.evaluation_copy
+en: EVALUATION COPY
+tr: COPIE D'ÉVALUATION
+
+id: port.this_special_evaluation_copy_of_descent_
+en: This special evaluation copy\nof DESCENT has been issued to:\n\n%s\n\n\n    NOT FOR DISTRIBUTION
+tr: Cette copie d'évaluation spéciale\nde DESCENT a été remise à :\n\n%s\n\n\n    DISTRIBUTION INTERDITE
+
+id: port.hot_key_1
+en: Hot key 1
+tr: Raccourci 1
+
+id: port.hot_key_2
+en: Hot key 2
+tr: Raccourci 2
+
+id: port.hot_key_3
+en: Hot key 3
+tr: Raccourci 3
+
+id: port.hot_key_4
+en: Hot key 4
+tr: Raccourci 4
+
+id: port.hot_key_5
+en: Hot key 5
+tr: Raccourci 5
+
+id: port.hot_key_6
+en: Hot key 6
+tr: Raccourci 6
+
+id: port.hot_key_7
+en: Hot key 7
+tr: Raccourci 7
+
+id: port.hot_key_8
+en: Hot key 8
+tr: Raccourci 8
+
+id: port.hot_key_9
+en: Hot key 9
+tr: Raccourci 9
+
+id: port.hot_key_10
+en: Hot key 10
+tr: Raccourci 10
+
+id: port.prev_hot_key
+en: Prev. hot key
+tr: Raccourci préc.
+
+id: port.next_hot_key
+en: Next hot key
+tr: Raccourci suiv.
+
+id: port.climb_wall
+en: Climb Wall
+tr: Escalader
+
+id: port.crouch
+en: Crouch
+tr: S'accroupir
+
+id: port.press_a_button_or_move_a_stick
+en: Press a button or move a stick
+tr: Appuyez sur un bouton ou bougez un stick
+
+id: port.customize_hot_keys
+en: Customize Hot Keys
+tr: Personnaliser les raccourcis
+
+id: port.customize_gamepad
+en: Customize Gamepad
+tr: Personnaliser la manette
+
+id: port.reset_to_defaults
+en: Reset to defaults
+tr: Réglages par défaut
+
+id: port.hot_keys
+en: Hot Keys
+tr: Raccourcis
+
+id: port.reset_all_keys_to_the_defaults
+en: Reset all keys\nto the defaults?
+tr: Rétablir toutes les touches\npar défaut ?
+
+id: port.a_gamepad_is_connected
+en: A gamepad is connected.
+tr: Une manette est connectée.
+
+id: port.no_gamepad_found
+en: No gamepad found.
+tr: Aucune manette trouvée.
+
+id: port.customize_buttons_and_sticks
+en: Customize Buttons and Sticks
+tr: Personnaliser les boutons et les sticks
+
+id: port.dead_zone
+en: Dead zone
+tr: Zone morte
+
+id: port.turn_and_look_speed
+en: Turn and look speed
+tr: Vitesse de rotation et de la vue
+
+id: port.invert_look
+en: Invert look
+tr: Inverser la vue
+
+id: port.reset_gamepad_to_defaults
+en: Reset gamepad to defaults
+tr: Réglages par défaut de la manette
+
+id: port.gamepad
+en: Gamepad
+tr: Manette
+
+id: port.error_in_mission_file
+en: Error in Mission file
+tr: Erreur dans le fichier de mission
+
+id: port.ship_auto_leveling
+en: Ship auto-leveling
+tr: Redressement automatique
+
+id: port.can_t_playback_net_game_with_this_versio
+en: can't playback net game\nwith this version of code\n
+tr: impossible de relire une partie en réseau\navec cette version du programme\n
+
+id: port.you_fell_d_feet
+en: You fell %d feet!
+tr: Vous avez fait une chute de %d pieds !
+
+id: port.choose_another
+en: Choose another
+tr: En choisir un autre
+
+id: port.invalid_player_file
+en: Invalid player file
+tr: Fichier de joueur non valide
+
+id: port.no_saved_games_were_found
+en: No saved games were found!
+tr: Aucune sauvegarde trouvée !
+
+id: port.can_t_save_in_a_multiplayer_game
+en: Can't save in a multiplayer game!
+tr: Impossible de sauvegarder dans une partie multijoueur !
+
+id: port.can_t_restore_in_a_multiplayer_game
+en: Can't restore in a multiplayer game!
+tr: Impossible de charger dans une partie multijoueur !
+
+id: port.restore_game
+en: Restore Game?
+tr: Charger la partie ?
+
+id: port.error_unable_to_load_mission_s
+en: Error!\nUnable to load mission\n'%s'\n
+tr: Erreur !\nImpossible de charger la mission\n'%s'\n
+
+id: port.strong_magic_prevents_you_from_unlocking
+en: Strong magic prevents you from unlocking this door.
+tr: Une magie puissante vous empêche de déverrouiller cette porte.
+
+id: port.off
+en: Off
+tr: Désactivé
+
+id: port.on
+en: On
+tr: Activé
+
+id: port.software
+en: Software
+tr: Logiciel
+
+id: port.gpu
+en: GPU
+tr: GPU
+
+id: port.subtle
+en: Subtle
+tr: Léger
+
+id: port.vga
+en: VGA
+tr: VGA
+
+id: port.improved_physics
+en: Improved physics
+tr: Physique améliorée
+
+id: port.improved_jump_controls
+en: Improved jump controls
+tr: Contrôle du saut amélioré
+
+id: port.improved_ai
+en: Improved AI
+tr: IA améliorée
+
+id: port.caster_ai
+en: Caster AI
+tr: IA des lanceurs de sorts
+
+id: port.improved_3d_body
+en: Improved 3D body
+tr: Corps 3D amélioré
+
+id: port.target_hint
+en: Target hint
+tr: Indication de la cible
+
+id: port.streaming_safe_music
+en: Streaming safe music
+tr: Musique libre pour le streaming
+
+id: port.miss_sound
+en: Miss sound
+tr: Son des coups manqués
+
+id: port.rulebook_items
+en: Rulebook items
+tr: Objets selon les règles
+
+id: port.maximum_hp_on_level_up
+en: Maximum HP on level up
+tr: PV maximum au gain de niveau
+
+id: port.invisibility_rules
+en: Invisibility rules
+tr: Règles d'invisibilité
+
+id: port.verbose_combat_log
+en: Verbose combat log
+tr: Journal de combat détaillé
+
+id: port.restored_and_new_content
+en: Restored and new content
+tr: Contenu restauré et nouveau
+
+id: port.the_dragon_tamaramagil
+en: The dragon Tamaramagil
+tr: La dragonne Tamaramagil
+
+id: port.new_gear
+en: New gear
+tr: Nouvel équipement
+
+id: port.the_phylactery_of_the_lich
+en: The phylactery of the lich
+tr: Le phylactère de la liche
+
+id: port.single_class_mage_and_thief_gear
+en: Single class mage and thief gear
+tr: Équipement de mage ou voleur pur
+
+id: port.hidden_curses
+en: Hidden curses
+tr: Malédictions cachées
+
+id: port.the_body_of_asborn
+en: The body of Asborn
+tr: Le corps d'Asborn
+
+id: port.traps_in_scenery
+en: Traps in scenery
+tr: Pièges dans le décor
+
+id: port.renderer
+en: Renderer
+tr: Moteur de rendu
+
+id: port.animation_interpolation
+en: Animation interpolation
+tr: Interpolation des animations
+
+id: port.4_3_screen
+en: 4:3 screen
+tr: Écran 4:3
+
+id: port.improved_lighting
+en: Improved lighting
+tr: Éclairage amélioré
+
+id: port.improved_occlusion
+en: Improved occlusion
+tr: Occlusion améliorée
+
+id: port.internal_resolution
+en: Internal resolution
+tr: Résolution interne
+
+id: port.upscaled_textures
+en: Upscaled textures
+tr: Textures en HD
+
+id: port.upscaled_movies
+en: Upscaled movies
+tr: Films en HD
+
+id: port.improved_models
+en: Improved models
+tr: Modèles améliorés
+
+id: port.anisotropic_filtering
+en: Anisotropic filtering
+tr: Filtrage anisotrope
+
+id: port.ambient_occlusion
+en: Ambient occlusion
+tr: Occlusion ambiante
+
+id: port.shader
+en: Shader
+tr: Shader
+
+id: port.improved_infravision
+en: Improved infravision
+tr: Infravision améliorée
+
+id: port.a_new_release_of_ascent_dtu_is_available
+en: A new release of ASCENT-DTU is available: %s (installed: %s).
+tr: Une nouvelle version d'ASCENT-DTU est disponible : %s (installée : %s).
+
+id: port.development_build
+en: (development build)
+tr: (version de développement)
+
+id: port.version_s
+en: Version %s
+tr: Version %s
+
+id: port.check_for_updates_at_start_once_a_day
+en: Check for updates at start (once a day)
+tr: Chercher les mises à jour au démarrage (1x/jour)
+
+id: port.play
+en: &Play
+tr: &Jouer
+
+id: port.check_for_updates
+en: Check for &updates
+tr: &Chercher des mises à jour
+
+id: port.close
+en: &Close
+tr: &Fermer
+
+id: port.update
+en: &Update...
+tr: &Mettre à jour...
+
+id: port.the_settings_cannot_be_written_to_s
+en: The settings cannot be written to %s.
+tr: Impossible d'écrire les réglages dans %s.
+
+id: port.cannot_start_s
+en: Cannot start %s.
+tr: Impossible de lancer %s.
+
+id: port.downloading
+en: Downloading
+tr: Téléchargement
+
+id: port.play_2
+en: Play
+tr: Jouer
+
+id: port.release_page
+en: Release page
+tr: Page de la version
+
+id: port.do_not_check_again
+en: Do not check again
+tr: Ne plus vérifier
+
+id: port.to_update_run_ascent_dtu_update_in_a_ter
+en: To update, run "ascent-dtu --update" in a terminal, or download the Linux release from the release page, unpack it and run "./setup.sh --update".
+tr: Pour mettre à jour, lancez "ascent-dtu --update" dans un terminal, ou téléchargez la version Linux depuis la page de la version, décompressez-la et lancez "./setup.sh --update".
+
+id: port.the_check_for_updates_at_start_is_on
+en: The check for updates at start is on.
+tr: Recherche des mises à jour au démarrage activée.
+
+id: port.the_check_for_updates_at_start_is_off
+en: The check for updates at start is off.
+tr: Recherche de mises à jour désactivée.
+
+id: port.installed
+en: Installed:
+tr: Installée :
+
+id: port.this_is_the_newest_release
+en: This is the newest release.
+tr: C'est la version la plus récente.
+
+id: port.new_release
+en: New release:
+tr: Nouvelle version :
+
+id: port.the_address_s_is_not_valid
+en: The address %s is not valid.
+tr: L'adresse %s n'est pas valide.
+
+id: port.the_server_answered_lu_for_s
+en: The server answered %lu for %s.
+tr: Le serveur a répondu %lu pour %s.
+
+id: port.cannot_write_the_download_of_s_disk_full
+en: Cannot write the download of %s (disk full?).
+tr: Impossible d'enregistrer %s (disque plein ?).
+
+id: port.downloading_s_lld_of_lld_mb
+en: Downloading %s: %lld of %lld MB
+tr: Téléchargement de %s : %lld sur %lld Mo
+
+id: port.cannot_download_s_error_lu_check_the_int
+en: Cannot download %s (error %lu). Check the Internet connection.
+tr: Impossible de télécharger %s (erreur %lu). Vérifiez la connexion Internet.
+
+id: port.files_of_the_1_3_patch
+en: Files of the 1.3 patch
+tr: Fichiers du patch 1.3
+
+id: port.upscaled_interface_pictures
+en: Upscaled interface pictures
+tr: Images de l'interface en HD
+
+id: port.spanish_text_and_pictures
+en: Spanish text and pictures
+tr: Textes et images en espagnol
+
+id: port.german_text_and_pictures
+en: German text and pictures
+tr: Textes et images en allemand
+
+id: port.french_text_and_pictures
+en: French text and pictures
+tr: Textes et images en français
+
+id: port.italian_text_and_pictures
+en: Italian text and pictures
+tr: Textes et images en italien
+
+id: port.replacement_music
+en: Replacement music
+tr: Musique de remplacement
+
+id: port.improved_character_and_monster_models
+en: Improved character and monster models
+tr: Modèles améliorés de personnages et monstres
+
+id: port.port_sounds
+en: Port sounds
+tr: Sons du portage
+
+id: port.no_content_server_is_set_base_url_in_con
+en: No content server is set (base_url in content.ini).
+tr: Aucun serveur de contenu n'est défini (base_url dans content.ini).
+
+id: port.the_server_has_no_pack_s
+en: The server has no pack %s.
+tr: Le serveur n'a pas de pack %s.
+
+id: port.cannot_write_s
+en: Cannot write %s.
+tr: Impossible d'écrire %s.
+
+id: port.cannot_download_s
+en: Cannot download %s.
+tr: Impossible de télécharger %s.
+
+id: port.the_download_of_s_is_damaged_sha_256_s_s
+en: The download of %s is damaged: SHA-256 %s, size %lld; expected %s, size %lld.
+tr: Le téléchargement de %s est endommagé : SHA-256 %s, taille %lld ; attendu : %s, taille %lld.
+
+id: port.the_pack_s_is_not_installed
+en: The pack %s is not installed.
+tr: Le pack %s n'est pas installé.
+
+id: port.removing_s
+en: Removing %s
+tr: Suppression de %s
+
+id: port.removed_s
+en: Removed %s
+tr: Supprimé : %s
+
+id: port.installing
+en: Installing
+tr: Installation
+
+id: port.checking_s_d_of_d_files
+en: Checking %s: %d of %d files
+tr: Vérification de %s : %d fichiers sur %d
+
+id: port.the_pack_s_has_d_damaged_or_missing_file
+en: The pack %s has %d damaged or missing files of %d.
+tr: Le pack %s a %d fichiers endommagés ou manquants sur %d.
+
+id: port.cannot_make_the_folder_s
+en: Cannot make the folder %s.
+tr: Impossible de créer le dossier %s.
+
+id: port.the_pack_s_is_not_a_zip_archive
+en: The pack %s is not a ZIP archive.
+tr: Le pack %s n'est pas une archive ZIP.
+
+id: port.the_pack_s_has_no_file_list
+en: The pack %s has no file list.
+tr: Le pack %s n'a pas de liste de fichiers.
+
+id: port.cannot_extract_s_of_the_pack_s_disk_full
+en: Cannot extract %s of the pack %s (disk full?).
+tr: Impossible d'extraire %s du pack %s (disque plein ?).
+
+id: port.cannot_make_s_disk_full
+en: Cannot make %s (disk full?).
+tr: Impossible de créer %s (disque plein ?).
+
+id: port.installing_s_d_links
+en: Installing %s: %d links
+tr: Installation de %s : %d liens
+
+id: port.the_files_of_s_do_not_match_the_file_lis
+en: The files of %s do not match the file list of the pack.
+tr: Les fichiers de %s ne correspondent pas à la liste de fichiers du pack.
+
+id: port.installed_s
+en: Installed %s
+tr: Installé : %s
+
+id: port.the_setup_program
+en: the setup program
+tr: le programme d'installation
+
+id: port.no_address_of_the_releases_releases_url_
+en: No address of the releases (releases_url in content.ini).
+tr: Aucune adresse des versions (releases_url dans content.ini).
+
+id: port.there_is_no_newer_release
+en: There is no newer release.
+tr: Il n'y a pas de version plus récente.
+
+id: port.no_folder_for_temporary_files
+en: No folder for temporary files.
+tr: Aucun dossier pour les fichiers temporaires.
+
+id: port.downloading_ascent_dtu_s
+en: Downloading ASCENT-DTU %s
+tr: Téléchargement d'ASCENT-DTU %s
+
+id: port.the_setup_program_of_ascent_dtu_s_runs
+en: The setup program of ASCENT-DTU %s runs.
+tr: Le programme d'installation d'ASCENT-DTU %s est lancé.
+
+id: port.program_ascent_dtu_s_checking_for_a_new_
+en: Program: ASCENT-DTU %s. Checking for a new release...
+tr: Programme : ASCENT-DTU %s. Recherche d'une nouvelle version...
+
+id: port.program_ascent_dtu_s_the_releases_cannot
+en: Program: ASCENT-DTU %s. The releases cannot be checked now.
+tr: Programme : ASCENT-DTU %s. Impossible de vérifier les versions pour le moment.
+
+id: port.program_ascent_dtu_s_a_new_release_is_av
+en: Program: ASCENT-DTU %s. A new release is available: %s (%.10s).
+tr: Programme : ASCENT-DTU %s. Une nouvelle version est disponible : %s (%.10s).
+
+id: port.program_ascent_dtu_s_the_newest_release
+en: Program: ASCENT-DTU %s, the newest release.
+tr: Programme : ASCENT-DTU %s, la version la plus récente.
+
+id: port.could_not_update_s_s
+en: Could not update: %s (%s).
+tr: Mise à jour impossible : %s (%s).
+
+id: port.the_program_is_updated_after_the_packs_c
+en: The program is updated after the packs: click Update all again.
+tr: Le programme est mis à jour après les packs : cliquez de nouveau sur Tout mettre à jour.
+
+id: port.updated_s
+en: Updated: %s.
+tr: Mis à jour : %s.
+
+id: port.everything_is_up_to_date
+en: Everything is up to date.
+tr: Tout est à jour.
+
+id: port.not_installed
+en: Not installed
+tr: Non installé
+
+id: port.damaged
+en: Damaged
+tr: Endommagé
+
+id: port.update_available
+en: Update available
+tr: Mise à jour disponible
+
+id: port.installed_checked
+en: Installed, checked
+tr: Installé, vérifié
+
+id: port.installed_2
+en: Installed
+tr: Installé
+
+id: port.the_pack_is_damaged_and_the_server_canno
+en: The pack is damaged, and the server cannot be reached to repair it.
+tr: Le pack est endommagé, et le serveur est injoignable pour le réparer.
+
+id: port.download_and_install_ascent_dtu_s_now_s_
+en: Download and install ASCENT-DTU %s (now %s)?\n\nThe setup program of the release is checked (SHA-256) and then updates this installation in place. Your settings, saves, game files and downloaded packs stay.\n\nSave and close the game first: the setup program closes ASCENT-DTU and this window.
+tr: Télécharger et installer ASCENT-DTU %s (actuellement %s) ?\n\nLe programme d'installation de la version est vérifié (SHA-256), puis il met à jour cette installation sur place. Vos réglages, sauvegardes, fichiers de jeu et packs téléchargés sont conservés.\n\nSauvegardez et fermez d'abord le jeu : le programme d'installation ferme ASCENT-DTU et cette fenêtre.
+
+id: port.ascent_dtu_content
+en: ASCENT-DTU Content
+tr: Contenu d'ASCENT-DTU
+
+id: port.remove_s
+en: Remove %s?
+tr: Supprimer %s ?
+
+id: port.asking_the_servers_for_the_packs_and_the
+en: Asking the servers for the packs and the releases...
+tr: Interrogation des serveurs sur les packs et les versions...
+
+id: port.working
+en: Working...
+tr: En cours...
+
+id: port.pack
+en: Pack
+tr: Pack
+
+id: port.available
+en: Available
+tr: Disponible
+
+id: port.download
+en: Download
+tr: Téléchargement
+
+id: port.status
+en: Status
+tr: État
+
+id: port.install
+en: &Install
+tr: &Installer
+
+id: port.remove
+en: &Remove
+tr: &Supprimer
+
+id: port.check_re_pair
+en: Check / re&pair
+tr: &Vérifier / réparer
+
+id: port.re_fresh
+en: Re&fresh
+tr: &Actualiser
+
+id: port.close_2
+en: Close
+tr: Fermer
+
+id: port.update_all
+en: Update &all
+tr: &Tout mettre à jour
+
+id: port.update_program
+en: &Update program
+tr: Mettre à jour le &programme
+
+id: port.the_server_cannot_be_reached_s_the_insta
+en: The server cannot be reached: %s The installed packs can still be checked and removed.
+tr: Le serveur est injoignable : %s Les packs installés peuvent toujours être vérifiés et supprimés.
+
+id: port.the_operation_failed
+en: The operation failed.
+tr: L'opération a échoué.
+
+id: port.s_all_files_are_good
+en: %s: all files are good.
+tr: %s : tous les fichiers sont bons.
+
+id: port.select_a_pack_to_update_or_click_update_
+en: Select a pack to update, or click Update all.
+tr: Choisissez un pack à mettre à jour, ou cliquez sur Tout mettre à jour.
+
+id: port.done
+en: Done.
+tr: Terminé.
+
+id: port.a_download_or_an_installation_is_running
+en: A download or an installation is running. Stop it and close?
+tr: Un téléchargement ou une installation est en cours. L'arrêter et fermer ?
+
+id: port.there_is_no_release_s_with_a_setup_progr
+en: There is no release %s with a setup program for Windows.
+tr: Il n'y a pas de version %s avec un programme d'installation pour Windows.
+
+id: port.there_is_no_pack_s
+en: There is no pack %s.
+tr: Il n'y a pas de pack %s.
+
+id: port.the_address_of_the_releases_is_not_https
+en: The address of the releases is not https: %s
+tr: L'adresse des versions n'est pas en https : %s
+
+id: port.the_list_of_the_releases_cannot_be_read_
+en: The list of the releases cannot be read (%s).
+tr: Impossible de lire la liste des versions (%s).
+
+id: port.out_of_memory
+en: Out of memory.
+tr: Mémoire insuffisante.
+
+id: port.the_list_of_the_releases_is_not_valid
+en: The list of the releases is not valid.
+tr: La liste des versions n'est pas valide.
+
+id: port.no_release
+en: No release.
+tr: Aucune version.
+
+id: port.the_release_s_has_no_sha_256_for_s_it_ca
+en: The release %s has no SHA-256 for %s: it cannot be checked, so it is not installed.
+tr: La version %s n'a pas de SHA-256 pour %s : impossible de vérifier le fichier, il n'est donc pas installé.
+
+id: port.the_address_of_s_is_not_https
+en: The address of %s is not https.
+tr: L'adresse de %s n'est pas en https.
+
+id: port.the_download_of_s_is_damaged_or_not_the_
+en: The download of %s is damaged or not the file of the release (size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.
+tr: Le téléchargement de %s est endommagé ou n'est pas le fichier de la version (taille %lld, SHA-256 %s ; la version indique la taille %lld, SHA-256 %s) : il a été supprimé et n'a pas été lancé.
+
+id: port.the_file_s_changed_after_the_check_it_wa
+en: The file %s changed after the check: it was deleted and not run.
+tr: Le fichier %s a changé après la vérification : il a été supprimé et n'a pas été lancé.
+
+id: tbl.fix.frost_brand
+en: Frost Brand
+tr: Lame de givre
+gender: f
+plural: Lames de givre
+
+id: tbl.fix.cloak_of_displacement
+en: Cloak of Displacement
+tr: Cape de déplacement
+gender: f
+plural: Capes de déplacement
+
+id: tbl.fix.sash_of_the_magi
+en: Sash of the Magi
+tr: Écharpe des mages
+gender: f
+plural: Écharpes des mages
+
+id: tbl.fix.dagger_of_venom_2
+en: Dagger of Venom +2
+tr: Dague venimeuse +2
+gender: f
+plural: Dagues venimeuses +2
+
+id: tbl.fix.assassin_s_dagger_3
+en: Assassin's Dagger +3
+tr: Dague d'assassin +3
+gender: f
+plural: Dagues d'assassin +3
+
+id: tbl.fix.mirror_shield
+en: Mirror Shield
+tr: Bouclier miroir
+gender: m
+plural: Boucliers miroir
+
+id: tbl.fix.boots_of_free_action
+en: Boots of Free Action
+tr: Bottes d'action libre
+gender: f
+plural: Bottes d'action libre
+
+id: tbl.fix.gloves_of_the_archer
+en: Gloves of the Archer
+tr: Gants d'archer
+gender: m
+plural: Gants d'archer
+
+id: tbl.fix.cloak_of_fire_resistance
+en: Cloak of Fire Resistance
+tr: Cape ignifuge
+gender: f
+plural: Capes ignifuges
+
+id: tbl.fix.belt_of_dwarvenkind
+en: Belt of Dwarvenkind
+tr: Ceinture des nains
+gender: f
+plural: Ceintures des nains
+
+id: tbl.fix.ring_of_regeneration
+en: Ring of Regeneration
+tr: Anneau régénérateur
+gender: m
+plural: Anneaux régénérateurs
+
+id: tbl.fix.plate_mail_of_fire_resistance
+en: Plate Mail of Fire Resistance
+tr: Armure ignifuge
+gender: f
+plural: Armures ignifuges
+
+id: tbl.fix.bloodstone
+en: Bloodstone
+tr: Jaspe sanguin
+gender: m
+plural: Jaspes sanguins
+
+id: tbl.fix.pearl
+en: Pearl
+tr: Perle
+gender: f
+plural: Perles
+
+id: tbl.fix.star_sapphire
+en: Star Sapphire
+tr: Saphir étoilé
+gender: m
+plural: Saphirs étoilés
+
+id: tbl.fix.wand_of_sleep
+en: Wand of Sleep
+tr: Baguette de sommeil
+gender: f
+plural: Baguettes de sommeil
+
+id: tbl.fix.wand_of_slow
+en: Wand of Slow
+tr: Baguette de lenteur
+gender: f
+plural: Baguettes de lenteur
+
+id: tbl.fix.wand_of_hold_undead
+en: Wand of Hold Undead
+tr: Baguette anti-morts
+gender: f
+plural: Baguettes anti-morts
+
+id: tbl.fix.rod_of_minute_meteors
+en: Rod of Minute Meteors
+tr: Sceptre de météores
+gender: m
+plural: Sceptres de météores
+
+id: tbl.fix.rod_of_dispel_magic
+en: Rod of Dispel Magic
+tr: Sceptre de dissipation
+gender: m
+plural: Sceptres de dissipation
+
+id: tbl.fix.rod_of_spellbreaking
+en: Rod of Spellbreaking
+tr: Sceptre brise-sort
+gender: m
+plural: Sceptres brise-sort
+
+id: tbl.fix.cloak_of_lathander
+en: Cloak of Lathander
+tr: Cape de Lathander
+gender: f
+plural: Capes de Lathander
+
+id: tbl.fix.cloak_of_invisibility
+en: Cloak of Invisibility
+tr: Cape d'invisibilité
+gender: f
+plural: Capes d'invisibilité
+
+id: tbl.fix.ring_of_wizardry
+en: Ring of Wizardry
+tr: Anneau de sorcellerie
+gender: m
+plural: Anneaux de sorcellerie
+
+id: tbl.fix.potion_of_invisibility
+en: Potion of Invisibility
+tr: Potion d'invisibilité
+gender: f
+plural: Potions d'invisibilité
+
+id: tbl.fix.ring_of_armoring
+en: Ring of Armoring
+tr: Anneau d'armure
+gender: m
+plural: Anneaux d'armure
+
+id: tbl.fix.black_gem_key
+en: Black Gem Key
+tr: Clé à gemme noire
+gender: f
+plural: Clés à gemme noire
+
+id: tbl.fix.club_1
+en: Club +1
+tr: Gourdin +1
+gender: m
+plural: Gourdins +1
+
+id: tbl.fix.thief_scroll
+en: Thief Scroll
+tr: Parchemin de voleur
+gender: m
+plural: Parchemins de voleur
+
+id: tbl.fix.produce_fire
+en: Produce Fire
+tr: Création de feu
+gender: f
+plural: Créations de feu
+
+id: tbl.fix.cure_blindness_or_deafness
+en: Cure Blindness or Deafness
+tr: Guérison cécité/surdité
+gender: f
+plural: Guérisons cécité/surdité
+
+id: tbl.fix.find_traps
+en: Find Traps
+tr: Détection des pièges
+gender: f
+plural: Détections des pièges
+
+id: tbl.fix.dwarven_scimitar
+en: Dwarven Scimitar
+tr: Cimeterre nain
+gender: m
+plural: Cimeterres nains
+
+id: tbl.fix.drowslayer
+en: Drowslayer
+tr: Tueuse de drows
+gender: f
+plural: Tueuses de drows
+
+id: tbl.fix.longsword_3
+en: Longsword +3
+tr: Épée longue +3
+gender: f
+plural: Épées longues +3
+
+id: tbl.fix.gauntlets_of_dexterity
+en: Gauntlets of Dexterity
+tr: Gantelets de dextérité
+gender: m
+plural: Gantelets de dextérité
+
+id: tbl.fix.cloak_of_lathandar
+en: Cloak of Lathandar
+tr: Cape de Lathander
+gender: f
+plural: Capes de Lathander
+
+id: port.d_d
+en: %d.%d
+tr: %d,%d
+
+id: tbl.fix.jailer_s_key
+en: Jailer's Key
+tr: Clé du geôlier
+gender: f
+plural: Clés du geôlier
+
+id: tbl.fix.key_to_xabash_s_chamber
+en: Key to Xabash's Chamber
+tr: Clé de la salle de Xabash
+gender: f
+plural: Clés de la salle de Xabash
+
+id: tbl.fix.spell_mirror_image
+en: Mirror Image
+tr: Image miroir
+gender: f
+plural: Images miroir
+
+id: tbl.fix.spell_minor_globe_of_invulnerability
+en: Minor Globe of Invulnerability
+tr: Globe mineur d'invulnérabilité
+gender: m
+plural: Globes mineurs d'invulnérabilité
+
+id: tbl.fix.spell_spiritual_hammer
+en: Spiritual Hammer
+tr: Marteau spirituel
+gender: m
+plural: Marteaux spirituels
+
+id: tbl.fix.spell_flame_strike
+en: Flame Strike
+tr: Colonne de flammes
+gender: f
+plural: Colonnes de flammes
+
+id: tbl.fix.spell_mind_blast
+en: Mind Blast
+tr: Décharge mentale
+gender: f
+plural: Décharges mentales
+
+id: tbl.fix.spell_protection_from_good
+en: Protection From Good
+tr: Protection contre le bien
+gender: f
+plural: Protections contre le bien
+
+id: tbl.fix.dressing_altar_of_velsharoon
+en: an altar of Velsharoon
+tr: un autel de Velsharoon
+gender: m
+plural: autels de Velsharoon
+
+id: tbl.fix.venom_arrows
+en: Venom Arrows
+tr: Flèches empoisonnées
+gender: f
+plural: Flèches empoisonnées
+
+id: tbl.fix.boots_of_elvenkind
+en: Boots of Elvenkind
+tr: Bottes des elfes
+gender: f
+plural: Bottes des elfes
+
+id: tbl.fix.bracers_of_archery
+en: Bracers of Archery
+tr: Brassards d'archer
+gender: m
+plural: Brassards d'archer
+
+id: tbl.fix.pearl_of_power_i
+en: Pearl of Power I
+tr: Perle de pouvoir I
+gender: f
+plural: Perles de pouvoir I
+
+id: tbl.fix.pearl_of_power_ii
+en: Pearl of Power II
+tr: Perle de pouvoir II
+gender: f
+plural: Perles de pouvoir II
+
+id: tbl.fix.pearl_of_power_iii
+en: Pearl of Power III
+tr: Perle de pouvoir III
+gender: f
+plural: Perles de pouvoir III
+
+id: tbl.fix.arrows_3
+en: Arrows +3
+tr: Flèches +3
+gender: f
+plural: Flèches +3
+
+id: tbl.fix.fire_arrows
+en: Fire Arrows
+tr: Flèches de feu
+gender: f
+plural: Flèches de feu
+
+id: tbl.fix.acid_arrows
+en: Acid Arrows
+tr: Flèches d'acide
+gender: f
+plural: Flèches d'acide
+
+id: tbl.fix.dispelling_arrows
+en: Dispelling Arrows
+tr: Flèches de dissipation
+gender: f
+plural: Flèches de dissipation
+
+id: tbl.fix.short_bow_of_lightning_3
+en: Short Bow of Lightning +3
+tr: Arc court de foudre +3
+gender: m
+plural: Arcs courts de foudre +3
+

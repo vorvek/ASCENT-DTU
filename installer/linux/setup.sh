@@ -21,7 +21,8 @@ NL='
 '
 SETUP_VERSION=1
 RECORD_NAME=install-record.txt
-PACK_ORDER="lang_es textures ui movies music models"
+LANG_CODES="es de fr it"		# the languages besides English: the packs lang_<code>
+PACK_ORDER="lang_es lang_de lang_fr lang_it textures ui movies music models"
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 
@@ -48,10 +49,15 @@ Options (each one answers a question of the setup):
                      (default: ~/.local/share/ASCENT-DTU/game, or
                      /opt/ascent-dtu when run as root)
   --source PATH      the game disc: a folder, an image or a .zip archive
-  --lang en|es       the language of the game (es needs the Spanish pack)
+  --lang CODE        the language of the game: en, es (Spanish), de (German),
+                     fr (French) or it (Italian); the setup installs the
+                     text pack of the language (download)
   --textures yes|no  the upscaled textures and interface (download)
   --movies yes|no    the upscaled movies (download)
-  --spanish yes|no   the Spanish text pack (download; yes with --lang es)
+  --spanish yes|no   the text pack of a language that is not the language of
+  --german yes|no    the game (download); the player can change the language
+  --french yes|no    in the game
+  --italian yes|no
   --music yes|no     the replacement music for "Streaming safe music" (download)
   --models yes|no    the improved character and monster models (download)
   --yes              no questions: take the default of each answer not given
@@ -191,7 +197,10 @@ OPT_SOURCE=
 OPT_LANG=
 OPT_TEXTURES=
 OPT_MOVIES=
-OPT_SPANISH=
+OPT_ES=
+OPT_DE=
+OPT_FR=
+OPT_IT=
 OPT_MUSIC=
 OPT_MODELS=
 OPT_YES=no
@@ -217,7 +226,10 @@ while [ $# -gt 0 ]; do
 		--lang) need_arg "$1" $#; OPT_LANG=$2; shift 2 ;;
 		--textures) need_arg "$1" $#; OPT_TEXTURES=$(yesno "$2") || die "--textures takes yes or no."; shift 2 ;;
 		--movies) need_arg "$1" $#; OPT_MOVIES=$(yesno "$2") || die "--movies takes yes or no."; shift 2 ;;
-		--spanish) need_arg "$1" $#; OPT_SPANISH=$(yesno "$2") || die "--spanish takes yes or no."; shift 2 ;;
+		--spanish) need_arg "$1" $#; OPT_ES=$(yesno "$2") || die "--spanish takes yes or no."; shift 2 ;;
+		--german) need_arg "$1" $#; OPT_DE=$(yesno "$2") || die "--german takes yes or no."; shift 2 ;;
+		--french) need_arg "$1" $#; OPT_FR=$(yesno "$2") || die "--french takes yes or no."; shift 2 ;;
+		--italian) need_arg "$1" $#; OPT_IT=$(yesno "$2") || die "--italian takes yes or no."; shift 2 ;;
 		--music) need_arg "$1" $#; OPT_MUSIC=$(yesno "$2") || die "--music takes yes or no."; shift 2 ;;
 		--models) need_arg "$1" $#; OPT_MODELS=$(yesno "$2") || die "--models takes yes or no."; shift 2 ;;
 		--url) need_arg "$1" $#; OPT_URL=$2; shift 2 ;;
@@ -231,8 +243,8 @@ while [ $# -gt 0 ]; do
 	esac
 done
 case $OPT_LANG in
-	''|en|es) ;;
-	*) die "--lang takes en or es." ;;
+	''|en|es|de|fr|it) ;;
+	*) die "--lang takes en, es, de, fr or it." ;;
 esac
 
 [ -n "${HOME:-}" ] || die "HOME is not set."
@@ -594,10 +606,31 @@ pack_size() {
 	if pack_info "$1"; then echo "$P_SIZE"; else echo 0; fi
 }
 
+# lang_name CODE: the English name of a language
+lang_name() {
+	case $1 in
+		es) echo Spanish ;;
+		de) echo German ;;
+		fr) echo French ;;
+		it) echo Italian ;;
+		*) echo English ;;
+	esac
+}
+
+# lang_opt CODE: the answer of the option of a language (yes, no or empty)
+lang_opt() {
+	case $1 in
+		es) echo "$OPT_ES" ;;
+		de) echo "$OPT_DE" ;;
+		fr) echo "$OPT_FR" ;;
+		it) echo "$OPT_IT" ;;
+	esac
+}
+
 GAME_LANG=en
 WANT_TEX=no
 WANT_MOV=no
-WANT_ES=no
+WANT_LANGS=			# the codes of the text packs
 WANT_MUS=no
 WANT_MOD=no
 if [ "$OPT_UPDATE" = no ]; then
@@ -605,27 +638,29 @@ if [ "$OPT_UPDATE" = no ]; then
 	say ""
 	case ${LC_ALL:-${LANG:-}} in
 		es*) lang_default=es ;;
+		de*) lang_default=de ;;
+		fr*) lang_default=fr ;;
+		it*) lang_default=it ;;
 		*) lang_default=en ;;
 	esac
 	while :; do
-		ask "Language of the game: en (English) or es (Spanish)" "${OPT_LANG:-$lang_default}"
+		ask "Language of the game: en (English), es (Spanish), de (German), fr (French) or it (Italian)" "${OPT_LANG:-$lang_default}"
 		case $ANSWER in
-			en|es) GAME_LANG=$ANSWER; break ;;
+			en|es|de|fr|it) GAME_LANG=$ANSWER; break ;;
 		esac
-		[ "$OPT_YES" = no ] || die "The language is en or es."
-		say "Please answer en or es."
+		[ "$OPT_YES" = no ] || die "The language is en, es, de, fr or it."
+		say "Please answer en, es, de, fr or it."
 	done
 
 	# The packs
 	WANT_TEX=no
 	WANT_MOV=no
-	WANT_ES=no
+	WANT_LANGS=
 	WANT_MUS=no
 	WANT_MOD=no
 	if [ "$HAVE_MANIFEST" = yes ]; then
 		tex_size=$(($(pack_size textures) + $(pack_size ui)))
 		mov_size=$(pack_size movies)
-		es_size=$(pack_size lang_es)
 		mus_size=$(pack_size music)
 		mod_size=$(pack_size models)
 		if [ "$tex_size" -gt 0 ]; then
@@ -640,15 +675,38 @@ if [ "$OPT_UPDATE" = no ]; then
 				WANT_MOV=$ANSWER
 			fi
 		fi
-		if [ "$es_size" -gt 0 ]; then
-			if [ "$GAME_LANG" = es ]; then
-				[ "$OPT_SPANISH" != no ] || say "Spanish needs the Spanish text pack: the setup installs it."
-				WANT_ES=yes
-			elif [ -n "$OPT_SPANISH" ]; then WANT_ES=$OPT_SPANISH; else
-				ask_yn "Spanish translation of the game text (download, $(((es_size + 1023) / 1024)) KB)?" no
-				WANT_ES=$ANSWER
+		# The text packs: the one of the language of the game, those of the
+		# options, and the answers to one question for the rest
+		other_langs=
+		for code in $LANG_CODES; do
+			lang_size=$(pack_size "lang_$code")
+			[ "$lang_size" -gt 0 ] || continue
+			opt=$(lang_opt "$code")
+			if [ "$GAME_LANG" = "$code" ]; then
+				[ "$opt" != no ] || say "$(lang_name "$code") needs the $(lang_name "$code") text pack: the setup installs it."
+				WANT_LANGS="$WANT_LANGS $code"
+			elif [ "$opt" = yes ]; then WANT_LANGS="$WANT_LANGS $code"
+			elif [ -z "$opt" ]; then
+				other_langs="$other_langs $code"
+				say "  $code: $(lang_name "$code") translation of the game text, $(((lang_size + 1023) / 1024)) KB"
 			fi
-		fi
+		done
+		while [ -n "$other_langs" ]; do
+			ask "Other translations to download, to change the language in the game (codes with spaces between them, or none)" none
+			[ "$ANSWER" != none ] || break
+			more=
+			for code in $ANSWER; do
+				case " $other_langs " in
+					*" $code "*) more="$more $code" ;;
+					*) more=; break ;;
+				esac
+			done
+			if [ -n "$more" ]; then
+				WANT_LANGS="$WANT_LANGS$more"
+				break
+			fi
+			say "Please answer with codes of the list, or none."
+		done
 		if [ "$mus_size" -gt 0 ]; then
 			if [ -n "$OPT_MUSIC" ]; then WANT_MUS=$OPT_MUSIC; else
 				ask_yn "Replacement music for the setting \"Streaming safe music\" (download, $(((mus_size + 1023) / 1024)) KB)?" yes
@@ -662,14 +720,20 @@ if [ "$OPT_UPDATE" = no ]; then
 			fi
 		fi
 	fi
-	if [ "$GAME_LANG" = es ] && [ "$WANT_ES" = no ]; then
-		warn "The content server has no Spanish text pack: the game starts in English."
-		GAME_LANG=en
+	if [ "$GAME_LANG" != en ]; then
+		case " $WANT_LANGS " in
+			*" $GAME_LANG "*) ;;
+			*)
+				warn "The content server has no $(lang_name "$GAME_LANG") text pack: the game starts in English."
+				GAME_LANG=en ;;
+		esac
 	fi
 fi
 
 PACKS=
-[ "$WANT_ES" = no ] || PACKS="$PACKS lang_es"
+for code in $WANT_LANGS; do
+	PACKS="$PACKS lang_$code"
+done
 [ "$WANT_TEX" = no ] || PACKS="$PACKS textures ui"
 [ "$WANT_MOV" = no ] || PACKS="$PACKS movies"
 [ "$WANT_MUS" = no ] || PACKS="$PACKS music"
@@ -1063,13 +1127,13 @@ install_pack() {
 }
 
 FAILED=
-ES_OK=no
+LANG_OK=no
 if [ -n "$PACKS" ]; then
 	say ""
 	for p in $PACK_ORDER; do
 		case " $PACKS " in *" $p "*) ;; *) continue ;; esac
 		if install_pack "$p"; then
-			[ "$p" != lang_es ] || ES_OK=yes
+			[ "$p" != "lang_$GAME_LANG" ] || LANG_OK=yes
 		else
 			FAILED="$FAILED $p"
 		fi
@@ -1084,10 +1148,10 @@ rmdir -- "$DL_DIR" 2>/dev/null || :
 # not read it). An update does not change the file.
 if [ "$OPT_UPDATE" = no ]; then
 	printf 'SetupLanguage=%s\n' "$GAME_LANG" >"$PREFIX/default.cfg"
-	if [ "$GAME_LANG" = es ] && [ "$ES_OK" = yes ]; then
-		printf 'Language=es\n' >>"$PREFIX/default.cfg"
-	elif [ "$GAME_LANG" = es ]; then
-		warn "The Spanish text pack is not installed: the game starts in English."
+	if [ "$GAME_LANG" != en ] && [ "$LANG_OK" = yes ]; then
+		printf 'Language=%s\n' "$GAME_LANG" >>"$PREFIX/default.cfg"
+	elif [ "$GAME_LANG" != en ]; then
+		warn "The $(lang_name "$GAME_LANG") text pack is not installed: the game starts in English."
 	fi
 	rec file "$PREFIX/default.cfg"
 fi

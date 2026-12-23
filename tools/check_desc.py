@@ -6,8 +6,8 @@ Runs the game with the test command -chartest desc, which writes the text
 of each item number of the three item tables and of each spell, and checks
 that no text is empty or broken (a pattern that was not filled, no line
 after the name, an empty line) and that each text fits the text box of the
-scroll. One run for each of the four forms: the high and the low
-resolution interface, English and Spanish. The inventory texts are measured
+scroll. Two runs for each language: the high and the low resolution
+interface. The inventory texts are measured
 with the game font of the run, the market texts with the small font of the
 front end in the high resolution box. Each item name of the language (and its
 plural) must fit its row of the market list (FNTEMFM_, next to the highest
@@ -21,7 +21,7 @@ language, gamedata/lang, in a data directory).
 --dump writes all texts of the first run to FILE (one "desc:" result line
 and one line with the text, "|" between the lines of the window).
 
-A fifth run (--only game) compares numbers of the texts with the game: the
+Another run (--only game) compares numbers of the texts with the game: the
 run wears each armor, drinks each potion, fires each wand and casts
 each of the 56 spells, and the armor class, the hit points, the effects, their times and
 the spells of the game logs must be the ones of the texts.
@@ -39,8 +39,9 @@ import subprocess
 import sys
 import tempfile
 
-RUNS = [("en-high", []), ("en-low", ["-lowres"]), ("es-high", ["-language", "es"]),
-        ("es-low", ["-language", "es", "-lowres"])]
+RUNS = [("en-high", []), ("en-low", ["-lowres"])]
+for _lang in ("es", "de", "fr", "it"):
+    RUNS += [(_lang + "-high", ["-language", _lang]), (_lang + "-low", ["-language", _lang, "-lowres"])]
 
 
 def run(args, name, extra, tmp):

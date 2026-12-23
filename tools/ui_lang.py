@@ -22,6 +22,13 @@ docs/re/frontend.md ("The words in the pictures").
   python -I tools/ui_lang.py adopt  --only a,b --try N        take a try
   python -I tools/ui_lang.py build  [--sheet]      the files of the language
 
+--lang es (the default), fr, de or it. The Spanish pictures are all made here.
+The disc has French, German and Italian art that 1.3 never shows (FEBGND 71 to
+73 and 79 to 81: the button sheets, 162 to 164: the market buttons, 168 and
+169: the name of Waterdeep, the lbm bitmaps of PORTAL.EGG): build takes it
+(disc_art), and only the words that are empty templates there (DISC_WORDS)
+are jobs for Codex.
+
 Steps:
   prep   For each job a crop with some context: of the upscaled picture
          (<hd>/ui/febgnd_<n>.png) for the pictures that have one, else the
@@ -70,6 +77,7 @@ import ui_hd  # noqa: E402
 
 CODEX = os.environ.get("CODEX", os.path.expandvars(r"%LOCALAPPDATA%\Programs\OpenAI\Codex\bin\codex.exe"))
 LANG = "es"
+LANG_NAME = "Spanish"
 LANG_INDEX = 4          # the language number of DTUGAME.EXE: e f g i 1 2 3 (0x145750)
 EGG_LETTER = "1"        # the letter of the language in the names of PORTAL.EGG
 SHEET_HI, SHEET_LO = 70, 78     # entry 70 + language, 78 + language (0x145718, 0x145734)
@@ -221,12 +229,13 @@ BANDS = {
     "lbmbuy": (19, 33), "lbmsel": (19, 33), "lbmwpn": (24, 40), "lbmarm": (24, 40), "lbmmsc": (24, 40),
     "p59_s": (160, 169), "p60_s": (160, 169), "p57_s": (179, 190), "p58_s": (181, 191), "p61_s": (181, 191),
     "p64_rest": (364, 377), "p64_stats": (364, 377), "p67_rest": (364, 377), "p67_stats": (364, 377), "p67_map": (322, 335),
+    "p2_title": (56, 64), "p5_alignment": (97, 111),
     "p59_use": (183, 189), "p59_drop": (183, 189), "p60_use": (183, 189), "p60_drop": (183, 189),
 }
 for _c, *_ in ALIGN:
     BANDS["lb4" + _c] = (12, 21)
 # More words for the prompt of some jobs
-SIBLINGS = ("The buttons beside it get Spanish words of the same letter height, so keep the full height of the "
+SIBLINGS = ("The buttons beside it get {lang} words of the same letter height, so keep the full height of the "
             "original letters.")
 NOTES = {
     "p14_buy": SIBLINGS, "p14_sel": SIBLINGS, "p14_wpn": SIBLINGS, "p14_arm": SIBLINGS, "p14_msc": SIBLINGS,
@@ -240,7 +249,7 @@ NOTES = {
              "yellow-brown with the same dark shadow as the S.",
 }
 _LO_INV = ("The original letters and plate are dim, dark red and soft (blurred, worn, low contrast): make the "
-           "Spanish letters just as dim, dark red, soft and worn, on the same dark red plate; not sharper, brighter "
+           "{lang} letters just as dim, dark red, soft and worn, on the same dark red plate; not sharper, brighter "
            "or more orange than the original.")
 for _p in (59, 60):
     NOTES["p%d_use" % _p] = NOTES["p%d_drop" % _p] = _LO_INV
@@ -253,16 +262,91 @@ for _j in JOBS:
     _j["band"] = BANDS.get(_j["name"], _j["band"])
     _j["note"] = NOTES.get(_j["name"], _j["note"])
 
+# ------------------------------------------------------------------ the languages with art on the disc
+
+# code -> name, the language number, the letter (0x145750), the FEBGND picture
+# of the Waterdeep banner (0x14585F: Italian has none, the name stays)
+DISC_LANGS = {"fr": ("French", 1, "f", 168), "de": ("German", 2, "g", 169), "it": ("Italian", 3, "i", None)}
+# The positions of the overlays of localize.c (0xAECAF, the records 0x14585F
+# and 0x145853): the banner on FEBGND 10, the market buttons (161 + language)
+# on FEBGND 14; the color 255 is not drawn
+BANNER_AT, MARKET_AT, MARKET_ART = (75, 10), (424, 12), 161
+# The words that the disc has only as templates ("French", "German",
+# "Italian" over the English art), by the name of the Spanish job. A word
+# that is the same as the English has no entry. RECHTSCH.: the plate has no
+# room for RECHTSCHAFFEN NEUTRAL.
+DISC_WORDS = {
+    "fr": {"p2_title": "XPEATION-\u03a0J", "p5_name": "NOM", "p5_alignment": "ALIGNEMENT",
+           "lg": "LOYAL BON", "ng": "NEUTRE BON", "ln": "LOYAL NEUTRE", "nu": "NEUTRE ABSOLU",
+           "cg": "CHAOTIQUE BON", "cn": "CHAOTIQUE NEUTRE", "yes": "ACCEPTER", "rej": "REFUSER", "spells": "SORTS"},
+    "de": {"p2_title": "XHAPAKTEP", "p5_portrait": "PORTR\u00c4T", "p5_alignment": "GESINNUNG",
+           "lg": "RECHTSCH. GUT", "ng": "NEUTRAL GUT", "ln": "RECHTSCH. NEUTRAL", "nu": "ABSOLUT NEUTRAL",
+           "cg": "CHAOTISCH GUT", "cn": "CHAOTISCH NEUTRAL", "yes": "ANNEHMEN", "rej": "ABLEHNEN", "spells": "ZAUBER"},
+    "it": {"p2_title": "XPEAZIONE-\u03a0\u0393", "p5_name": "NOME", "p5_portrait": "RITRATTO",
+           "p5_alignment": "ALLINEAMENTO", "lg": "LEGALE BUONO", "ng": "NEUTRALE BUONO", "ln": "LEGALE NEUTRALE",
+           "nu": "NEUTRALE PURO", "cg": "CAOTICO BUONO", "cn": "CAOTICO NEUTRALE", "yes": "ACCETTA",
+           "rej": "RIFIUTA", "spells": "INCANTESIMI"},
+}
+_WORD_OF = {"p25_yes": "yes", "lbpyes": "yes", "p25_rej": "rej", "lbprej": "rej", "s70_spells": "spells",
+            "p65_spells": "spells"}
+for _c, *_ in ALIGN:
+    _WORD_OF["p5_" + _c] = _WORD_OF["lb4" + _c] = _c
+# The buttons of the play screens (dtudisp.c): picture -> (x, y, w, h) and
+# (x, y) of the image at rest in the sheet
+PLAY_BUTTONS = {
+    63: [(16, 305, 43, 38, 74, 2), (67, 306, 40, 37, 161, 2), (16, 348, 42, 38, 247, 2), (67, 348, 41, 38, 334, 2)],
+    65: [(454, 312, 39, 33, 74, 42), (497, 312, 39, 33, 161, 42), (541, 312, 39, 33, 247, 42),
+         (584, 312, 39, 33, 334, 42), (454, 354, 77, 33, 264, 78), (548, 354, 74, 33, 107, 78)],
+    64: [(454, 312, 77, 33, 426, 115), (546, 312, 77, 33, 108, 115), (454, 354, 77, 33, 521, 78),
+         (547, 354, 76, 33, 267, 115)],
+    67: [(453, 312, 79, 34, 435, 151), (545, 312, 79, 34, 111, 151), (454, 354, 78, 34, 521, 151),
+         (547, 354, 77, 34, 273, 151)],
+    57: [(8, 154, 19, 17, 30, 39), (33, 154, 19, 17, 72, 39), (8, 176, 19, 16, 114, 39), (33, 176, 19, 16, 156, 39)],
+    59: [(227, 156, 16, 15, 300, 39), (249, 156, 17, 15, 423, 39), (274, 156, 16, 15, 462, 39),
+         (296, 156, 15, 15, 423, 20), (273, 178, 39, 19, 521, 39), (227, 178, 39, 17, 514, 21)],
+    58: [(227, 156, 39, 17, 50, 2), (273, 156, 39, 17, 132, 2), (227, 177, 39, 17, 214, 2), (273, 177, 39, 17, 296, 2)],
+    61: [(227, 156, 39, 16, 50, 21), (274, 156, 38, 16, 131, 21), (227, 178, 39, 16, 212, 21),
+         (274, 178, 38, 16, 293, 21)],
+}
+PLAY_BUTTONS[60] = PLAY_BUTTONS[59]
+
+
+def use_language(code):
+    """The jobs and the numbers of the language (the Spanish ones are set above)."""
+    global LANG, LANG_NAME, LANG_INDEX, EGG_LETTER, JOBS
+    if code == "es":
+        return
+    LANG = code
+    LANG_NAME, LANG_INDEX, EGG_LETTER, _ = DISC_LANGS[code]
+    words, jobs = DISC_WORDS[code], []
+    for j in JOBS:
+        word = words.get(_WORD_OF.get(j["name"], j["name"]))
+        if not word:
+            continue
+        j = dict(j, es=word)
+        if j.get("out"):
+            j["out"] = j["out"][:-1] + EGG_LETTER
+        if j.get("rest"):
+            j["rest"] = (SHEET_HI + LANG_INDEX,) + tuple(j["rest"][1:])
+        if j["name"] == "p5_lg":
+            j["note"] = ""      # about the Spanish words
+        if j["name"] == "s70_spells" and code == "it":
+            # INCANTESIMI fills the plate: the text boxes go nearer to the frame
+            j["text"] = cells(next(c for n, c, *_ in SHEET_JOBS_HI if n == j["name"]), 2)
+        jobs.append(j)
+    JOBS = jobs
+
+
 PROMPT = """The attached image (in.png in the current directory, {w}x{h} pixels) is a crop of the interface art of a 1997 fantasy computer game. It shows the English word(s) "{en}".
 
-Use your image generation tool to make an edited version of this exact image in which "{en}" is replaced by the Spanish "{es}": {style}.{size}{note} Same letter height as the original where the room allows (smaller or narrower letters only if the Spanish word does not fit), centered where the English word was, inside the same plate or button. Everything else (the plate or button, its frame, rivets, wood, stone, metal, the background, the borders, shadows, colors and the framing of the image) must stay as in the input. Keep the same aspect ratio. Spell the Spanish exactly as given, with its accents. Match the lettering of the original exactly: the same font, letter width and stroke weight, the same way the letters are made (carved into the surface or raised from it), the same wear, roughness and irregular edges, the same letter spacing. Do not make the letters cleaner, sharper, bolder or more beveled than the original letters.
+Use your image generation tool to make an edited version of this exact image in which "{en}" is replaced by the {lang} "{es}": {style}.{size}{note} Same letter height as the original where the room allows (smaller or narrower letters only if the {lang} word does not fit), centered where the English word was, inside the same plate or button. Everything else (the plate or button, its frame, rivets, wood, stone, metal, the background, the borders, shadows, colors and the framing of the image) must stay as in the input. Keep the same aspect ratio. Spell the {lang} exactly as given, with its accents. Match the lettering of the original exactly: the same font, letter width and stroke weight, the same way the letters are made (carved into the surface or raised from it), the same wear, roughness and irregular edges, the same letter spacing. Do not make the letters cleaner, sharper, bolder or more beveled than the original letters.
 
 Then copy the image file that the image tool wrote, unchanged, to raw.png in the current directory (do not resize, crop, composite or edit it in any other way). Do not change any other file. Reply with the path of raw.png only.
 """
 
 
 def work_dir(hd_dir, job=None):
-    d = os.path.join(hd_dir, "work", "ui_lang")
+    d = os.path.join(hd_dir, "work", "ui_lang" if LANG == "es" else "ui_lang_" + LANG)
     return os.path.join(d, job["name"]) if job else d
 
 
@@ -284,7 +368,17 @@ class Art:
         """(indexes (h, w) uint8, palette (256, 3) float 0..255)"""
         np = self.np
         w, h, p6, pix = self.fb.picture(n)
-        idx = np.frombuffer(pix, np.uint8).reshape(h, w).copy()
+        if n in (80, 81):
+            # the German and the Italian sheet of the 320x200 screen: rows of
+            # 564 pixels, but the index says 563 (checked: the button images
+            # are then where the English sheet has them). The file of the
+            # language has the size of the index: the last column (the
+            # gutter) goes, the pixels that the entry lacks at the end too.
+            p = np.zeros((w + 1) * h, np.uint8)
+            p[:len(pix)] = np.frombuffer(pix, np.uint8)
+            idx = p.reshape(h, w + 1)[:, :w].copy()
+        else:
+            idx = np.frombuffer(pix, np.uint8).reshape(h, w).copy()
         # the in-game pictures and the button sheets are shown with the game palette
         pal = self.game_pal if 57 <= n <= 86 else self.pal6(self.fb.picture(ui_hd.PALETTE_OF.get(n, n))[2])
         return idx, pal
@@ -352,7 +446,8 @@ def prep(args, jobs):
         size = size_text(job, np.asarray(im, np.float32) / 255.0, cx, cy, im.width // cw)
         with open(os.path.join(d, "prompt.txt"), "w", encoding="utf-8") as f:
             f.write(PROMPT.format(w=im.width, h=im.height, en=job["en"], es=job["es"], style=job["style"],
-                                  size=size, note=(" " + job["note"]) if job["note"] else ""))
+                                  size=size.replace("{lang}", LANG_NAME), lang=LANG_NAME,
+                                  note=(" " + job["note"].replace("{lang}", LANG_NAME)) if job["note"] else ""))
         print("%-16s %dx%d%s" % (job["name"], im.width, im.height, size))
 
 
@@ -372,10 +467,10 @@ def size_text(job, a, cx, cy, k):
         return ""
     ys, xs = np.nonzero(inside > 0.5)
     s = (" In the input the English capital letters are about %d pixels tall: their tops are near y=%d and their "
-         "bottoms near y=%d. The Spanish capital letters must be just as tall, with their tops near y=%d and their "
+         "bottoms near y=%d. The {lang} capital letters must be just as tall, with their tops near y=%d and their "
          "bottoms near y=%d (an accent may go above)." % (b - t + 1, t, b, t, b))
     if len(job["es"].replace(" ", "")) > len(job["en"].replace(" ", "")) + 1:
-        s += (" The Spanish word is longer: to fit it between x=%d and x=%d, make the letters narrower (condensed) "
+        s += (" The {lang} word is longer: to fit it between x=%d and x=%d, make the letters narrower (condensed) "
               "and the spacing a little tighter, never shorter." % (xs.min(), xs.max()))
     else:
         s += (" Use the same letter width and the same letter spacing as the original; do not spread the letters "
@@ -599,6 +694,60 @@ def result(args, job, k, cx, cy, w0, h0):
     return a, b, m, out_mean
 
 
+def disc_art(args, art, pic, pics, overlays, eggs, report):
+    """The pictures of the language that are on the disc: the play screen
+    buttons (the images at rest of the sheet), the market buttons, the banner
+    of the Waterdeep screen and the pressed market buttons of PORTAL.EGG. The
+    upscaled overlay is the 8-bit art upscaled as ui_hd.py does it."""
+    import numpy as np
+    from PIL import Image
+    ups = th.Upscaler(args.hd)
+
+    def overlay(n, mask):
+        """Upscale the pixels of mask (h, w) bool of picture n, with their surroundings."""
+        idx, _, pal, _ = pics[n]
+        k = hd_scale(n)
+        if n not in overlays:
+            im = Image.open(hd_file(args.hd, n))
+            overlays[n] = np.zeros((im.height, im.width, 4), np.float32)
+        ys, xs = np.nonzero(mask)
+        y0, y1 = max(0, ys.min() - 16), min(idx.shape[0], ys.max() + 17)
+        x0, x1 = max(0, xs.min() - 16), min(idx.shape[1], xs.max() + 17)
+        up = ui_hd.upscale(ups, (pal[idx[y0:y1, x0:x1]] / 255.0).astype(np.float32), ui_hd.PICTURES[n][0], k)[0]
+        m = np.repeat(np.repeat(mask[y0:y1, x0:x1].astype(np.float32), k, 0), k, 1)
+        m = blur(m, k * 0.35)[..., None]
+        ov = overlays[n][y0 * k:y1 * k, x0 * k:x1 * k]
+        ov[..., :3] = ov[..., :3] * (1 - m) + up / 255.0 * m
+        ov[..., 3:] = np.maximum(ov[..., 3:], m)
+
+    for n, buttons in PLAY_BUTTONS.items():
+        idx, alpha, _, _ = pic(n)
+        sheet = pics[(SHEET_LO if n in ui_hd.LOW else SHEET_HI) + LANG_INDEX][0]
+        for x, y, w, h, sx, sy in buttons:
+            idx[y:y + h, x:x + w] = sheet[sy:sy + h, sx:sx + w]
+            alpha[y:y + h, x:x + w] = 255
+            one = np.zeros(idx.shape, bool)
+            one[y:y + h, x:x + w] = True
+            overlay(n, one)
+        report.append("%-16s disc %d buttons" % ("febgnd %d" % n, len(buttons)))
+    for n, src, (x, y) in ((14, MARKET_ART + LANG_INDEX, MARKET_AT), (10, DISC_LANGS[LANG][3], BANNER_AT)):
+        if src is None:
+            continue
+        idx, alpha, _, _ = pic(n)
+        o = art.febgnd(src)[0]
+        o = o[:idx.shape[0] - y, :idx.shape[1] - x]
+        sel = np.zeros(idx.shape, bool)
+        sel[y:y + o.shape[0], x:x + o.shape[1]] = o != 255
+        idx[y:y + o.shape[0], x:x + o.shape[1]][o != 255] = o[o != 255]
+        alpha[sel] = 255
+        overlay(n, sel)
+        report.append("%-16s disc febgnd %d at %d,%d" % ("febgnd %d" % n, src, x, y))
+    for c, *_ in MARKET:
+        name = "lbm%sd%s" % (c, EGG_LETTER)
+        eggs[name] = art.egg_bitmap(name, 14)[0]
+        report.append("%-16s disc" % name)
+
+
 def quantize(rgb, pal, allowed):
     """rgb (h, w, 3) 0..255 -> indexes, nearest of the allowed indexes"""
     import numpy as np
@@ -641,8 +790,13 @@ def build(args, jobs):
 
     # the sheets of the language: whole pictures, from the English sheets
     for base in (SHEET_HI, SHEET_LO):
-        p = pic(base)
+        p = pic(base) if LANG == "es" else pic(base + LANG_INDEX)      # the sheet of the disc
         pics[base + LANG_INDEX] = [p[0].copy(), np.full(p[0].shape, 255, np.uint8), p[2], p[3]]
+    if LANG == "fr":
+        # the French map screen has the English REST at rest: REPOS of the
+        # statistics screen (the same button, one pixel larger)
+        sh = pics[SHEET_HI + LANG_INDEX][0]
+        sh[115:148, 267:343] = sh[151:184, 273:349]
 
     def eight_bit(job, a, b, m, idx, pal, allowed, cx, cy, k):
         """The 8-bit pixels of the result into idx (in place); returns the changed pixels."""
@@ -656,7 +810,10 @@ def build(args, jobs):
         region[sel] = q[sel]
         return sel
 
-    for job in [j for j in jobs if j["kind"] == "bm"] + [j for j in jobs if j["kind"] == "hd"]:
+    order = [j for j in jobs if j["kind"] == "bm"] + [j for j in jobs if j["kind"] == "hd"]
+    if LANG != "es":
+        disc_art(args, art, pic, pics, overlays, eggs, report)
+    for job in order:
         if not os.path.isfile(os.path.join(work_dir(args.hd, job), "raw.png")):
             report.append("%-16s no raw.png" % job["name"])
             continue
@@ -813,7 +970,7 @@ def compare(args, jobs):
             patched[n] = new
         return patched[n]
 
-    print("%-16s %-24s %22s %22s %7s" % ("job", "es", "h en/es (8-bit)", "w en/es", "h ratio"))
+    print("%-16s %-24s %22s %22s %7s" % ("job", LANG, "h en/%s (8-bit)" % LANG, "w en/%s" % LANG, "h ratio"))
     for job in jobs:
         if not os.path.isfile(raw_file(args, job)):
             continue
@@ -886,6 +1043,7 @@ def ensure_venv(hd):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=("prep", "codex", "build", "compare", "adopt", "list"))
+    ap.add_argument("--lang", default="es", choices=["es"] + sorted(DISC_LANGS), help="the language (default es)")
     ap.add_argument("--only", help="job names, comma separated")
     ap.add_argument("--hd", default=th.HD_DIR, help="hd directory (default gamedata/hd)")
     ap.add_argument("--jobs", type=int, default=6, help="Codex runs at the same time")
@@ -895,6 +1053,7 @@ def main():
     ap.add_argument("--sheet", action="store_true", help="check images in <hd>/work/ui_lang/check")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    use_language(args.lang)
     jobs = JOBS
     if args.only:
         want = set(args.only.split(","))

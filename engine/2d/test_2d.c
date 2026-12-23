@@ -1257,6 +1257,17 @@ static void test_fonts(void)
 			}
 		}
 		CHECK( n1 == n2 && n1 > 0 );
+		// the sharp s (0xDF): as wide as B, fewer pixels
+		n1 = n2 = 0;
+		bw = (test_font_width(&tf,'B')+7)/8;
+		CHECK( font->ft_widths[0xDF-32] == font->ft_widths['B'-32] );
+		for (i=0; i<bw*tf.h; i++ ) {
+			for (x=0; x<8; x++ ) {
+				n1 += (font->ft_chars['B'-32][i] >> x) & 1;
+				n2 += (font->ft_chars[0xDF-32][i] >> x) & 1;
+			}
+		}
+		CHECK( n2 < n1 && n2 > n1 / 2 );
 		// a character above 135 that is not a letter is a space
 		CHECK( font->ft_widths[0xB0-32] == font->ft_widths[' '-32] );
 	}
@@ -1334,6 +1345,15 @@ static void test_fonts(void)
 	CHECK( font->ft_w == 6 && font->ft_h == 8 && font->ft_flags == 0 );
 	CHECK( font->ft_minchar == 0 && font->ft_maxchar == 255 );
 	CHECK( font->ft_widths == NULL && font->ft_chars == NULL && font->ft_kerndata == NULL );
+	// ASCENT: the sharp s (0xDF) is the glyph 225 of the file, and 0xE1 (225)
+	// is now the glyph 160, a with acute
+	ok = 1;
+	for (y=0; y<8; y++ )
+		for (x=0; x<6; x++ )	{
+			if (((font->ft_data[0xDF*8+y] >> (7-x)) & 1) != test_font_pixel( &tf, 225, x, y )) ok = 0;
+			if (((font->ft_data[0xE1*8+y] >> (7-x)) & 1) != test_font_pixel( &tf, 160, x, y )) ok = 0;
+		}
+	CHECK( ok );
 	check_mono_string( font, &tf, "Hi 2d!", 2, 2, 7, -1 );
 	check_mono_string( font, &tf, "Hi 2d!", 2, 2, 7, 3 );
 	gr_get_string_size( "Hi 2d!", &w, &h, &aw );
@@ -1565,7 +1585,10 @@ static const char * Sheet_fonts[] = {
 	"FNTEMFL_.FNT", "FNTEMFM_.FNT", "FNTEMFS_.FNT" };
 static const char * Sheet_text[] = {
 	"a\xE1 e\xE9 i\xED o\xF3 u\xFA u\xFC n\xF1 \xBF? \xA1!",
-	"A\xC1 E\xC9 I\xCD O\xD3 U\xDA U\xDC N\xD1 SOLO T\xDA, solo t\xFA" };
+	"A\xC1 E\xC9 I\xCD O\xD3 U\xDA U\xDC N\xD1 SOLO T\xDA, solo t\xFA",
+	"a\xE0\xE2\xE4 e\xE8\xEA\xEB i\xEC\xEE\xEF o\xF2\xF4\xF6 u\xF9\xFB\xFC c\xE7 B\xDF Stra\xDF" "e",
+	"A\xC0\xC2\xC4 E\xC8\xCA\xCB I\xCC\xCE\xCF O\xD2\xD4\xD6 U\xD9\xDB\xDC C\xC7 GR\xD6\xDF" "E" };
+#define N_SHEET_TEXT	((int) (sizeof(Sheet_text) / sizeof(Sheet_text[0])))
 
 #define BITS_TO_BYTES(x)	(((x)+7)>>3)		// as font.c
 #define SHEET_W 1400
@@ -1636,7 +1659,7 @@ static void write_glyph_sheet(const char * picture_name)
 	for (i=0; i<n; i++ )	{
 		fonts[i] = file_exists( data_path(Sheet_fonts[i]) ) ? gr_init_font( data_path(Sheet_fonts[i]) ) : NULL;
 		if (fonts[i])
-			h += 2 * (fonts[i]->ft_h + 4) + 4;
+			h += N_SHEET_TEXT * (fonts[i]->ft_h + 4) + 4;
 	}
 	h *= SHEET_SCALE;
 	rgb = (ubyte *)malloc( SHEET_W * h * 3 );
@@ -1649,7 +1672,7 @@ static void write_glyph_sheet(const char * picture_name)
 	for (i=0; i<n; i++ )	{
 		if (!fonts[i]) continue;
 		sheet_string( rgb, h, label, Sheet_fonts[i], 2, y );
-		for (j=0; j<2; j++ )	{
+		for (j=0; j<N_SHEET_TEXT; j++ )	{
 			sheet_string( rgb, h, fonts[i], Sheet_text[j], 80, y );
 			y += fonts[i]->ft_h + 4;
 		}

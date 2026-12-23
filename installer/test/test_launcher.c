@@ -13,7 +13,6 @@
 #define LN(s)	(s)
 #include "dtuopts_table.h"
 
-extern const unsigned char Lang_port_es[];
 
 static int Fails, Checks;
 
@@ -76,7 +75,7 @@ static void test_settings(const char *dir)
 	char user[INST_PATH], inst[INST_PATH], *text;
 	lc_settings s;
 	int phys = lc_opt_index("ImprovedPhysics"), ai = lc_opt_index("ImprovedAI"), scale = lc_opt_index("RenderScale");
-	int music = lc_opt_index("SafeMusic"), shader = lc_opt_index("Shader");
+	int music = lc_opt_index("SafeMusic"), shader = lc_opt_index("Shader"), i;
 
 	inst_join(user, sizeof(user), dir, "ascent.cfg");
 	inst_join(inst, sizeof(inst), dir, "default.cfg");
@@ -118,6 +117,16 @@ static void test_settings(const char *dir)
 	text = read_text(user);
 	CHECK(!strncmp(text, "ImprovedPhysics=1\n", 18) && strstr(text, "\nLanguage=en\n"));
 	remove(user);
+	// each language: its code, its name and its line of the file
+	for (i = 0; i < LC_LANG_COUNT; i++) {
+		CHECK(lc_lang_from_code(lc_lang_code(i)) == i);
+		CHECK(lc_lang_label(i)[0] != 0);
+		s.lang = i;
+		CHECK(lc_settings_save(&s, user));
+		CHECK(lc_ui_lang(NULL, user) == i);
+	}
+	CHECK(lc_lang_from_code("xx") == -1 && !strcmp(lc_lang_code(LC_LANG_COUNT), "en"));
+	remove(user);
 	// the language of the launcher and of the content window: the language
 	// of the setup program until a Language= line exists
 	write_text(inst, "SetupLanguage=es\n");
@@ -136,8 +145,9 @@ static void test_settings(const char *dir)
 static void test_catalog(const char *dir)
 {
 	char ini[INST_PATH], v[200];
+	int l;
 
-	lc_catalog_load((const char *) Lang_port_es);
+	lc_catalogs_load();
 	CHECK(!strcmp(lc_tr(LC_LANG_EN, "Improved physics"), "Improved physics"));
 	CHECK(!strcmp(lc_tr(LC_LANG_ES, "Improved physics"), "F\xC3\xADsica mejorada"));	// UTF-8
 	CHECK(!strcmp(lc_tr(LC_LANG_ES, "No such text in the catalog"), "No such text in the catalog"));
@@ -145,8 +155,14 @@ static void test_catalog(const char *dir)
 	CHECK(strcmp(lc_tr(LC_LANG_ES, "Check for updates at start (once a day)"), "Check for updates at start (once a day)"));
 	CHECK(strcmp(lc_tr(LC_LANG_ES, "A new release of ASCENT-DTU is available: %s (installed: %s)."),
 		"A new release of ASCENT-DTU is available: %s (installed: %s)."));
+	for (l = LC_LANG_EN + 1; l < LC_LANG_COUNT; l++) {
+		CHECK(strcmp(lc_tr(l, "Improved physics"), "Improved physics"));
+		CHECK(lc_has_tr(l, "Improved physics") && !lc_has_tr(l, "No such text in the catalog"));
+	}
+	CHECK(strcmp(lc_tr(LC_LANG_DE, "Improved physics"), lc_tr(LC_LANG_FR, "Improved physics")));
+	CHECK(!strcmp(lc_tr(LC_LANG_COUNT, "Improved physics"), "Improved physics"));
 	// escapes
-	lc_catalog_load("id: a\nen: One\\nTwo\ntr: Uno\\nDos\\x20\n\nid: b\nen: x\ntr: \\xF1\n");
+	lc_catalog_load(LC_LANG_ES, "id: a\nen: One\\nTwo\ntr: Uno\\nDos\\x20\n\nid: b\nen: x\ntr: \\xF1\n");
 	CHECK(!strcmp(lc_tr(LC_LANG_ES, "One\nTwo"), "Uno\nDos "));
 	CHECK(!strcmp(lc_tr(LC_LANG_ES, "x"), "\xC3\xB1"));
 
@@ -159,8 +175,8 @@ static void test_catalog(const char *dir)
 }
 
 // Every text of the launcher, of the content window and of the update
-// messages (the strings in LN("...") of these files) has a Spanish text in
-// the catalog of the program. A text without a letter needs none.
+// messages (the strings in LN("...") of these files) has a translation in
+// each catalog of the program. A text without a letter needs none.
 static const char *const Ui_files[] = {
 	"installer/src/ascent_launcher.c",
 	"installer/src/ascent_content.c",
@@ -198,9 +214,9 @@ static const char *c_literal(const char *p, char *out, int size)
 
 static void test_window_texts(void)
 {
-	int f, texts = 0;
+	int f, l, texts = 0;
 
-	lc_catalog_load((const char *) Lang_port_es);
+	lc_catalogs_load();
 	for (f = 0; f < (int) (sizeof(Ui_files) / sizeof(Ui_files[0])); f++) {
 		char path[INST_PATH], text[1200];
 		const char *p;
@@ -231,11 +247,13 @@ static void test_window_texts(void)
 			if (!letter)
 				continue;
 			texts++;
-			if (!lc_has_tr(text)) {
-				Fails++;
-				printf("FAIL: no Spanish text for \"%s\" (%s)\n", text, Ui_files[f]);
+			for (l = LC_LANG_EN + 1; l < LC_LANG_COUNT; l++) {
+				if (!lc_has_tr(l, text)) {
+					Fails++;
+					printf("FAIL: no %s text for \"%s\" (%s)\n", lc_lang_code(l), text, Ui_files[f]);
+				}
+				Checks++;
 			}
-			Checks++;
 		}
 		free(src);
 	}

@@ -2099,6 +2099,10 @@ id: port.you_found_a_trap_would_you_like_to_disab
 en: You found a trap!\nWould you like to disable it?
 tr: ¡Has hallado una trampa!\n¿Quieres desactivarla?
 
+id: port.you_found_a_trap
+en: You found a trap!
+tr: ¡Has hallado una trampa!
+
 id: port.you_cannot_perform_this_action_while_wea
 en: You cannot perform this action while wearing %s.
 tr: No puedes hacer esta acción llevando %s.
@@ -3899,6 +3903,18 @@ tr: Música de reemplazo
 id: port.spanish_text_and_pictures
 en: Spanish text and pictures
 tr: Textos e imágenes en español
+
+id: port.german_text_and_pictures
+en: German text and pictures
+tr: Textos e imágenes en alemán
+
+id: port.french_text_and_pictures
+en: French text and pictures
+tr: Textos e imágenes en francés
+
+id: port.italian_text_and_pictures
+en: Italian text and pictures
+tr: Textos e imágenes en italiano
 
 id: port.status
 en: Status

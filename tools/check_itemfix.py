@@ -5,9 +5,9 @@ docs/audit/items.md).
   python -I tools/check_itemfix.py [--game GAME_DIR] [--tables DIR]
 
 Always: the two tables of dtuitemfix.c are read, and each corrected item
-name must have a translation in engine/lang/es_port.catalog (an entry
+name must have a translation in each engine/lang/<code>_port.catalog (an entry
 tbl.fix.* with the same English text, a gender and a plural), so that the
-Spanish text shows the corrected name. The names that the table fixup of
+translated text shows the corrected name. The names that the table fixup of
 1.3 gives (the T_NAME rows of engine/main/dtutblfix.c) need the same entry.
 
 --game GAME_DIR (the installed game of version 1.3, with YPINN.BIN): each
@@ -82,8 +82,18 @@ def read_catalog(path):
     return entries
 
 
-def check_catalog(names, problems):
-    path = os.path.join(ROOT, "engine", "lang", "es_port.catalog")
+# the languages of the port (engine/main/dtulang.c) and the genders of their names
+LANGS = {"es": ("m", "f"), "de": ("m", "f", "n"), "fr": ("m", "f"), "it": ("m", "f")}
+
+
+def check_catalogs(names, problems):
+    for code, genders in LANGS.items():
+        check_catalog(code, genders, names, problems)
+
+
+def check_catalog(code, genders, names, problems):
+    file = "%s_port.catalog" % code
+    path = os.path.join(ROOT, "engine", "lang", file)
     by_en = {}
     for e in read_catalog(path):
         if e.get("id", "").startswith("tbl."):
@@ -91,10 +101,9 @@ def check_catalog(names, problems):
     for n in names:
         e = by_en.get(n["name"])
         if e is None:
-            problems.append("es_port.catalog: no entry tbl.fix.* with en: %s" % n["name"])
-        elif not e.get("tr") or e.get("gender") not in ("m", "f") or not e.get("plural"):
-            problems.append("es_port.catalog: %s needs tr, gender (m or f) and plural" % e["id"])
-    return len(names)
+            problems.append("%s: no entry tbl.fix.* with en: %s" % (file, n["name"]))
+        elif not e.get("tr") or e.get("gender") not in genders or not e.get("plural"):
+            problems.append("%s: %s needs tr, gender (%s) and plural" % (file, e["id"], ", ".join(genders)))
 
 
 def line_names(rec):
@@ -167,13 +176,13 @@ def main(argv=None):
     names, rules = read_tables()
     if len(names) < 3 or len(rules) < 3:
         problems.append("dtuitemfix.c: the tables were not read (%d names, %d rules)" % (len(names), len(rules)))
-    check_catalog(names, problems)
-    print("dtuitemfix.c: %d name rows, %d rules; es_port.catalog checked" % (len(names), len(rules)))
+    check_catalogs(names, problems)
+    print("dtuitemfix.c: %d name rows, %d rules; the port catalogs checked" % (len(names), len(rules)))
     fixup = read_fixup_names()
     if len(fixup) < 3:
         problems.append("dtutblfix.c: the names were not read (%d)" % len(fixup))
-    check_catalog(fixup, problems)
-    print("dtutblfix.c: %d names of the table fixup; es_port.catalog checked" % len(fixup))
+    check_catalogs(fixup, problems)
+    print("dtutblfix.c: %d names of the table fixup; the port catalogs checked" % len(fixup))
     if args.game:
         path = os.path.join(args.game, "YPINN.BIN")
         if os.path.exists(path):

@@ -26,7 +26,7 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 * Full screen shaders.
 * Optional ambient occlusion.
 * Improved lighting: the lights of warps, rest places, spells and explosions change smoothly, not in steps.
-* A Spanish translation! (More languages coming soon).
+* Spanish, German, French and Italian translations, with subtitles and translated interface art.
 
 <p align="center">
   <a href="docs/screenshots/improvements.png"><img src="docs/screenshots/thumbs/improvements.jpg" width="32%" alt="The Improvements menu"></a>
@@ -146,7 +146,7 @@ You must own a copy of Descent to Undermountain to use this project.
 
 ## Downloads during installation
 
-The installer and the content manager (`ascent-content`) can download the 1.3 patch, the optional upscaled textures and movies, the Spanish translation and the replacement music.
+The installer and the content manager (`ascent-content`) can download the 1.3 patch, the optional upscaled textures and movies, the translations and the replacement music.
 The server they download this content from uses Cloudflare.
 
 Some internet providers block Cloudflare addresses at some times. For example, providers in Spain block them during football matches.

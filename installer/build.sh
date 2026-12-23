@@ -15,7 +15,7 @@
 set -e
 cd "$(dirname "$0")/.."
 export PATH=/c/msys64/ucrt64/bin:$PATH
-VERSION=${ASCENT_VERSION:-1.0}
+VERSION=${ASCENT_VERSION:-1.1}
 CONTENT=${1:-gamedata/content}
 ISCC=${ISCC:-"$LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe"}
 [ -x "$ISCC" ] || ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
@@ -26,22 +26,34 @@ rm -rf build-rel/stage
 cmake --install build-rel --prefix build-rel/stage
 
 # The sizes of the content choices, from the manifest: MB, and KB for the
-# Spanish text and the music
+# text of the game in the other languages, the music and the models
 TEX_MB=520
 MOV_MB=490
 ES_KB=2775
+DE_KB=2775
+FR_KB=2775
+IT_KB=2775
 MUS_KB=2278
 MOD_KB=803
 if [ -f "$CONTENT/manifest.txt" ]; then
   TEX_MB=$(awk -F'\t' '$1=="textures"||$1=="ui" {s+=$5} END {printf "%d", s/1048576+0.5}' "$CONTENT/manifest.txt")
   MOV_MB=$(awk -F'\t' '$1=="movies" {s+=$5} END {printf "%d", s/1048576+0.5}' "$CONTENT/manifest.txt")
   ES_KB=$(awk -F'\t' '$1=="lang_es" {s+=$5} END {printf "%d", s/1024+0.5}' "$CONTENT/manifest.txt")
+  for code in de fr it; do
+    kb=$(awk -F'\t' -v p="lang_$code" '$1==p {s+=$5} END {printf "%d", s/1024+0.5}' "$CONTENT/manifest.txt")
+    [ "$kb" -gt 0 ] || continue
+    case $code in
+      de) DE_KB=$kb ;;
+      fr) FR_KB=$kb ;;
+      it) IT_KB=$kb ;;
+    esac
+  done
   MUS_KB=$(awk -F'\t' '$1=="music" {s+=$5} END {printf "%d", s/1024+0.5}' "$CONTENT/manifest.txt")
   MOD_KB=$(awk -F'\t' '$1=="models" {s+=$5} END {printf "%d", s/1024+0.5}' "$CONTENT/manifest.txt")
   [ "$MOD_KB" -gt 0 ] || MOD_KB=803
 fi
 
 # MSYS must not change the /D options into paths
-MSYS2_ARG_CONV_EXCL="*" "$ISCC" /Q "/DAPPVERSION=$VERSION" "/DTEXTURES_MB=$TEX_MB" "/DMOVIES_MB=$MOV_MB" "/DLANG_ES_KB=$ES_KB" "/DMUSIC_KB=$MUS_KB" "/DMODELS_KB=$MOD_KB" \
+MSYS2_ARG_CONV_EXCL="*" "$ISCC" /Q "/DAPPVERSION=$VERSION" "/DTEXTURES_MB=$TEX_MB" "/DMOVIES_MB=$MOV_MB" "/DLANG_ES_KB=$ES_KB" "/DLANG_DE_KB=$DE_KB" "/DLANG_FR_KB=$FR_KB" "/DLANG_IT_KB=$IT_KB" "/DMUSIC_KB=$MUS_KB" "/DMODELS_KB=$MOD_KB" \
   "/DSTAGE=..\build-rel\stage" "/DOUTDIR=..\build-rel\setup" installer/ascent.iss
 ls -l build-rel/setup

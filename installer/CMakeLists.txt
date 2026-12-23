@@ -56,14 +56,18 @@ add_test(NAME test_update COMMAND test_update ${TEST_UPDATE_DIR})
 
 # The launcher (docs/install.md, "The launcher"): the settings of the one
 # table of the settings (engine/main/dtuopts_table.h), the text of the
-# program in Spanish (engine/lang/es_port.catalog, as for the game) and the
-# check for a new release. Windows: a window; Linux: a message box of SDL3.
-set(LAUNCHER_LANG_C ${CMAKE_CURRENT_BINARY_DIR}/launcher_lang_es.c)
-add_custom_command(OUTPUT ${LAUNCHER_LANG_C}
-  COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog -DOUT=${LAUNCHER_LANG_C}
-    -DNAME=Lang_port_es -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
-  DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
-  VERBATIM)
+# program in the other languages (engine/lang/<code>_port.catalog, as for the
+# game) and the check for a new release. Windows: a window; Linux: a message box of SDL3.
+set(LAUNCHER_LANG_C)
+foreach(code es de fr it)
+  set(LANG_C ${CMAKE_CURRENT_BINARY_DIR}/launcher_lang_${code}.c)
+  add_custom_command(OUTPUT ${LANG_C}
+    COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/${code}_port.catalog -DOUT=${LANG_C}
+      -DNAME=Lang_port_${code} -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+    DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/${code}_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+    VERBATIM)
+  list(APPEND LAUNCHER_LANG_C ${LANG_C})
+endforeach()
 add_library(launcher_core STATIC src/launcher_core.c ${LAUNCHER_LANG_C})
 target_include_directories(launcher_core PUBLIC src ${CMAKE_SOURCE_DIR}/engine/main)
 target_link_libraries(launcher_core PUBLIC ascent_inst)
@@ -82,7 +86,7 @@ set(TEST_LAUNCHER_DIR ${CMAKE_CURRENT_BINARY_DIR}/test_launcher_tmp)
 file(MAKE_DIRECTORY ${TEST_LAUNCHER_DIR})
 add_executable(test_launcher test/test_launcher.c)
 target_link_libraries(test_launcher PRIVATE launcher_core)
-# the sources: the test checks that each text of the windows has a Spanish text
+# the sources: the test checks that each text of the windows has a translation in each language
 target_compile_definitions(test_launcher PRIVATE ASCENT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 add_test(NAME test_launcher COMMAND test_launcher ${TEST_LAUNCHER_DIR})
 

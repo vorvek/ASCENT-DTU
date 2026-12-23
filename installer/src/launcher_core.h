@@ -30,10 +30,14 @@ int lc_n_labels(int labels);
 #define LC_MAX_OPTS	64
 #define LC_LANG_EN	0
 #define LC_LANG_ES	1
+#define LC_LANG_DE	2
+#define LC_LANG_FR	3
+#define LC_LANG_IT	4
+#define LC_LANG_COUNT	5		// the order of DTU_LANG_* (engine/main/dtulang.h)
 
 typedef struct {
 	int value[LC_MAX_OPTS];		// by the index in Lc_opts (a heading has none)
-	int lang;					// LC_LANG_EN, LC_LANG_ES
+	int lang;					// LC_LANG_*
 } lc_settings;
 
 // The settings as the game reads them (dtuopts.c): the defaults of the
@@ -54,17 +58,19 @@ int lc_settings_save(const lc_settings *s, const char *user_cfg);
 int lc_ui_lang(const char *install_cfg, const char *user_cfg);
 
 int lc_opt_index(const char *key);		// -1 if not in the table
-const char *lc_lang_code(int lang);		// "en", "es"
+const char *lc_lang_code(int lang);		// "en", "es", "de", "fr", "it"
+const char *lc_lang_label(int lang);	// the name of the language in that language (UTF-8)
 int lc_lang_from_code(const char *code);	// -1 if unknown
 
 // ---------------------------------------------------------------------
-// The text of the program in Spanish: the catalog of the program
-// (engine/lang/es_port.catalog, docs/formats/lang.md), as UTF-8.
+// The text of the program in the other languages: the catalogs of the
+// program (engine/lang/<code>_port.catalog, docs/formats/lang.md), as UTF-8.
 
-void lc_catalog_load(const char *text);	// the text of the catalog
+void lc_catalogs_load(void);		// the catalogs that are part of the program
+void lc_catalog_load(int lang, const char *text);	// one language: the text of its catalog
 // The text in the language lang (UTF-8): the translation of en, or en.
 const char *lc_tr(int lang, const char *en);
-int lc_has_tr(const char *en);		// 1 if the catalog has a translation of en
+int lc_has_tr(int lang, const char *en);	// 1 if the catalog of lang has a translation of en
 
 // ---------------------------------------------------------------------
 // content.ini (the [section] key=value format). 1 if found.

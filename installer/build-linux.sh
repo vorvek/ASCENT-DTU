@@ -12,13 +12,13 @@
 #    README.txt and the license texts. No game file and no original art.
 # 3. build-rel-linux/ascent-dtu-<version>-linux-x86_64.tar.gz
 #
-# The variables: ASCENT_VERSION (default 1.0), ASCENT_BUILD_DIR, and
+# The variables: ASCENT_VERSION (default 1.1), ASCENT_BUILD_DIR, and
 # SDL3_SOURCE_DIR (a checkout of SDL release-3.4.20, to build without the
 # download). The build needs the packages of the Linux job of
 # .github/workflows/build.yml.
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=${ASCENT_VERSION:-1.0}
+VERSION=${ASCENT_VERSION:-1.1}
 BUILD=${ASCENT_BUILD_DIR:-build-rel-linux}
 NAME=ascent-dtu-$VERSION-linux-$(uname -m)
 STAGE=$BUILD/stage/$NAME

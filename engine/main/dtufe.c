@@ -455,8 +455,9 @@ grs_bitmap *fe_egg_bitmap(char *name, int *trans)
 	// ASCENT: 0xAEDC3 puts the letter of the language ("efgi123" at
 	// 0x145750) in place of the last character of the name of a language
 	// bitmap; the names of the port have the English "e". The bitmaps of
-	// the Spanish letter on the disc are empty templates: the port uses
-	// one only if the language has its picture (dtulangart.h).
+	// the Spanish letter on the disc are empty templates, and so are some
+	// of the other languages: the port uses one only if the language has
+	// its picture (dtulangart.h).
 	if (i > 1 && lname[i - 1] == 'e' && dtu_lang_art_index()) {
 		char c = "efgi123"[dtu_lang_art_index()];
 		lname[i - 1] = c;

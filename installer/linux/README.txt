@@ -18,9 +18,10 @@ The setup asks for:
   disc image in it (for example the archive of archive.org; the setup
   reads it without unpacking it). An installed game is not enough, also
   not in a .zip archive,
-- the language of the game (English or Spanish) and the optional
-  downloads (upscaled textures and interface, upscaled movies, the
-  Spanish text, the replacement music).
+- the language of the game (English, Spanish, German, French or Italian)
+  and the optional downloads (upscaled textures and interface, upscaled
+  movies, the text of the game in the other languages, the replacement
+  music, the improved models).
 
 It downloads the files of the 1.3 patch, makes the data folder, and makes
 the command ascent-dtu (~/.local/bin) and a menu entry.

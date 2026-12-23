@@ -1,7 +1,7 @@
 /*
  * ascent-content: installs, removes, checks and repairs the downloadable
  * content of ASCENT (the upscaled textures, interface and movies, the
- * Spanish text, the replacement music), and
+ * text in the other languages, the replacement music), and
  * downloads the 1.3 patch pack for the setup program.
  *
  * This file is new. The DOS game had no downloadable content.
@@ -13,7 +13,8 @@
  *   ascent-content [--root DIR] remove PACK...
  *   ascent-content [--root DIR] verify PACK...
  *   ascent-content [--root DIR] [--url URL] repair PACK...
- * The window: --lang en|es (the launcher gives its language), else the
+ * The window: --lang CODE (en, es, de, fr, it; the launcher gives its
+ * language), else the
  * rule of the launcher (lc_ui_lang, launcher_core.h). The output of the
  * commands stays English: the setup program and the launcher read it.
  *   ascent-content [--root DIR] [--releases URL] update-check [--pre]
@@ -61,14 +62,13 @@
 #include "update.h"
 #include "launcher_core.h"		// the language and the catalog, as the launcher
 
-// The texts of the window: English, or Spanish from the catalog of the
-// program (engine/lang/es_port.catalog). LN marks them for
+// The texts of the window: English, or another language from the catalogs
+// of the program (engine/lang/<code>_port.catalog). LN marks them for
 // tools/lang_extract.py and test_launcher. The console output stays English
-// (the setup program reads it): Ui_lang is Spanish only in the window.
+// (the setup program reads it): Ui_lang changes only for the window.
 #define LN(s)	(s)
 static int Ui_lang = LC_LANG_EN;
 #define T(s)	lc_tr(Ui_lang, s)
-extern const unsigned char Lang_port_es[];
 
 enum { EXIT_USAGE = 1, EXIT_DOWNLOAD, EXIT_NO_PACK, EXIT_HASH, EXIT_WRITE, EXIT_6, EXIT_DAMAGED };
 
@@ -331,6 +331,9 @@ static const char *pack_title(const pack *p)
 		{ "ui",       LN("Upscaled interface pictures") },
 		{ "movies",   LN("Upscaled movies") },
 		{ "lang_es",  LN("Spanish text and pictures") },
+		{ "lang_de",  LN("German text and pictures") },
+		{ "lang_fr",  LN("French text and pictures") },
+		{ "lang_it",  LN("Italian text and pictures") },
 		{ "music",    LN("Replacement music") },
 		{ "models",   LN("Improved character and monster models") },
 		// the pack of the port sounds (removed on 2026-11-23): an installation
@@ -999,7 +1002,7 @@ static int update_all(char *result, int size, int *program_runs)
 enum { ID_LIST = 100, ID_INSTALL, ID_REMOVE, ID_REPAIR, ID_REFRESH, ID_CLOSE, ID_STATUS, ID_BAR, ID_PROGRAM, ID_UPDATE,
 	ID_UPDATE_ALL };
 static HWND List, Status, Bar, Buttons[6], Program, Update_button;
-static int Lang_arg = -1;		// --lang en|es: the language of the window (the launcher gives its own)
+static int Lang_arg = -1;		// --lang CODE: the language of the window (the launcher gives its own)
 static volatile LONG Busy;
 static int Job_cmd, Job_pack, Job_rc, Job_program_runs;
 static char Job_text[1200];
@@ -1342,7 +1345,7 @@ static int run_window(void)
 		}
 		inst_join(inst_cfg, sizeof(inst_cfg), Root, "default.cfg");
 		Ui_lang = Lang_arg >= 0 ? Lang_arg : lc_ui_lang(inst_cfg, user_cfg[0] ? user_cfg : NULL);
-		lc_catalog_load((const char *) Lang_port_es);
+		lc_catalogs_load();
 		Upd_tr = ui_tr;
 	}
 	icc.dwSize = sizeof(icc);

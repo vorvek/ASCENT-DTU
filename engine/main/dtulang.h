@@ -23,13 +23,16 @@
 
 #define DTU_LANG_EN		0
 #define DTU_LANG_ES		1
-#define DTU_LANG_COUNT	2
+#define DTU_LANG_DE		2
+#define DTU_LANG_FR		3
+#define DTU_LANG_IT		4
+#define DTU_LANG_COUNT	5
 
-// The language of the text. ascent.cfg keeps it as "Language=en" or
+// The language of the text. ascent.cfg keeps it as its code, for example
 // "Language=es" (dtuopts.c). The option -language CODE sets it for one run.
 extern int Dtu_language;
 
-const char *dtu_lang_code(int lang);		// "en", "es"
+const char *dtu_lang_code(int lang);		// "en", "es", "de", "fr", "it"
 const char *dtu_lang_label(int lang);		// the name of the language in that language
 int dtu_lang_from_code(const char *code);	// -1 if unknown
 

@@ -18,12 +18,13 @@
 
 int Dtu_language = DTU_LANG_EN;
 
-static const char *Lang_codes[DTU_LANG_COUNT] = { "en", "es" };
-static const char *Lang_labels[DTU_LANG_COUNT] = { "English", "Espa\xF1ol" };
+static const char *Lang_codes[DTU_LANG_COUNT] = { "en", "es", "de", "fr", "it" };
+static const char *Lang_labels[DTU_LANG_COUNT] = { "English", "Espa\xF1ol", "Deutsch", "Fran\xE7" "ais", "Italiano" };
 
 // The translations of the text of the code (engine/lang/<code>_port.catalog,
 // made into C by cmake/embed_text.cmake). The text is UTF-8.
-extern const unsigned char Lang_port_es[];
+extern const unsigned char Lang_port_es[], Lang_port_de[], Lang_port_fr[], Lang_port_it[];
+static const unsigned char *const Lang_port[DTU_LANG_COUNT] = { NULL, Lang_port_es, Lang_port_de, Lang_port_fr, Lang_port_it };
 
 const char *dtu_lang_code(int lang)
 {
@@ -240,8 +241,9 @@ void dtu_lang_item_tokens(char *s, int size, const char *name, const char *plura
 			len = (int) sizeof(out) - 1 - o;
 		memcpy(out + o, form, len);
 		// {item} is inside a sentence: the name starts with a small letter
-		// (the item names of the catalog all start with a common noun)
-		if (n == 6 && len > 0) {
+		// (the item names of the catalog all start with a common noun).
+		// German writes each noun with a capital letter: the name stays.
+		if (n == 6 && len > 0 && Dtu_language != DTU_LANG_DE) {
 			unsigned char c = (unsigned char) out[o];
 			if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7))
 				out[o] = (char) (c + 32);
@@ -514,8 +516,8 @@ static void load_language(int lang)
 	if (lang == DTU_LANG_EN)
 		return;
 	Load_entries = 0;
-	if (lang == DTU_LANG_ES) {
-		text = strdup((const char *) Lang_port_es);
+	if (Lang_port[lang]) {
+		text = strdup((const char *) Lang_port[lang]);
 		if (text) {
 			parse_catalog(text);
 			free(text);

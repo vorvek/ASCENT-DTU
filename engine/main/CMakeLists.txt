@@ -18,13 +18,15 @@ set(MAIN_SOURCES
 # ASCENT: the translations of the text of the code (dtulang.c,
 # docs/formats/lang.md) are part of the program: each
 # engine/lang/<code>_port.catalog becomes the C array Lang_port_<code>.
-set(LANG_PORT_C ${CMAKE_CURRENT_BINARY_DIR}/lang_port_es.c)
-add_custom_command(OUTPUT ${LANG_PORT_C}
-  COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog -DOUT=${LANG_PORT_C}
-    -DNAME=Lang_port_es -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
-  DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/es_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
-  VERBATIM)
-list(APPEND MAIN_SOURCES ${LANG_PORT_C})
+foreach(code es de fr it)
+  set(LANG_PORT_C ${CMAKE_CURRENT_BINARY_DIR}/lang_port_${code}.c)
+  add_custom_command(OUTPUT ${LANG_PORT_C}
+    COMMAND ${CMAKE_COMMAND} -DIN=${CMAKE_SOURCE_DIR}/engine/lang/${code}_port.catalog -DOUT=${LANG_PORT_C}
+      -DNAME=Lang_port_${code} -P ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+    DEPENDS ${CMAKE_SOURCE_DIR}/engine/lang/${code}_port.catalog ${CMAKE_SOURCE_DIR}/cmake/embed_text.cmake
+    VERBATIM)
+  list(APPEND MAIN_SOURCES ${LANG_PORT_C})
+endforeach()
 
 add_library(d_main OBJECT EXCLUDE_FROM_ALL ${MAIN_SOURCES})
 target_include_directories(d_main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -95,7 +97,7 @@ add_test(NAME test_data_io COMMAND test_data_io)
 
 # ASCENT: the item corrections (dtuitemfix.c). test_dtuitemfix checks the
 # tables and the lookups without the game data. tools/check_itemfix.py
-# checks the Spanish names of the corrected items and, when ASCENT_DATA_DIR
+# checks the translated names of the corrected items and, when ASCENT_DATA_DIR
 # has YPINN.BIN, compares the tables with the item lines of the game.
 # ASCENT: the table fixup of 1.3 (dtutblfix.c, 0x1A344). test_dtutblfix
 # applies it to records of the mission tables and checks a sample of each

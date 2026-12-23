@@ -437,6 +437,7 @@ static ubyte *patch_devlin(int id, ubyte *p, int *size)
 // The new strings have no entry gab.4.OFFSET: text() takes their
 // translation by the English text (the catalog of the port). Another
 // record (the one of the disc of 1.0 has 16699 bytes) is kept as it is.
+// tools/lang_extract.py reads the macros AL_*.
 #define AL_SAY2		"I have a new scroll of this circle: Mirror Image."
 #define AL_REPLY2	"The Mirror Image, please."
 #define AL_SAY4		"I also have a scroll of the Minor Globe of Invulnerability."

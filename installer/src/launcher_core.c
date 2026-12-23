@@ -51,15 +51,26 @@ int lc_opt_index(const char *key)
 	return -1;
 }
 
+static const char *const Lang_codes[LC_LANG_COUNT] = { "en", "es", "de", "fr", "it" };
+static const char *const Lang_labels[LC_LANG_COUNT] = { "English", "Espa\xC3\xB1ol", "Deutsch", "Fran\xC3\xA7" "ais", "Italiano" };
+
 const char *lc_lang_code(int lang)
 {
-	return lang == LC_LANG_ES ? "es" : "en";
+	return lang >= 0 && lang < LC_LANG_COUNT ? Lang_codes[lang] : "en";
+}
+
+const char *lc_lang_label(int lang)
+{
+	return lang >= 0 && lang < LC_LANG_COUNT ? Lang_labels[lang] : "English";
 }
 
 int lc_lang_from_code(const char *code)
 {
-	if (!strcmp(code, "en")) return LC_LANG_EN;
-	if (!strcmp(code, "es")) return LC_LANG_ES;
+	int i;
+
+	for (i = 0; i < LC_LANG_COUNT; i++)
+		if (!strcmp(code, Lang_codes[i]))
+			return i;
 	return -1;
 }
 
@@ -221,9 +232,14 @@ int lc_settings_save(const lc_settings *s, const char *user_cfg)
 // The catalog
 
 typedef struct { char *en, *tr; } lc_entry;
-static lc_entry *Cat;
-static int N_cat, Max_cat;
-static char *Cat_text;
+typedef struct {
+	lc_entry *e;
+	int n, max;
+	char *text;
+} lc_catalog;
+static lc_catalog Cats[LC_LANG_COUNT];
+
+extern const unsigned char Lang_port_es[], Lang_port_de[], Lang_port_fr[], Lang_port_it[];	// cmake/embed_text.cmake
 
 // The escapes of docs/formats/lang.md in place: \n, \t, \\, and \xNN (a
 // Latin-1 byte, as UTF-8).
@@ -253,34 +269,47 @@ static void unescape(char *s)
 	*o = 0;
 }
 
-static void cat_add(char *en, char *tr)
+static void cat_add(lc_catalog *c, char *en, char *tr)
 {
 	if (!en || !tr || !*tr)
 		return;
-	if (N_cat == Max_cat) {
-		lc_entry *m = realloc(Cat, (Max_cat = Max_cat ? Max_cat * 2 : 1024) * sizeof(*Cat));
+	if (c->n == c->max) {
+		int max = c->max ? c->max * 2 : 1024;
+		lc_entry *m = realloc(c->e, max * sizeof(*c->e));
 		if (!m)
 			return;
-		Cat = m;
+		c->e = m;
+		c->max = max;
 	}
 	unescape(en);
 	unescape(tr);
-	Cat[N_cat].en = en;
-	Cat[N_cat].tr = tr;
-	N_cat++;
+	c->e[c->n].en = en;
+	c->e[c->n].tr = tr;
+	c->n++;
 }
 
-void lc_catalog_load(const char *text)
+void lc_catalogs_load(void)
+{
+	lc_catalog_load(LC_LANG_ES, (const char *) Lang_port_es);
+	lc_catalog_load(LC_LANG_DE, (const char *) Lang_port_de);
+	lc_catalog_load(LC_LANG_FR, (const char *) Lang_port_fr);
+	lc_catalog_load(LC_LANG_IT, (const char *) Lang_port_it);
+}
+
+void lc_catalog_load(int lang, const char *text)
 {
 	char *line, *next, *en = NULL, *tr = NULL;
+	lc_catalog *c;
 
-	free(Cat_text);
-	free(Cat);
-	Cat = NULL;
-	N_cat = Max_cat = 0;
-	if (!text || !(Cat_text = strdup(text)))
+	if (lang <= LC_LANG_EN || lang >= LC_LANG_COUNT)
 		return;
-	for (line = Cat_text; line && *line; line = next) {
+	c = &Cats[lang];
+	free(c->text);
+	free(c->e);
+	memset(c, 0, sizeof(*c));
+	if (!text || !(c->text = strdup(text)))
+		return;
+	for (line = c->text; line && *line; line = next) {
 		next = strchr(line, '\n');
 		if (next)
 			*next++ = 0;
@@ -288,7 +317,7 @@ void lc_catalog_load(const char *text)
 		if (line[0] == '#')
 			continue;
 		if (!line[0] || !strncmp(line, "id:", 3)) {
-			cat_add(en, tr);
+			cat_add(c, en, tr);
 			en = tr = NULL;
 			continue;
 		}
@@ -297,28 +326,31 @@ void lc_catalog_load(const char *text)
 		else if (!strncmp(line, "tr:", 3))
 			tr = line + 3 + (line[3] == ' ');
 	}
-	cat_add(en, tr);
+	cat_add(c, en, tr);
 }
 
-int lc_has_tr(const char *en)
+static const lc_entry *cat_find(int lang, const char *en)
 {
 	int i;
-	for (i = 0; en && i < N_cat; i++)
-		if (!strcmp(Cat[i].en, en))
-			return 1;
-	return 0;
+
+	if (lang <= LC_LANG_EN || lang >= LC_LANG_COUNT || !en || !*en)
+		return NULL;
+	for (i = 0; i < Cats[lang].n; i++)
+		if (!strcmp(Cats[lang].e[i].en, en))
+			return &Cats[lang].e[i];
+	return NULL;
+}
+
+int lc_has_tr(int lang, const char *en)
+{
+	return cat_find(lang, en) != NULL;
 }
 
 const char *lc_tr(int lang, const char *en)
 {
-	int i;
+	const lc_entry *e = cat_find(lang, en);
 
-	if (lang != LC_LANG_ES || !en || !*en)
-		return en;
-	for (i = 0; i < N_cat; i++)
-		if (!strcmp(Cat[i].en, en))
-			return Cat[i].tr;
-	return en;
+	return e ? e->tr : en;
 }
 
 // ---------------------------------------------------------------------

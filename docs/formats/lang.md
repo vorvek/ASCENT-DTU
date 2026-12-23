@@ -5,6 +5,9 @@ that language exists. The English text stays in the game files and in the
 code. A catalog maps each English text to its translation. The format and
 the ids below are those of the port. The original game has no such file.
 
+The languages: Spanish (`es`), German (`de`), French (`fr`) and Italian
+(`it`). The examples below are Spanish, the first translation.
+
 Code: `engine/main/dtulang.c` (loader and lookups), `tools/lang_extract.py`
 (extraction, parts, merge, check), `cmake/embed_text.cmake` (the translation
 of the text of the code goes into the program).
@@ -44,7 +47,7 @@ ends it. The keys:
 | `dup` | The id of the first entry with the same English text (same source kind). |
 | `en` | The English text. |
 | `tr` | The translation. An empty `tr` (with a non-empty `en`) is no translation. |
-| `gender` | Only for a name of the tables (`tbl.*`) and a creature name of the text file (`tex.*`): the grammatical gender of the translation, `m` or `f` (below). Optional. |
+| `gender` | Only for a name of the tables (`tbl.*`) and a creature name of the text file (`tex.*`): the grammatical gender of the translation, `m` or `f`, in German also `n` (below). Optional. |
 | `plural` | Only for a name of the tables (`tbl.*`): the plural of the translation (below). Optional. |
 
 Values are one line. Escapes: `\n` line break, `\t` tab, `\\` backslash,
@@ -53,7 +56,9 @@ Values are one line. Escapes: `\n` line break, `\t` tab, `\\` backslash,
 `gab.*` the script tokens are words in braces: `{name}` (byte 9, the name of the
 player), `{class}` (10), `{classes}` (11), `{race}` (12), `{races}` (13),
 `{boy}` (14), `{man}` (15), `{sir}` (16), `{gentleman}` (17)
-(docs/re/scripts.md, section 3.1).
+(docs/re/scripts.md, section 3.1). The few strings of the code that go
+through the script interpreter (the `AL_*` texts of `dtuscript.c`) use the
+same words.
 
 The program reads `id`, `en`, `tr`, `gender` and `plural` and ignores the
 other keys. The text of
@@ -112,6 +117,11 @@ text (the HUD message, the message box of the game, `nm_messagebox`, the
 text of a script) resolve the tokens once more after the values are
 filled in; the subtitles are resolved when they are read. A token is
 resolved once: the result is not read again.
+
+German and `{sex:}`: the token has two forms, so a neuter noun (`gender: n`)
+takes the first form, as a masculine one does. A German text avoids an
+article or an ending that would have to follow the neuter (for example a
+participle, which does not change: `%s %s betäubt`).
 
 The spell messages of `dtuspell.c` (`say`) resolve the tokens of the format
 for the subject of the message: the player's sex when the subject is the
@@ -200,7 +210,7 @@ gender: f
 plural: Dagas
 ```
 
-`gender` is `m` or `f`: the gender of the head noun of the name
+`gender` is `m` or `f` (German: `m`, `f` or `n`): the gender of the head noun of the name
 (`Poción de sanación` is `f`, plural `Pociones de sanación`). `plural` is
 the whole name in the plural, with the same `\xNN` escapes as `tr`. A name
 that is plural already has its own text as the plural (`Botas`). A
@@ -230,7 +240,8 @@ has its own short names for the English names that do not fit
 
 `lang_extract.py merge` copies both fields from the parts into
 `<code>.catalog` (and to the entries with the same English text, `dup`).
-`merge` and `check` report an error for a `gender` other than `m` or `f`,
+`merge` and `check` report an error for a `gender` other than `m` or `f`
+(`n` is allowed for the languages of `NEUTER_LANGS`: German),
 for the fields on an id that is not `tbl.*`, and for a plural with a
 placeholder, a brace, a `|`, other `\xNN` escapes than `tr` or characters
 the fonts cannot show. When any entry of the language has the fields, each
@@ -245,9 +256,9 @@ or `|` and may be empty; anything else stays as it is):
 
 | Token | Gives |
 |---|---|
-| `{item:MASC\|FEM}` | MASC for a masculine name or a name with no `gender`, FEM for a feminine name |
+| `{item:MASC\|FEM}` | MASC for a masculine or a neuter name or a name with no `gender`, FEM for a feminine name |
 | `{qty:ONE\|MANY}` | ONE when the quantity is 1, MANY for any other quantity (also "many") |
-| `{item}` | the name: the translation for a quantity of 1, else the `plural`, with a small first letter (the name is inside a sentence) |
+| `{item}` | the name: the translation for a quantity of 1, else the `plural`, with a small first letter (the name is inside a sentence; in German the noun keeps its capital) |
 
 The quantity is the stock of the line (the buy box, "many" for a stock of
 100 or more or no limit) or the number the player has (the sell box and
@@ -325,7 +336,7 @@ the tables and are translated where they are shown.
   marks a string that one of these places translates.
 
 `tools/lang_extract.py extract` collects the strings of the code: the
-arguments of `LT`, `LN`, `HUD_init_message` (the first), `say`, `say_effect`,
+macros `#define AL_...` of `dtuscript.c` and the arguments of `LT`, `LN`, `HUD_init_message` (the first), `say`, `say_effect`,
 `dtu_char_choice`, `nm_messagebox`, `fe_help_message`,
 `dtu_display_add_message` in the files of `MAIN_SOURCES`
 (`engine/main/CMakeLists.txt`), when the string has two letters in a row;
@@ -346,16 +357,18 @@ The catalog of a language: `<code>.catalog` in the first of: the directory of
 the option `-langdir DIR`, `lang` in the directory of the user (with a
 `-datadir` run: `lang` in the current directory), `<hd>/lang` (the hd
 directory, `dtu_hd_dir`), `lang` in each data directory, `lang` next to the
-executable. The content pack `lang_es` (`tools/content_pack.py`) installs
-`hd/lang/es.catalog` and the subtitles. The translation of the text of the code
-is in the program; the file can change it too (its later entries win).
+executable. The content packs `lang_es`, `lang_de`, `lang_fr` and `lang_it`
+(`tools/content_pack.py`) install `hd/lang/<code>.catalog`, the subtitles and
+the pictures. The translation of the text of the code
+is in the program (`Lang_port` of `dtulang.c`, one table for each language);
+the file can change it too (its later entries win).
 
-The setting: `Language=en` or `Language=es` in `ascent.cfg`; the item
+The setting: `Language=en`, `es`, `de`, `fr` or `it` in `ascent.cfg`; the item
 "Language..." of the options menu of the front end and of the options menu of
 the game (F2) changes it at once. The option `-language CODE` sets it for one
 run, `-nosubtitles` turns the subtitles off. An installed game first reads
-`default.cfg` next to the executable (same format; the Spanish setup program
-writes `Language=es` there when it installs `lang_es`), then `ascent.cfg`,
+`default.cfg` next to the executable (same format; the setup program writes
+`Language=<code>` there when it installs the pack of its own language), then `ascent.cfg`,
 whose `Language=` wins (docs/install.md).
 
 ## Subtitles
@@ -387,8 +400,8 @@ in place of the small letters.
 
 At load time (`gr_init_font`, `engine/2d/font.c`) each font gets the Latin-1
 letters a e i o u with acute, grave, circumflex and diaeresis, n with tilde,
-A E I O U with acute, U with diaeresis, N with tilde, c and C with cedilla,
-and the inverted ! and ?: in `FNTEMFS_` a copy of the code page 437 glyph (the
+A E I O U with acute, grave, circumflex and diaeresis, N with tilde, c and C
+with cedilla, the German sharp s, and the inverted ! and ?: in `FNTEMFS_` a copy of the code page 437 glyph (the
 letters it has), else the base letter with an accent drawn in the color of the
 glyph (an i loses its dot first; a letter with no free row above it is made
 lower by the height of the accent; the inverted marks are the glyphs upside
@@ -399,7 +412,11 @@ font of 6 rows, checked) U, O and I lose two equal rows and get the accent
 with an empty row under it, so `Ú` is a small u with an accent, not an O;
 A, E and N lose one row and get an accent of one row on the letter, the
 acute or grave accent over an empty pixel of the top row when there is
-one. The test `test_2d` (`engine/2d`, ctest) writes `test_2d_glyphs.ppm` (every font, the
+one. The sharp s (223): two S in a font with capitals only (`FNTEMFL_`,
+`FNTEMLS_`), else a glyph made from the B with an open lower left side. The
+cedilla has one row in the small fonts. The code page 437 of `FNTEMFS_` has
+the sharp s at 225 and no capital with a grave or circumflex accent: those are
+drawn as in the other fonts. The test `test_2d` (`engine/2d`, ctest) writes `test_2d_glyphs.ppm` (every font, the
 letters of the translations, three times the size) for a look by eye.
 The other new characters (161 to 255) are drawn as a space. The font
 files do not change. The text functions read the bytes of a string as unsigned
@@ -440,10 +457,13 @@ Where the program uses them:
   are empty templates). The port loads the sheet of the language if the
   language has the file `orig/febgnd_74.png` (or 82), else the English sheet.
   A change of the language loads the sheet and the picture of the play
-  screen again at the next change of the mode.
+  screen again at the next change of the mode. The language number of the
+  executable is 1 for French, 2 for German, 3 for Italian and 4 for Spanish
+  (`dtu_lang_art_index`), so the files are `febgnd_71`/`79`, `72`/`80` and
+  `73`/`81.png`.
 - `fe_egg_bitmap` (`dtufe.c`): a name whose last letter is `e` (the English
   letter of 0xAEDC3) takes the letter of the language (`efgi123`, 0x145750:
-  `1` for Spanish) if the language has the file `orig/egg_<that name>.png`;
+  `f` for French, `g` for German, `i` for Italian, `1` for Spanish) if the language has the file `orig/egg_<that name>.png`;
   the file is the whole bitmap (the Spanish bitmaps on the disc are empty
   templates).
 - The upscaled interface (`dtuhdui.c`, `plat_gpu_ui_picture`) draws
@@ -451,8 +471,14 @@ Where the program uses them:
   change of the language makes the texture again.
 
 `tools/ui_lang.py` makes the files (Codex CLI image generation on crops of
-the upscaled pictures, see its comment); `tools/content_pack.py lang_es`
-packs them. The name of the city on the Waterdeep picture (FEBGND 10, the
+the upscaled pictures, see its comment); `tools/content_pack.py lang_<code>`
+packs them. For German, French and Italian it first takes the art of the disc
+that 1.3 never shows (docs/re/frontend.md, section 14): the button sheets, the
+market buttons and the banner of Waterdeep (German `TIEFWASSER`, French
+`EAUPROFONDE`; Italian has no banner, the city keeps its English name). Codex
+draws only the words that are empty templates on the disc (`DISC_WORDS`): the
+title of the character creation, `NAME`, `PORTRAIT`, `ALIGNMENT`, the
+alignments, `ACCEPT`, `REJECT` and `SPELLS`. The name of the city on the Waterdeep picture (FEBGND 10, the
 job `p10_title`) is drawn by `tools/ui_lang_title.py` (the old letters
 filled with the parchment, the new words in a bold serif font with the
 color and the shading of the old letters), then `ui_lang.py build` makes

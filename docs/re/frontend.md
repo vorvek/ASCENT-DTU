@@ -894,9 +894,9 @@ DTUGAME.EXE has three ways to show an interface picture in another language
   81) M I S P, USA, FISSO, RILASCIA, SPELLS, INVENTORIO, PAUSA, MAPPA,
   STATISTICHE. 74 (Spanish), 75 and 76 are the English sheet with the name
   of the language written over each button (templates), and so are 82 to
-  84. The low resolution sheets 80 and 81 have a width of 563 and 564 in
-  the index and look sheared when decoded with that width (not checked
-  further). `HRISBTN.PCH` (the second images of SPELLS, "INV.") has no
+  84. The low resolution sheets 80 and 81 have a width of 563 in the
+  index, but their rows are 564 pixels long: with 564 the button images are
+  where the English sheet has them (checked). `HRISBTN.PCH` (the second images of SPELLS, "INV.") has no
   language version.
 - The bitmaps of PORTAL.EGG whose name ends with the language letter
   (0xAEDC3 puts the letter of `efgi123` in place of the last `_`): the
@@ -907,11 +907,14 @@ DTUGAME.EXE has three ways to show an interface picture in another language
   `i` (English, French, German, Italian words) and `1`, `2`, `3` (empty
   templates: "Unknown 1, 2, or 3").
 - The language overlays of localize.c (0xAECAF, run after the load of a
-  screen; not read): FEBGND 162 to 167 (the five market buttons; 162
+  screen; the records at 0x14585F, 0x145853 and 0x14586B give the positions
+  (75, 10) for the name of the Waterdeep screen, (424, 12) for the market
+  buttons and (420, 160) for the alignment labels): FEBGND 162 to 167 (the five market buttons; 162
   French ACHETER, VENDRE, ARMES, ARMURES, DIVERS, 163 German KAUFEN,
   VERKAUFEN, WAFFEN, PANZER, VERSCHIED, 164 Italian ACQUISTA, VENDI, ARMI,
   ARMATURA, VARIE, 165 to 167 templates), 168 to 172 (the name of the
-  Waterdeep screen: 168 French EAUPROFONDE, the others not read), 173 to
+  Waterdeep screen: 168 French EAUPROFONDE, 169 German TIEFWASSER, 170 to
+  172 templates; Italian has none), 173 to
   178 (the six alignment labels: all six are templates with the name of
   the language) and 179 to 184 (ACCEPT and REJECT of the quantity window:
   templates). The order is French first, so the entry is 161 + language
@@ -948,6 +951,25 @@ language"), made with `tools/ui_lang.py`:
 | FEBGND 64, 67 | (454,312), (454,354), (547,354) | MAP, STATS, REST | MAPA, CARACT., REPOSO |
 | FEBGND 57, 58, 61 | (8,176), (227,177), (227,178) | S | C |
 | FEBGND 59, 60 | (274,156), (227,178), (273,178) | S, USE, DROP | C, USAR, SOLTAR |
+
+The German, French and Italian pictures take the art of the disc where it
+has words (the sheets 71 to 73 and 79 to 81, the market buttons 162 to 164,
+the names 168 and 169, the `lbm` bitmaps with `f`, `g`, `i`). The words that the
+disc has only as templates are new:
+
+| English | German | French | Italian |
+|---|---|---|---|
+| XPEATION-XHA (FEBGND 2) | XHAPAKTEP (CHARAKTER) | XPEATION-ΠJ (CREATION-PJ) | XPEAZIONE-ΠΓ (CREAZIONE-PG) |
+| WATERDEEP (FEBGND 10) | TIEFWASSER (disc) | EAUPROFONDE (disc) | WATERDEEP |
+| NAME, PORTRAIT, ALIGNMENT | NAME, PORTRÄT, GESINNUNG | NOM, PORTRAIT, ALIGNEMENT | NOME, RITRATTO, ALLINEAMENTO |
+| LAWFUL GOOD, LAWFUL NEUTRAL | RECHTSCH. GUT, RECHTSCH. NEUTRAL | LOYAL BON, LOYAL NEUTRE | LEGALE BUONO, LEGALE NEUTRALE |
+| NEUTRAL GOOD, TRUE NEUTRAL | NEUTRAL GUT, ABSOLUT NEUTRAL | NEUTRE BON, NEUTRE ABSOLU | NEUTRALE BUONO, NEUTRALE PURO |
+| CHAOTIC GOOD, CHAOTIC NEUTRAL | CHAOTISCH GUT, CHAOTISCH NEUTRAL | CHAOTIQUE BON, CHAOTIQUE NEUTRE | CAOTICO BUONO, CAOTICO NEUTRALE |
+| ACCEPT, REJECT (FEBGND 25) | ANNEHMEN, ABLEHNEN | ACCEPTER, REFUSER | ACCETTA, RIFIUTA |
+| SPELLS (sheet 70, FEBGND 65) | ZAUBER | SORTS | INCANTESIMI |
+
+The one image of the French sheet 71 with REST (the button of the map screen at
+rest) gets the REPOS of the statistics screen.
 
 The M I S R table: M Mapa, I Inventario, C Características (the French sheet
 has P, the German S for Statistik), R Reposo. INV. (Inventario) stays.

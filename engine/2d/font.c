@@ -696,7 +696,11 @@ void decode_data_asm(ubyte *data, int num_pixels, ubyte * colormap, int * count 
 #define ACC_TILDE		5
 #define ACC_CEDIL		6
 #define ACC_FLIP		7		// the base glyph upside down (inverted ! and ?)
+#define ACC_SHARP_S		8		// the German sharp s (glyph_sharp_s)
 
+// cp437 0: composed in FNTEMFS_ too (code page 437 does not have the letter,
+// or the glyph of the font is not clear: 140, 147 and 150 of FNTEMFS_ have
+// a closed ring as the circumflex).
 static const struct { ubyte code, base, accent, cp437; } Latin1_letters[] = {
 	{ 0xE1, 'a', ACC_ACUTE, 160 }, { 0xE9, 'e', ACC_ACUTE, 130 }, { 0xED, 'i', ACC_ACUTE, 161 },
 	{ 0xF3, 'o', ACC_ACUTE, 162 }, { 0xFA, 'u', ACC_ACUTE, 163 }, { 0xFC, 'u', ACC_DIAER, 129 },
@@ -706,10 +710,15 @@ static const struct { ubyte code, base, accent, cp437; } Latin1_letters[] = {
 	{ 0xA1, '!', ACC_FLIP, 173 },
 	{ 0xE0, 'a', ACC_GRAVE, 133 }, { 0xE8, 'e', ACC_GRAVE, 138 }, { 0xEC, 'i', ACC_GRAVE, 141 },
 	{ 0xF2, 'o', ACC_GRAVE, 149 }, { 0xF9, 'u', ACC_GRAVE, 151 }, { 0xE2, 'a', ACC_CIRC, 131 },
-	{ 0xEA, 'e', ACC_CIRC, 136 },  { 0xEE, 'i', ACC_CIRC, 140 },  { 0xF4, 'o', ACC_CIRC, 147 },
-	{ 0xFB, 'u', ACC_CIRC, 150 },  { 0xE4, 'a', ACC_DIAER, 132 }, { 0xEB, 'e', ACC_DIAER, 137 },
+	{ 0xEA, 'e', ACC_CIRC, 136 },  { 0xEE, 'i', ACC_CIRC, 0 },    { 0xF4, 'o', ACC_CIRC, 0 },  
+	{ 0xFB, 'u', ACC_CIRC, 0 },    { 0xE4, 'a', ACC_DIAER, 132 }, { 0xEB, 'e', ACC_DIAER, 137 },
 	{ 0xEF, 'i', ACC_DIAER, 139 }, { 0xF6, 'o', ACC_DIAER, 148 }, { 0xE7, 'c', ACC_CEDIL, 135 },
 	{ 0xC7, 'C', ACC_CEDIL, 128 },
+	{ 0xC0, 'A', ACC_GRAVE, 0 },   { 0xC8, 'E', ACC_GRAVE, 0 },   { 0xCC, 'I', ACC_GRAVE, 0 },
+	{ 0xD2, 'O', ACC_GRAVE, 0 },   { 0xD9, 'U', ACC_GRAVE, 0 },   { 0xC2, 'A', ACC_CIRC, 0 },
+	{ 0xCA, 'E', ACC_CIRC, 0 },    { 0xCE, 'I', ACC_CIRC, 0 },    { 0xD4, 'O', ACC_CIRC, 0 },
+	{ 0xDB, 'U', ACC_CIRC, 0 },    { 0xC4, 'A', ACC_DIAER, 142 }, { 0xCB, 'E', ACC_DIAER, 0 },
+	{ 0xCF, 'I', ACC_DIAER, 0 },   { 0xD6, 'O', ACC_DIAER, 153 }, { 0xDF, 'B', ACC_SHARP_S, 225 },
 };
 #define N_LATIN1_LETTERS	((int) (sizeof(Latin1_letters) / sizeof(Latin1_letters[0])))
 
@@ -898,6 +907,10 @@ static void glyph_compose(ubyte *px, int w, int h, int accent)
 			for (x = cx - 1; x < cx + t && x < w; x++)
 				if (x >= 0)
 					px[(bottom + 2) * w + x] = color;
+		} else if (bottom + 1 < h) {
+			// ASCENT: one row (FNTEMHS_, FNTEMLS_): a point under the letter
+			for (x = cx; x < cx + t && x < w; x++)
+				px[(bottom + 1) * w + x] = color;
 		}
 		return;
 	}
@@ -1035,6 +1048,88 @@ draw:
 	}
 }
 
+// ASCENT: the German sharp s. A font whose small letters are capitals
+// (FNTEMFL_, FNTEMLS_) gets SS, the capital form. Else the letter is made
+// from B: the lower bowl gets free from the stem (the first columns of the
+// lower counter go through the middle bar and the bottom bar) and the top
+// left corner is round.
+static int glyph_sharp_s(grs_font *font, ubyte *px, int *w)
+{
+	static ubyte a[64 * 64], b[64 * 64];
+	int h = font->ft_h, wa, wb, x, y, top, bottom, minx, stem, outline = GL_EMPTY, row = -1, x0 = 0, x1 = 0, mid;
+
+	if (!glyph_get(font, 'S', a, &wa))
+		return 0;
+	if (glyph_get(font, 's', b, &wb) && wa == wb && !memcmp(a, b, wa * h) && 2 * wa <= 64) {
+		for (y = 0; y < h; y++)
+			for (x = 0; x < wa; x++)
+				px[y * 2 * wa + x] = px[y * 2 * wa + wa + x] = a[y * wa + x];
+		*w = 2 * wa;
+		return 1;
+	}
+	if (!glyph_get(font, 'B', px, w))
+		return 0;
+	wa = *w;
+	for (top = 0; top < h && row_empty(px, wa, top); top++)
+		;
+	for (bottom = h - 1; bottom > top && row_empty(px, wa, bottom); bottom--)
+		;
+	for (minx = 0; minx < wa - 1 && px[(top + bottom) / 2 * wa + minx] == GL_EMPTY; minx++)
+		;
+	// A font with an outline (FNTECLL_, FNTECHL_): its first row has one
+	// color, which also fills the counters
+	if ((font->ft_flags & FT_COLOR) && h > 18) {
+		outline = px[top * wa + minx + 1];
+		top += 2;
+		bottom -= 2;
+	}
+	mid = (top + bottom) / 2;
+	// The lower counter: the row of the lower half with the widest gap
+	// between the stem and the bowl
+	for (y = mid + 1; y < bottom; y++) {
+		int s, e;
+		for (s = minx + 1; s < wa && px[y * wa + s] != outline; s++)
+			;
+		for (e = s; e < wa && px[y * wa + e] == outline; e++)
+			;
+		if (e < wa && e - s > x1 - x0) {
+			row = y;
+			x0 = s;
+			x1 = e;
+		}
+	}
+	if (row < 0)
+		return 1;
+	if (outline == GL_EMPTY) {
+		x1 = x0 + 1 + (h > 12);
+		px[top * wa + minx] = GL_EMPTY;
+	} else {
+		x0--;		// with the dark edges of the stem and of the bowl
+		x1++;
+	}
+	// The middle bar starts under the upper counter
+	for (y = mid; y > top && px[y * wa + (x0 + x1) / 2] == outline; y--)
+		;
+	stem = y;
+	for (y = stem; y > top && px[(y - 1) * wa + (x0 + x1) / 2] != outline; y--)
+		;
+	for (; y <= bottom; y++)
+		memcpy(px + y * wa + x0, px + row * wa + x0, x1 - x0);
+	return 1;
+}
+
+// ASCENT: the letter i of the list in the work form. 1 if the font has the
+// base letter.
+static int latin1_glyph(grs_font *font, int i, ubyte *px, int *w)
+{
+	if (Latin1_letters[i].accent == ACC_SHARP_S)
+		return glyph_sharp_s(font, px, w);
+	if (!glyph_get(font, Latin1_letters[i].base, px, w))
+		return 0;
+	glyph_compose(px, *w, font->ft_h, Latin1_letters[i].accent);
+	return 1;
+}
+
 // ASCENT: the memory of the added glyphs of each font, which
 // gr_close_font frees.
 #define LATIN1_STORES 16
@@ -1066,16 +1161,22 @@ static void font_add_latin1(grs_font *font)
 	// the glyphs in place, and compose the letters that it does not have.
 	if (font->ft_maxchar == 255 && !(font->ft_flags & FT_PROPORTIONAL)) {
 		int size = ((font->ft_flags & FT_COLOR) ? font->ft_w : BITS_TO_BYTES(font->ft_w)) * h;
-		for (i = 0; i < N_LATIN1_LETTERS; i++) {
-			int c = Latin1_letters[i].code;
+		// The new glyphs first go to a buffer: a code of the list can be
+		// the code page 437 number of another letter (0xE1: sharp s)
+		p = store = (ubyte *) malloc(N_LATIN1_LETTERS * size);
+		if (!store)
+			return;
+		for (i = 0; i < N_LATIN1_LETTERS; i++, p += size) {
+			memcpy(p, font->ft_data + (Latin1_letters[i].code - font->ft_minchar) * size, size);
 			if (Latin1_letters[i].cp437 && glyph_get(font, Latin1_letters[i].cp437, px, &w))
 				;
-			else if (glyph_get(font, Latin1_letters[i].base, px, &w))
-				glyph_compose(px, w, h, Latin1_letters[i].accent);
-			else
+			else if (!latin1_glyph(font, i, px, &w) || w != font->ft_w)
 				continue;
-			glyph_put(font, font->ft_data + (c - font->ft_minchar) * size, px, w);
+			glyph_put(font, p, px, w);
 		}
+		for (i = 0; i < N_LATIN1_LETTERS; i++)
+			memcpy(font->ft_data + (Latin1_letters[i].code - font->ft_minchar) * size, store + i * size, size);
+		free(store);
 		return;
 	}
 	if (font->ft_maxchar >= 0xA1)
@@ -1111,7 +1212,7 @@ static void font_add_latin1(grs_font *font)
 	font->ft_maxchar = 255;
 
 	for (i = 0; i < N_LATIN1_LETTERS; i++)
-		if (glyph_get(font, Latin1_letters[i].base, px, &w))
+		if (latin1_glyph(font, i, px, &w))
 			total += ((font->ft_flags & FT_COLOR) ? w : BITS_TO_BYTES(w)) * h;
 	// The memory of the new glyphs stays until gr_close_font.
 	store = p = (ubyte *) malloc(total > 0 ? total : 1);
@@ -1125,9 +1226,8 @@ static void font_add_latin1(grs_font *font)
 	}
 	for (i = 0; i < N_LATIN1_LETTERS; i++) {
 		int c = Latin1_letters[i].code;
-		if (!glyph_get(font, Latin1_letters[i].base, px, &w))
+		if (!latin1_glyph(font, i, px, &w))
 			continue;
-		glyph_compose(px, w, h, Latin1_letters[i].accent);
 		glyph_put(font, p, px, w);
 		font->ft_chars[c - font->ft_minchar] = p;
 		font->ft_widths[c - font->ft_minchar] = w;
