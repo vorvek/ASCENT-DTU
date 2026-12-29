@@ -1779,6 +1779,22 @@ id: port.load_game
 en: Load Game
 tr: Spiel laden
 
+id: port.quicksave
+en: Quicksave
+tr: Schnellspeichern
+
+id: port.quickload
+en: Quickload
+tr: Schnellladen
+
+id: port.game_saved
+en: Game saved.
+tr: Spiel gespeichert.
+
+id: port.no_quicksave_found
+en: No quicksave found.
+tr: Kein Schnellspeicherstand.
+
 id: port.save_game
 en: Save Game
 tr: Spiel speichern

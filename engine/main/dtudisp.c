@@ -480,6 +480,7 @@ static ubyte Key_was_down[256];
 static int Inv_held = -1;					// see the inventory screen
 static int Inv_held_spell = -1;			// the spell that the cursor holds (a reference of list 1 or 2), or -1
 static int Inv_browse = 0;				// the list of the inventory screen, see there
+static fix Save_notice_time;
 static int next_browse(int b);
 static int Mouse_was_down = 0;
 static int Rmouse_was_down = 0;		// ASCENT: the right button (the description window)
@@ -1265,6 +1266,14 @@ void dtu_display_set_immersive(int on)
 	}
 }
 
+void dtu_display_pad_mode(void)
+{
+	if (nm_pointer_held() || dtu_dlg_is_open() || dtu_desc_is_open() || dtu_scroll_is_open() || Dtu_player_dead)
+		plat_pad_set_mode(PLAT_PAD_MENU);
+	else
+		plat_pad_set_mode(mode_needs_cursor(Dtu_interface_mode) ? PLAT_PAD_INVENTORY : PLAT_PAD_GAME);
+}
+
 static void immersive_follow_mode(int old_mode, int mode)
 {
 	if (!Dtu_display_active)
@@ -1290,6 +1299,7 @@ void dtu_display_select_mode(int mode)
 	if (mode < 0 || mode > DTU_IM_LETTERBOX || mode == 1 || mode == 2)
 		return;
 	Dtu_interface_mode = mode;
+	dtu_display_pad_mode();
 	immersive_follow_mode(old_mode, mode);		// ASCENT: see above
 	Dtu_automap_active = 0;		// 0x40922: a new map screen follows the player
 	Button_pressed = Button_shown = -1;
@@ -1439,6 +1449,7 @@ int dtu_display_init(void)
 	Msg_first = 0;
 	memset(Key_was_down, 0, sizeof(Key_was_down));
 	Dtu_display_active = 1;
+	Save_notice_time = 0;
 	dtu_display_select_mode(DTU_IM_MAIN);
 	if (!Interface_bm) {
 		Dtu_display_active = 0;
@@ -2709,6 +2720,49 @@ int dtu_display_view_attack(void)
 	return View_attack && !Dtu_immersive;
 }
 
+static void pad_inventory_move(void)
+{
+	static int last_x, last_y;
+	int ax = plat_pad_axis(PLAT_PAD_LEFTX), ay = plat_pad_axis(PLAT_PAD_LEFTY);
+	int dx = (ax > 16384) - (ax < -16384), dy = (ay > 16384) - (ay < -16384);
+	int x = dx == last_x ? 0 : dx, y = dy == last_y ? 0 : dy;
+	int *sel, *first, n, next, px, py, qy;
+
+	last_x = dx;
+	last_y = dy;
+	x += !!plat_pad_button_presses(PLAT_PAD_DPAD_RIGHT) - !!plat_pad_button_presses(PLAT_PAD_DPAD_LEFT);
+	y += !!plat_pad_button_presses(PLAT_PAD_DPAD_DOWN) - !!plat_pad_button_presses(PLAT_PAD_DPAD_UP);
+	int spells = plat_pad_button_presses(PLAT_PAD_RSHOULDER);
+	int items = plat_pad_button_presses(PLAT_PAD_LSHOULDER);
+	if (Inv_held >= 0 || Inv_held_spell >= 0)
+		return;
+	if (spells)
+		do_action(ACT_SPELLS);
+	if (items)
+		Inv_browse = 0;
+	if (!x && !y && !items && !spells)
+		return;
+	first = inv_list(&n);
+	if (n < 1)
+		return;
+	sel = Inv_browse ? &Spell_sel[Inv_browse - 1] : &Inv_sel;
+	next = *sel;
+	if (next < *first || next >= *first + 10)
+		next = *first;
+	else if (y)
+		next += y > 0 ? 2 : -2;
+	else if (x)
+		next = (next & ~1) + (x > 0);
+	if (next >= n && y > 0 && (*sel & ~1) + 2 < n)
+		next = n - 1;
+	if (next >= 0 && next < n)
+		*sel = next;
+	if (*sel < *first || *sel >= *first + 10)
+		*first = (*sel / 10) * 10;
+	inv_cell_pos(*sel - *first, &px, &py, &qy);
+	mouse_set_pos(px + SC(8), py + SC(8));
+}
+
 static void do_input(int mx, int my)
 {
 	int down, new_press, pressed, released, i;
@@ -2850,6 +2904,20 @@ static void do_input(int mx, int my)
 			}
 		}
 	}
+	int pad = plat_pad_mode() == PLAT_PAD_INVENTORY;
+	if (pad && plat_pad_button_presses(PLAT_PAD_B)) {
+		dtu_display_select_mode(Saved_mode);
+		return;
+	}
+	int equip = key_acts(KEY_ENTER), use = key_acts(KEY_U), inspect = key_acts(KEY_DIVIDE);
+	if (pad && inventory_mode()) {
+		int free_hand = Inv_held < 0 && Inv_held_spell < 0;
+		pad_inventory_move();
+		mouse_get_pos(&mx, &my);
+		equip |= plat_pad_button_presses(PLAT_PAD_A) && free_hand;
+		use |= plat_pad_button_presses(PLAT_PAD_Y) && free_hand;
+		inspect |= plat_pad_button_presses(PLAT_PAD_X) && free_hand;
+	}
 	// ASCENT: keys for the inventory screen. The original has the mouse
 	// only. Comma and period choose an entry, Enter wears it or takes it
 	// off or takes it in the hand, U uses it, Backspace drops it.
@@ -2859,26 +2927,26 @@ static void do_input(int mx, int my)
 		int b = Inv_browse - 1;
 		if (key_acts(KEY_COMMA) && Spell_sel[b] > 0) Spell_first[b] = (--Spell_sel[b] / 10) * 10;
 		if (key_acts(KEY_PERIOD) && Spell_sel[b] < Dtu_spell_book_n[b] - 1) Spell_first[b] = (++Spell_sel[b] / 10) * 10;
-		if (key_acts(KEY_ENTER) && browse_spell(Spell_sel[b]) >= 0) dtu_char_arm_spell(browse_spell(Spell_sel[b]));
-		key_acts(KEY_U); key_acts(KEY_BACKSP);
+		if (equip && browse_spell(Spell_sel[b]) >= 0) dtu_char_arm_spell(browse_spell(Spell_sel[b]));
+		key_acts(KEY_BACKSP);
 		// ASCENT: / describes the spell (dtudesc.c)
-		if (key_acts(KEY_DIVIDE) && browse_spell(Spell_sel[b]) >= 0) dtu_desc_open_spell(browse_spell(Spell_sel[b]));
+		if (inspect && browse_spell(Spell_sel[b]) >= 0) dtu_desc_open_spell(browse_spell(Spell_sel[b]));
 	} else if (inventory_mode()) {
 		if (key_acts(KEY_COMMA) && Inv_sel > 0) inv_show_entry(--Inv_sel);
 		if (key_acts(KEY_PERIOD) && Inv_sel < Dtu_n_inventory - 1) inv_show_entry(++Inv_sel);
-		if (key_acts(KEY_ENTER) && Inv_sel < Dtu_n_inventory) {
+		if (equip && Inv_sel < Dtu_n_inventory) {
 			int slot = dtu_char_slot_of(Inv_sel);
 			if (slot >= 0) dtu_char_unequip(slot);
 			else dtu_char_equip_auto(Inv_sel);
 		}
-		if (key_acts(KEY_U) && Inv_sel < Dtu_n_inventory) dtu_char_use(Inv_sel);
+		if (use && Inv_sel < Dtu_n_inventory) dtu_char_use(Inv_sel);
 		if (key_acts(KEY_BACKSP) && Inv_sel < Dtu_n_inventory) dtu_char_drop(Inv_sel);
 		// ASCENT: / describes the entry (dtudesc.c)
-		if (key_acts(KEY_DIVIDE) && Inv_sel < Dtu_n_inventory) dtu_desc_open_entry(Inv_sel);
+		if (inspect && Inv_sel < Dtu_n_inventory) dtu_desc_open_entry(Inv_sel);
 	} else {
 		// keep the key state current, so that a held key does not act when
 		// the screen opens
-		key_acts(KEY_COMMA); key_acts(KEY_PERIOD); key_acts(KEY_ENTER); key_acts(KEY_U); key_acts(KEY_BACKSP); key_acts(KEY_DIVIDE);
+		key_acts(KEY_COMMA); key_acts(KEY_PERIOD); key_acts(KEY_BACKSP);
 	}
 	inv_check();
 	inv_describe(mx, my);
@@ -2893,7 +2961,7 @@ static void do_input(int mx, int my)
 		}
 	}
 
-	down = !Dtu_immersive && (mouse_get_btns() & 1);
+	down = !Dtu_immersive && ((mouse_get_btns() & 1) || (pad && plat_pad_axis(PLAT_PAD_RTRIGGER) > 16384));
 	new_press = down && !Mouse_was_down;
 	pressed = down && (!Mouse_was_down || Dtu_ui_key_repeat);
 	released = !down && Mouse_was_down;
@@ -2906,7 +2974,8 @@ static void do_input(int mx, int my)
 	}
 	// ASCENT: the right button opens the description window (inv_rclick)
 	{
-		int rdown = (mouse_get_btns() & 2) != 0, rpressed = rdown && !Rmouse_was_down;
+		int rdown = (mouse_get_btns() & 2) || (pad && plat_pad_axis(PLAT_PAD_LTRIGGER) > 16384);
+		int rpressed = rdown && !Rmouse_was_down;
 
 		Rmouse_was_down = rdown;
 		// not while the cursor holds an item or a spell, or drags a scroll bar
@@ -3013,6 +3082,15 @@ static void do_input(int mx, int my)
 //------------------------------------------------------------------------
 // The frame
 
+static char Save_notice[80];
+
+void dtu_display_save_notice(char *text)
+{
+	dtu_display_add_message(text);
+	snprintf(Save_notice, sizeof(Save_notice), "%s", text);
+	Save_notice_time = 2 * F1_0;
+}
+
 void dtu_display_frame(void)
 {
 	int mx = 0, my = 0;
@@ -3030,6 +3108,8 @@ void dtu_display_frame(void)
 		mouse_set_relative(Dtu_immersive);
 
 	mouse_get_pos(&mx, &my);
+	if (plat_pad_mode() == PLAT_PAD_INVENTORY)
+		dtu_pad_pointer(&mx, &my, FrameTime, grd_curscreen->sc_w, grd_curscreen->sc_h);
 	do_input(mx, my);
 
 	gr_set_current_canvas(&VR_screen_pages[0]);
@@ -3060,6 +3140,13 @@ void dtu_display_frame(void)
 		}
 		draw_hot_keys();
 		draw_buttons();
+	}
+	if (Save_notice_time > 0) {
+		if (Dtu_interface_mode != DTU_IM_MAIN && !dtu_dlg_is_open() && !dtu_desc_is_open() && !dtu_scroll_is_open()) {
+			area_text(SC(61), SC(6) + 1, SC(200), SC(10), Save_notice, rgb6(0, 0, 0));
+			area_text(SC(61) - 1, SC(6), SC(200), SC(10), Save_notice, rgb6(63, 63, 63));
+		}
+		Save_notice_time -= FrameTime;
 	}
 	// ASCENT: with the conversation window open, dtu_dlg_draw() draws the
 	// cursor after the window (dtu_display_draw_cursor)

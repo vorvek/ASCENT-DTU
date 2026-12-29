@@ -1625,6 +1625,24 @@ int dtustate_save_slot(int s)
 	return ls_write(sname, cs) && ls_write(CSUF_NAME, cs);
 }
 
+int dtustate_slot_ready(int s, unsigned level)
+{
+	ls_record r[LS_LEVELS];
+	char name[32];
+	int e;
+
+	sprintf(name, "SG%d.LS", s);
+	if (!level || level > LS_LEVELS || !ls_read(name, r) ||
+			!r[level - 1].saved || r[level - 1].slot != s)
+		return 0;
+	for (e = 0; e < 3; e++) {
+		slot_name(name, s, level - 1, e);
+		if (!state_exists(name))
+			return 0;
+	}
+	return 1;
+}
+
 int dtustate_load_slot(int s)
 {
 	ls_record r[LS_LEVELS];

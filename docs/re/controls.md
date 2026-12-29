@@ -250,8 +250,15 @@ SDL_Gamepad through `engine/platform/input.c` (`plat_pad_*`). Each action has tw
 gamepad bindings: a button, or a direction of a stick or a trigger. The sticks give an
 amount (after the dead zone, 0 to 32% in steps of 4%, default 24%); the turn and the
 look are scaled by the speed setting (1 to 16, 8 is the rate of the turn keys), with
-no ramp. In the menus the d-pad and the left stick give the arrow keys, A Enter and B
-Escape; Start is Escape in the game and in the menus (not a binding).
+no ramp. In the menus the d-pad and the left stick give the arrow keys, A gives
+Enter, B Escape and X Space. Start gives Escape in the game and in the menus.
+
+The inventory uses the d-pad and left stick to select a cell, A to equip or arm,
+Y to use and X to inspect. RB cycles spell lists and LB returns to items. The
+right stick moves the pointer and RT and LT act as left and right clicks. On
+front-end pointer screens both sticks and the d-pad move the pointer, A and X
+also give clicks and LB and RB scroll. B backs out. Changing modes blocks held
+buttons and axes until released.
 
 Defaults: left stick walk and side step, right stick turn and look, A Jump, X and RT
 Attack (a spell in the hand is cast with Attack: the game has no separate cast

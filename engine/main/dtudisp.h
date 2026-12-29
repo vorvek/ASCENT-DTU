@@ -31,6 +31,7 @@ extern int Dtu_hires;
 extern int Dtu_display_active;
 
 extern int Dtu_interface_mode;
+void dtu_display_pad_mode(void);
 
 // 1: the mouse turns the character and no cursor is drawn. 0: the mouse
 // moves the cursor (the key V changes it).
@@ -95,6 +96,7 @@ int dtu_display_owns_key(int key);
 
 // Adds a text to the message box of the main screen.
 void dtu_display_add_message(char *text);
+void dtu_display_save_notice(char *text);
 // ASCENT: the number of the messages so far (a caller tests whether a step
 // wrote a message, dtuspell.c)
 extern int Dtu_display_messages;

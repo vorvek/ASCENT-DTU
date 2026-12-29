@@ -3230,6 +3230,11 @@ void ReadControls()
 			// V, R, F3). dtu_display_frame() reads their state.
 			if (dtu_display_owns_key(key))
 				continue;
+			if (Dtu_display_active && (key == KEY_F6 || key == KEY_F9)) {
+				if (key_down_count(key))
+					dtufe_quick_key(key == KEY_F9);
+				continue;
+			}
 
 			// ASCENT: the keys of the map while it has the controls (0x1893F)
 			if (dtu_automap_owns_key(key)) {

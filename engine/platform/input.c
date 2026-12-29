@@ -410,21 +410,30 @@ static int Pad_axes[PLAT_PAD_AXES];
 // down in each frame, and the look keys and the mouse cannot move the view.
 static unsigned char Pad_axis_rested[PLAT_PAD_AXES];
 #define PAD_REST_LIMIT	8000
-static Uint64 Pad_game_ticks;			// the time of the last game frame
+static int Pad_mode = PLAT_PAD_MENU;
+static unsigned char Pad_blocked[PLAT_PAD_BUTTONS], Pad_axis_blocked[PLAT_PAD_AXES];
 static int Pad_stick_dir[2];			// the arrow of the left stick in the menus
 
-static int pad_menu_mode(void)
+int plat_pad_mode(void)
 {
-	Uint64 now = SDL_GetTicks();
-
-	return Pad_game_ticks == 0 || (now >= Pad_game_ticks && now - Pad_game_ticks > 100);
+	return Pad_mode;
 }
 
-void plat_pad_game_frame(void)
+int plat_pad_set_mode(int mode)
 {
-	Pad_game_ticks = SDL_GetTicks();
-	if (!Pad_game_ticks)
-		Pad_game_ticks = 1;
+	int i, old = Pad_mode;
+
+	if (mode != old) {
+		Pad_mode = mode;
+		// A held menu button must not act in the dungeon on return.
+		for (i = 0; i < PLAT_PAD_BUTTONS; i++) {
+			Pad_blocked[i] = Pad_buttons[i];
+			Pad_presses[i] = 0;
+		}
+		for (i = 0; i < PLAT_PAD_AXES; i++)
+			Pad_axis_blocked[i] = Pad_axes[i] > PAD_REST_LIMIT || Pad_axes[i] < -PAD_REST_LIMIT;
+	}
+	return old;
 }
 
 static void pad_key(int scancode, int down)
@@ -437,7 +446,7 @@ void plat_input_pad_button(int button, int down)
 	static const struct { int button, key; } menu_keys[] = {
 		{ PLAT_PAD_DPAD_UP, 0xC8 }, { PLAT_PAD_DPAD_DOWN, 0xD0 },
 		{ PLAT_PAD_DPAD_LEFT, 0xCB }, { PLAT_PAD_DPAD_RIGHT, 0xCD },
-		{ PLAT_PAD_A, 0x1C }, { PLAT_PAD_B, 0x01 } };
+		{ PLAT_PAD_A, 0x1C }, { PLAT_PAD_B, 0x01 }, { PLAT_PAD_X, 0x39 } };
 	int i;
 
 	if (button < 0 || button >= PLAT_PAD_BUTTONS)
@@ -445,16 +454,20 @@ void plat_input_pad_button(int button, int down)
 	down = down != 0;
 	if (!Pad)
 		Pad_test = 1;
-	if (down && !Pad_buttons[button] && Pad_presses[button] < 255)
+	if (!down)
+		Pad_blocked[button] = 0;
+	if (down && Pad_buttons[button])
+		return;
+	if (down && Pad_presses[button] < 255)
 		Pad_presses[button]++;
 	Pad_buttons[button] = (unsigned char) down;
 	// Start is Escape everywhere; the others only in the menus. A press
 	// gives the key down and up, so that a held button does not repeat.
-	if (button == PLAT_PAD_START && down) {
+	if (down && (button == PLAT_PAD_START || (Pad_mode == PLAT_PAD_POINTER && button == PLAT_PAD_B))) {
 		pad_key(0x01, 1);
 		pad_key(0x01, 0);
 	}
-	if (down && pad_menu_mode())
+	if (down && Pad_mode == PLAT_PAD_MENU)
 		for (i = 0; i < (int) (sizeof(menu_keys) / sizeof(menu_keys[0])); i++)
 			if (menu_keys[i].button == button) {
 				pad_key(menu_keys[i].key, 1);
@@ -476,13 +489,15 @@ void plat_input_pad_axis(int axis, int value)
 			plat_log("Input: gamepad axis %d at rest (%d): it counts from now on", axis, value);
 	}
 	Pad_axes[axis] = value;
+	if (value >= -PAD_REST_LIMIT && value <= PAD_REST_LIMIT)
+		Pad_axis_blocked[axis] = 0;
 	// The left stick in the menus: an arrow key when it passes one half
 	if ((axis == PLAT_PAD_LEFTX || axis == PLAT_PAD_LEFTY) && (Pad_axis_rested[axis] || !Pad)) {
 		int a = axis - PLAT_PAD_LEFTX;
 		int dir = value > 16384 ? 1 : value < -16384 ? -1 : 0;
 		if (dir != Pad_stick_dir[a]) {
 			Pad_stick_dir[a] = dir;
-			if (dir && pad_menu_mode()) {
+			if (dir && Pad_mode == PLAT_PAD_MENU && !Pad_axis_blocked[axis]) {
 				int key = a == 0 ? (dir > 0 ? 0xCD : 0xCB) : (dir > 0 ? 0xD0 : 0xC8);
 				pad_key(key, 1);
 				pad_key(key, 0);
@@ -558,12 +573,12 @@ int plat_pad_present(void)
 
 int plat_pad_button(int button)
 {
-	return button >= 0 && button < PLAT_PAD_BUTTONS ? Pad_buttons[button] : 0;
+	return button >= 0 && button < PLAT_PAD_BUTTONS && !Pad_blocked[button] ? Pad_buttons[button] : 0;
 }
 
 int plat_pad_axis(int axis)
 {
-	if (axis < 0 || axis >= PLAT_PAD_AXES)
+	if (axis < 0 || axis >= PLAT_PAD_AXES || Pad_axis_blocked[axis])
 		return 0;
 	// ASCENT: the script of a test (no pad open) sets the axes directly
 	return (Pad_axis_rested[axis] || !Pad) ? Pad_axes[axis] : 0;

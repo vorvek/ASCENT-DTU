@@ -229,6 +229,7 @@ void dtu_kconfig_args(void);						// the test option -keyconfig
 // are not analog, a stick or trigger past one half.
 fix dtu_pad_amount(int act);
 void dtu_pad_frame(void);							// once per game frame
+void dtu_pad_pointer(int *x, int *y, fix elapsed, int width, int height);
 void dtu_pad_menu(void);							// the Customize Gamepad menu
 #include <stdio.h>
 int dtu_kconfig_cfg_line(const char *name, const char *value);

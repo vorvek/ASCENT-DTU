@@ -41,7 +41,7 @@ int main(void)
 	CHECK(plat_pad_button(PLAT_PAD_X) == 0);
 	CHECK(plat_pad_button(99) == 0);			// out of range
 
-	// The menus (no game frame yet): d-pad and A, B give keys
+	// Menu navigation, accept, cancel, toggle
 	N_keys = 0;
 	plat_input_pad_button(PLAT_PAD_DPAD_DOWN, 1);
 	plat_input_pad_button(PLAT_PAD_DPAD_DOWN, 0);
@@ -49,7 +49,9 @@ int main(void)
 	plat_input_pad_button(PLAT_PAD_A, 0);
 	plat_input_pad_button(PLAT_PAD_B, 1);
 	plat_input_pad_button(PLAT_PAD_B, 0);
-	CHECK(N_keys == 3 && Keys[0] == 0xD0 && Keys[1] == 0x1C && Keys[2] == 0x01);
+	plat_input_pad_button(PLAT_PAD_X, 1);
+	plat_input_pad_button(PLAT_PAD_X, 0);
+	CHECK(N_keys == 4 && Keys[0] == 0xD0 && Keys[1] == 0x1C && Keys[2] == 0x01 && Keys[3] == 0x39);
 
 	// The left stick gives one arrow when it passes one half
 	N_keys = 0;
@@ -62,7 +64,7 @@ int main(void)
 	plat_input_pad_axis(PLAT_PAD_LEFTX, 0);
 
 	// In the game: no menu keys, but Start is Escape
-	plat_pad_game_frame();
+	plat_pad_set_mode(PLAT_PAD_GAME);
 	N_keys = 0;
 	plat_input_pad_button(PLAT_PAD_A, 1);
 	plat_input_pad_button(PLAT_PAD_A, 0);
@@ -71,6 +73,17 @@ int main(void)
 	plat_input_pad_button(PLAT_PAD_START, 0);
 	CHECK(N_keys == 1 && Keys[0] == 0x01);
 	CHECK(plat_pad_axis(PLAT_PAD_LEFTY) == -32768);
+
+	CHECK(plat_pad_set_mode(PLAT_PAD_INVENTORY) == PLAT_PAD_GAME);
+	CHECK(!plat_pad_axis(PLAT_PAD_LEFTY));
+	plat_input_pad_button(PLAT_PAD_B, 1);
+	CHECK(N_keys == 1 && plat_pad_button(PLAT_PAD_B));
+	plat_pad_set_mode(PLAT_PAD_GAME);
+	CHECK(!plat_pad_button(PLAT_PAD_B) && !plat_pad_button_presses(PLAT_PAD_B));
+	plat_input_pad_button(PLAT_PAD_B, 0);
+	plat_pad_set_mode(PLAT_PAD_MENU);
+	plat_input_pad_button(PLAT_PAD_A, 1);
+	CHECK(N_keys == 2 && Keys[1] == 0x1C);
 
 	if (Failures)
 		printf("%d failures\n", Failures);

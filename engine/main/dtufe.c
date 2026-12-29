@@ -199,6 +199,8 @@ int fe_frame_begin(void)
 		script_text_deliver(1);		// ASCENT: a typed character through the platform
 		l = Script_btn != 0;
 		r = Script_rbtn;
+		if (!Fe_key)
+			Fe_key = key_inkey();
 		key_flush();
 	} else {
 		int b = mouse_get_btns();
@@ -208,6 +210,15 @@ int fe_frame_begin(void)
 		Fe_key = key_inkey();
 	}
 	Fe_wheel = plat_mouse_wheel();		// ASCENT: the original (DOS) has no wheel
+	if (plat_pad_mode() == PLAT_PAD_POINTER) {
+		static fix last;
+		fix now = fe_time();
+		dtu_pad_pointer(&Fe_mx, &Fe_my, (fix) ((uint) now - (uint) last), FE_W, FE_H);
+		last = now;
+		l |= plat_pad_button(PLAT_PAD_A) || plat_pad_axis(PLAT_PAD_RTRIGGER) > 16384;
+		r |= plat_pad_button(PLAT_PAD_X) || plat_pad_axis(PLAT_PAD_LTRIGGER) > 16384;
+		Fe_wheel += plat_pad_button_presses(PLAT_PAD_LSHOULDER) - plat_pad_button_presses(PLAT_PAD_RSHOULDER);
+	}
 	Fe_press = l && !prev_l;
 	Fe_release = !l && prev_l;
 	Fe_rpress = r && !prev_r;
@@ -1091,6 +1102,7 @@ static char *feature_help(fe_feature *f)
 
 void fe_run_screen(fe_screen *s)
 {
+	int pad_mode = plat_pad_set_mode(PLAT_PAD_POINTER);
 	int i, hot, pressed = -1, pressed_key = -1;
 	int orig_state = 0;		// ASCENT: 1.3 input: 0 idle, 1 press animation, 2 pressed
 	fix repeat_time = 0, release_until = 0, orig_time = 0;
@@ -1279,6 +1291,7 @@ void fe_run_screen(fe_screen *s)
 		fe_frame_end();
 	}
 	Cur_screen = prev_screen;
+	plat_pad_set_mode(pad_mode);
 	fe_input_clear();
 }
 
@@ -1299,7 +1312,7 @@ static int key_repeat(int scancode, fix *next)
 		return Fe_key == scancode;
 	if (!keyd_pressed[scancode]) {
 		*next = 0;
-		return 0;
+		return Fe_key == scancode;
 	}
 	if (Dtu_fe_original_input)
 		return 1;
@@ -1539,6 +1552,7 @@ static void fe_scroll_end(fe_scroll *s)
 
 int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, int box)
 {
+	int pad_mode = plat_pad_set_mode(PLAT_PAD_MENU);
 	grs_bitmap *box_bm = NULL;
 	int tw = 0, th = 0, sw = 0, sh = 0, iw = 0, w, h, x, y, i, ih, ix, top, items_h = 0;
 	int last_mx = Fe_mx, last_my = Fe_my, result = -2, border = 15;
@@ -1814,6 +1828,7 @@ int fe_menu(char *title, char *subtitle, fe_menu_item *items, int n, int cur, in
 		fe_frame_end();
 	}
 	fe_scroll_end(&sc);		// ASCENT
+	plat_pad_set_mode(pad_mode);
 	if (box_bm)
 		gr_free_bitmap(box_bm);
 	key_text_mode(0);			// ASCENT
@@ -2317,6 +2332,7 @@ static void fe_credits(void)
 // use come from the file that was loaded.
 
 #define SG_VERSION			12
+#define QUICK_SLOT			10
 #define SG_BETWEEN			28		// u32: 1 = saved in Waterdeep
 #define SG_LEVEL				41		// u32: Current_level_num
 #define SG_GAME_TIME			49		// fix: GameTime (0x13CD30)
@@ -2401,9 +2417,9 @@ static void loaded_character(void)
 static int Fe_test_slot = -1;			// ASCENT: the slot of a test save or load (dtufe_test_save)
 static int Fe_test_load = 0;			// ASCENT: a test load is running
 
-static int slot_menu_nm(int save, char desc[10][24])
+static int slot_menu_nm(int save, char desc[][24], int count)
 {
-	newmenu_item m[11], *slot = save ? m : m + 1;
+	newmenu_item m[QUICK_SLOT + 2], *slot = save ? m : m + 1;
 	int i, n_valid = 0, choice;
 
 	// ASCENT: the test commands save and load of -chartest take the slot
@@ -2417,7 +2433,7 @@ static int slot_menu_nm(int save, char desc[10][24])
 	}
 
 	memset(m, 0, sizeof(m));
-	for (i = 0; i < 10; i++) {
+	for (i = 0; i < count; i++) {
 		if (save) {
 			slot[i].type = NM_TYPE_INPUT_MENU;		// 0xBA486: type 6, 19 characters
 			slot[i].text_len = 19;
@@ -2427,10 +2443,8 @@ static int slot_menu_nm(int save, char desc[10][24])
 			slot[i].type = NM_TYPE_TEXT;
 		slot[i].text = desc[i];
 	}
-	// ASCENT: the load menu, with its four empty lines, is 209 pixels
-	// high; nm_max_h of newmenu.c lets the box of a game be that high
 	if (save)
-		choice = newmenu_do(NULL, fe_text(796), 10, m, NULL);
+		choice = newmenu_do(NULL, fe_text(796), count, m, NULL);
 	else if (!n_valid) {
 		nm_messagebox(NULL, 1, fe_text(34), fe_text(797));	// "No saved games were found"
 		choice = -1;
@@ -2439,7 +2453,7 @@ static int slot_menu_nm(int save, char desc[10][24])
 		// 190, the first slot is the current item
 		m[0].type = NM_TYPE_TEXT;
 		m[0].text = "\n\n\n\n";
-		choice = newmenu_do3(NULL, fe_text(798), 11, m, NULL, 1, NULL, 190, -1);
+		choice = newmenu_do3(NULL, fe_text(798), count + 1, m, NULL, 1, NULL, 190, -1);
 		choice = choice > 0 ? choice - 1 : -1;
 	}
 	return choice;
@@ -2463,20 +2477,25 @@ static ubyte *sg_read(int slot, char *path, int path_size, int *size)
 	return b;
 }
 
+static int load_slot(int choice, int in_game);
+
 int fe_load_game(int in_game)
 {
-	fe_menu_item m[11];
-	char desc[10][24], path[600];
-	ubyte *b;
-	int i, size = 0, n_valid = 0, choice, mode, between;
+	fe_menu_item m[QUICK_SLOT + 2];
+	char desc[QUICK_SLOT + 1][24] = {0};
+	int i, n_valid = 0, choice, count = QUICK_SLOT;
 
 	memset(m, 0, sizeof(m));
 	m[0].type = FE_MI_TEXT;			// 0xBA665: a text item of four empty lines first
 	m[0].text = "\n\n\n\n";
-	for (i = 0; i < 10; i++) {
+	for (i = 0; i <= QUICK_SLOT; i++) {
 		if (sg_description(i, desc[i])) {
 			m[i + 1].type = FE_MI_MENU;
 			n_valid++;
+			if (i == QUICK_SLOT)
+				count++;
+		} else if (i == QUICK_SLOT) {
+			break;
 		} else {
 			m[i + 1].type = FE_MI_TEXT;
 			snprintf(desc[i], sizeof(desc[i]), "%s", fe_text(67));	// "-empty-"
@@ -2484,7 +2503,7 @@ int fe_load_game(int in_game)
 		m[i + 1].text = desc[i];
 	}
 	if (in_game) {
-		choice = slot_menu_nm(0, desc);
+		choice = slot_menu_nm(0, desc, count);
 		if (choice < 0 || Fe_quit)
 			return 0;
 		if (!Fe_test_load && nm_messagebox(NULL, 2, fe_text(32), fe_text(33), fe_text(801)) != 0)	// "Restore Game?"
@@ -2497,12 +2516,30 @@ int fe_load_game(int in_game)
 		// 0xBA7FF: newmenu_do3 with the item width 190 and the first
 		// slot as the current item
 		Menu_width = 190;
-		choice = fe_menu(NULL, fe_text(798), m, 11, 1, 1) - 1;		// "Select Game to Restore"
+		choice = fe_menu(NULL, fe_text(798), m, count + 1, 1, 1) - 1;		// "Select Game to Restore"
 		if (choice < 0 || Fe_quit)
 			return 0;
 	}
 
-	b = sg_read(choice, path, sizeof(path), &size);
+	return load_slot(choice, in_game);
+}
+
+static int load_slot(int choice, int in_game)
+{
+	char path[600];
+	int size = 0, mode, between;
+	ubyte *b = sg_read(choice, path, sizeof(path), &size);
+
+	if (choice == QUICK_SLOT && (!b || size < SG_SIZE_BETWEEN || memcmp(b, "DGSS", 4) ||
+			get_u32(b + 4) != SG_VERSION || get_u32(b + SG_BETWEEN) ||
+			!dtustate_slot_ready(choice + 1, get_u32(b + SG_LEVEL)))) {
+		free(b);
+		if (in_game)
+			nm_messagebox(NULL, 1, fe_text(34), fe_text(804));
+		else
+			fe_message_box(NULL, fe_text(804), 1, fe_text(34), NULL);
+		return 0;
+	}
 	if (!b || size < SG_SIZE_BETWEEN || !dtu_char_load_save(path)) {
 		// ASCENT: 0xBBB44 to 0xBBB53: when the character cannot be read
 		// (the file has the right header) the text is TEX 804 "Error
@@ -2651,10 +2688,15 @@ static int sg_write(int slot, char *desc, int between)
 // (0x87C05(S, 1)) and the SG file.
 static int save_to_slot(int slot, char *desc, int between)
 {
-	if (!between)
-		dtustate_save_level(Current_level_num - 1);
-	if (!dtustate_save_slot(slot + 1))
+	if (!between && !dtustate_save_level(Current_level_num - 1) && slot == QUICK_SLOT)
+		return 0;
+	if (!dtustate_save_slot(slot + 1)) {
 		dtu_log("Front end: no level table for slot %d\n", slot + 1);
+		if (slot == QUICK_SLOT)
+			return 0;
+	}
+	if (slot == QUICK_SLOT && !dtustate_slot_ready(slot + 1, Current_level_num))
+		return 0;
 	fe_market_store(slot + 1, 1);
 	return sg_write(slot, desc, between);
 }
@@ -2698,7 +2740,7 @@ static void ig_save_game(void)
 	for (i = 0; i < 10; i++)
 		if (!sg_description(i, desc[i]))
 			snprintf(desc[i], sizeof(desc[i]), "%s", fe_text(67));	// "-empty-"
-	choice = slot_menu_nm(1, desc);
+	choice = slot_menu_nm(1, desc, 10);
 	if (choice < 0 || Fe_quit)
 		return;
 	if (!save_to_slot(choice, desc[choice], 0) && save_failed_text())
@@ -2909,6 +2951,7 @@ static void fe_enter(void)
 	if (!Fe_entered)
 		Fe_was_relative = plat_mouse_get_relative();
 	Fe_entered = 1;
+	plat_pad_set_mode(PLAT_PAD_MENU);
 	plat_mouse_set_relative(0);
 	key_flush();
 	mouse_flush();
@@ -3070,7 +3113,8 @@ static int Fe_portal_frame = -10;		// FrameCount of the last call of command 0
 
 static int Fe_graphics_menu;			// ASCENT: the key F5 was pressed in this frame
 static int Fe_escape_menu;				// the Escape key was pressed in this frame
-static int Fe_save_key, Fe_load_key;	// ASCENT: Alt+F2, Alt+F3 were pressed in this frame
+static int Fe_save_key, Fe_load_key;
+static int Fe_quick_key;
 static int Fe_inn_flag;					// 0x13B254: command 0 of DTU.WRP was run in this game
 static int Fe_game_loaded;				// the ESC menu loaded a save game: the FE_GO_ mode
 
@@ -3155,6 +3199,12 @@ int dtufe_load_key(void)
 	return 1;
 }
 
+void dtufe_quick_key(int load)
+{
+	if (Fe_in_game && !Dtu_player_dead && !Fe_inn_flag)
+		Fe_quick_key = load ? KEY_F9 : KEY_F6;
+}
+
 // ASCENT: the test commands save=SLOT and load=SLOT of -chartest
 // (tools/questtest.py): as the keys Alt+F2 and Alt+F3 with the slot (0 to
 // 9) and no menu. After a test load the front end starts the level of the
@@ -3165,9 +3215,9 @@ void dtufe_test_save(int slot)
 	Fe_save_key = 1;
 }
 
-int dtufe_test_load_pending(void)
+int dtufe_load_pending(void)
 {
-	return Fe_test_load && Fe_game_loaded;
+	return Fe_game_loaded;
 }
 
 void dtufe_test_load(int slot)
@@ -3200,23 +3250,22 @@ static void escape_menu(void)
 	// back after them. nm_messagebox takes at most 5 choices, so the items
 	// are built here; the box is the same.
 	do {
-		static char *choices[6] = { LN("Return to dungeon"), LN("Load Game"), LN("Save Game"), LN("Improvements"), LN("Graphics"), LN("Abort Game") };
-		newmenu_item m[6];
+		char *choices[] = { LN("Return to dungeon"), LN("Load Game"), LN("Save Game"), LN("Improvements"), LN("Graphics"),
+			LN("Quicksave"), LN("Quickload"), LN("Abort Game") };
+		newmenu_item m[8];
 		int i;
 
 		memset(m, 0, sizeof(m));
-		for (i = 0; i < 6; i++) {
+		for (i = 0; i < 8; i++) {
 			m[i].type = NM_TYPE_MENU;
 			m[i].text = choices[i];
 		}
-		c = newmenu_do(NULL, LN("ESC Menu\n"), 6, m, NULL);
+		c = newmenu_do(NULL, LN("ESC Menu\n"), 8, m, NULL);
 		if (c == 3)
 			dtufe_improvements_menu();
 		else if (c == 4)
 			dtufe_graphics_menu();
 	} while (c == 3 || c == 4);
-	if (c == 5)
-		c = 4;			// the number of "Abort Game" in the original
 	switch (c) {
 	case 1:					// 0xBB780(1)
 		mode = fe_load_game(1);
@@ -3228,7 +3277,10 @@ static void escape_menu(void)
 	case 2:					// 0xBA99F(0)
 		ig_save_game();
 		break;
-	case 4:					// "Abort Game?" (text 103)
+	case 5: case 6:
+		dtufe_quick_key(c == 6);
+		break;
+	case 7:					// "Abort Game?" (text 103)
 		if (nm_messagebox(NULL, 2, fe_text(32), fe_text(33), fe_text(103)) == 0) {
 			// 0x42649: no character (0x141BBB = 0), the main menu
 			Fe_have_character = 0;
@@ -3334,6 +3386,7 @@ int dtufe_game_frame(void)
 		Fe_load_cheats = 0;
 	}
 	dtustate_test_frame();
+	dtu_display_pad_mode();
 	if (Script_in_game && Script_n) {
 		dtufe_menu_script_frame();
 		if (Fe_quit)
@@ -3357,6 +3410,21 @@ int dtufe_game_frame(void)
 		escape_menu();
 	}
 	Fe_escape_menu = 0;
+	if (Fe_quick_key && !Fe_leave_game && !Fe_inn_flag && !Dtu_player_dead) {
+		char path[600];
+		if (Fe_quick_key == KEY_F6) {
+			if (save_to_slot(QUICK_SLOT, LT("Quicksave"), 0))
+				dtu_display_save_notice(LT("Game saved."));
+			else
+				nm_messagebox(NULL, 1, fe_text(34), fe_text(800));
+		} else if (!sg_find(QUICK_SLOT, path, sizeof(path)))
+			dtu_display_save_notice(LT("No quicksave found."));
+		else if (load_slot(QUICK_SLOT, 1) == FE_GO_LEVEL) {
+			Fe_game_loaded = FE_GO_LEVEL;
+			Fe_leave_game = 1;
+		}
+	}
+	Fe_quick_key = 0;
 	if (Fe_save_key && !Fe_leave_game && !Fe_inn_flag)
 		ig_save_game();
 	if (Fe_load_key && !Fe_leave_game && !Fe_inn_flag) {
@@ -3384,6 +3452,7 @@ int dtufe_game_ended(void)
 	int loaded = Fe_game_loaded;
 
 	Fe_in_game = 0;
+	Fe_quick_key = 0;
 	Fe_leave_game = Fe_portal_exit = 0;
 	Fe_inn_flag = Fe_escape_menu = Fe_graphics_menu = Fe_game_loaded = 0;
 	if (Dtu_frames_done || Fe_quit || !plat_pump())

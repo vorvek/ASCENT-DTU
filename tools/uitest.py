@@ -9,11 +9,12 @@ the game files, so they are not registered with ctest.
         --datadir E:/UNDAMONTAN/DTU --datadir D:/dev/ASCENT/gamedata/cd/DTU \
         --hddir D:/dev/ASCENT/gamedata/hd [--only NAME]
 
-The screenshot of the port is the 640x480 interface scaled 3 times.
+The GPU normally scales the 640x480 interface by 3. Software screenshots are unscaled.
 """
 import argparse
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -23,7 +24,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gear_tables  # noqa: E402  (the market goods of the new gear, engine/main/dtugear.c)
 
 LEVEL = "YPINN"
-SCALE = 3
 
 
 def read_ppm(path):
@@ -51,9 +51,10 @@ def region(img, x, y, w, h):
     """The pixels of a rectangle of the 640x480 interface."""
     iw, ih, px = img
     out = []
-    for yy in range(y * SCALE, (y + h) * SCALE):
+    scale = iw // 640
+    for yy in range(y * scale, (y + h) * scale):
         row = yy * iw * 3
-        out.append(px[row + x * SCALE * 3:row + (x + w) * SCALE * 3])
+        out.append(px[row + x * scale * 3:row + (x + w) * scale * 3])
     return b"".join(out)
 
 
@@ -93,7 +94,7 @@ class Runner:
         if level != "":     # "": the front end (no direct start)
             cmd += ["-level", level or LEVEL]
         cmd += ["-fescript", script] + list(extra)
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=d,
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=300, cwd=d,
                            env=dict(os.environ, **env) if env else None)
         self.stdout = r.stdout
         out = {}
@@ -188,12 +189,88 @@ def test_save_cause_names(t):
     assert saves and set(saves) == {"Fireball (trap)"}, "fire saves: %s" % saves
 
 
+def pad(button):
+    return ["padbutton %s 1" % button, "padbutton %s 0" % button, "wait 3"]
+
+
+def test_quick_slot(t):
+    """F6 and F9 use a separate character and level state from the manual slots."""
+    _, d = t.run("quick", ["gamekeys", "wait 30", "key f6", "wait 12", "key f9", "wait 50", "shot back"],
+                 extra=["-fixedfps", "30", "-chartest", "10:save=9"])
+    text = session_log(d)
+    assert text.count("wrote SG10.SG") == 1, "quicksave failed"
+    assert re.search(r"Front end: loaded .*SG10\.SG", text), "quickload failed"
+    assert "Restoring SG11_0.LVL" in text, "the current level was not restored"
+    assert sg_texts(d, 9)[0] == b"QUEST TEST" and sg_texts(d, 10)[0] == b"Quicksave"
+    for slot in (10, 11):
+        assert os.path.isfile(os.path.join(d, "user", "SAVE", "SG%d.LS" % slot)), "missing level table"
+
+
+def test_pad_quick_menu(t):
+    """Use Start, the d-pad and A to save and load from the pause menu."""
+    lines = ["gamekeys", "wait 25"] + pad("start") + pad("dup") * 3 + pad("a") + ["wait 12"]
+    lines += pad("start") + pad("dup") * 2 + pad("a") + ["wait 50", "shot back"]
+    _, d = t.run("pad_quick", lines, extra=["-fixedfps", "30"])
+    text = session_log(d)
+    assert "wrote SG10.SG" in text, "no save from the controller"
+    assert re.search(r"Front end: loaded .*SG10\.SG", text), "no load from the controller"
+
+
+def test_quick_restart(t):
+    """A missing quicksave does nothing. A second save replaces the first and survives a restart."""
+    name = "quick_restart"
+    _, d = t.run(name, ["gamekeys", "wait 15", "key f9", "wait 8", "key f6", "wait 15", "key f6", "wait 8"])
+    text = session_log(d)
+    assert "No quicksave found." in text and text.count("wrote SG10.SG") == 2, "missing or repeated quicksave"
+    shutil.copytree(os.path.join(d, "user"), os.path.join(t.tmp, "resume", "user"), ignore=shutil.ignore_patterns("logs"))
+    _, d = t.run("resume", ["gamekeys", "wait 60"] + pad("a") + pad("a") + ["wait 60", "shot resumed"], level="")
+    assert "Restoring SG11_0.LVL" in session_log(d), "could not restore the quicksave from the main menu"
+
+
+def test_pad_inventory(t):
+    """Select armor, inspect it, wear it, use a potion and leave with B."""
+    log = os.path.join(t.tmp, "pad_inventory", "char.log")
+    lines = ["gamekeys", "wait 25", "shot main"] + pad("dup") + ["shot inv"] + pad("ddown")
+    lines += pad("x") + ["shot desc"] + pad("b") + pad("a") + ["shot worn"]
+    lines += ["padaxis ly 30000", "wait 3", "padaxis ly 0"] + pad("y") + pad("b") + ["shot back"]
+    s, _ = t.run("pad_inventory", lines, extra=["-fixedfps", "30", "-chartest", "5:give=16.79.3,5:damage=6", "-charlog", log])
+    with open(log) as f:
+        text = f.read()
+    assert differ(region(s["main"], *LEFT), region(s["inv"], *LEFT)) > 0.2, "inventory did not open"
+    assert "desc: open" in text and "desc: closed" in text, "cannot inspect the item"
+    assert "equip: entry 2 'Leather Armor' in slot 3" in text, "did not equip armor"
+    assert "use: entry 4 type 16 id 79" in text, "did not use potion"
+    assert differ(region(s["main"], *LEFT), region(s["back"], *LEFT)) < 0.05, "B did not close inventory"
+
+
+def test_pad_market(t):
+    """Move the pointer from the armor button into the list and inspect a row."""
+    lines = ["wait 60", "move 530 206"] + pad("a") + ["move 420 53", "padaxis rx -32767",
+             "wait 11", "padaxis rx 0", "shot base"] + pad("x") + ["shot desc"] + pad("b") + ["shot back"]
+    s, d = t.run("pad_market", lines, extra=["-testmarket"], level="")
+    assert "Market: description of 15." in session_log(d), "A did not select armor"
+    assert differ(s["base"][2], s["desc"][2]) > 0.2, "X did not open the shop description"
+    assert differ(s["base"][2], s["back"][2]) < 0.02, "B did not dismiss the description"
+
+
+def test_pad_drag(t):
+    """Move onto the armor with the D-pad and drag it onto the figure with RT and the right stick."""
+    log = os.path.join(t.tmp, "pad_drag", "char.log")
+    lines = ["gamekeys", "wait 25"] + pad("dup") + pad("ddown") + ["padaxis rt 32767", "wait 3",
+             "padaxis rx 32767", "wait 10", "padaxis rx 0", "padaxis ry 32767", "wait 5",
+             "padaxis ry 0", "wait 3", "padaxis rt 0", "wait 5"]
+    t.run("pad_drag", lines, extra=["-fixedfps", "30", "-charlog", log])
+    with open(log) as f:
+        assert "equip: entry 2 'Leather Armor' in slot 3" in f.read(), "RT drag did not equip armor"
+
+
 def test_alt_f2_f3(t):
     """Alt+F2 opens the Save Game slot menu, Alt+F3 the restore slot menu
     (0x432B8, 0x432C2), and Alt+F3 does not change the screen as F3 does."""
     s, _ = t.run("alt_f2_f3", ["gamekeys", "wait 20", "move 300 200", "wait 3", "shot base",
                                "hold lalt 4", "key f2", "wait 5", "shot save", "key esc", "wait 5", "shot back",
-                               "hold lalt 4", "key f3", "wait 5", "shot load", "key esc", "wait 5"])
+                               "hold lalt 4", "key f3", "wait 5", "shot load", "key esc", "wait 5"],
+                 extra=["-chartest", "10:save=3"])
     assert differ(region(s["base"], *MIDDLE), region(s["save"], *MIDDLE)) > 0.2, "Alt+F2 opened no menu"
     assert differ(region(s["base"], *LEFT), region(s["load"], *LEFT)) < 0.02, "Alt+F3 changed the screen"
     assert differ(region(s["back"], *MIDDLE), region(s["load"], *MIDDLE)) > 0.2, "Alt+F3 opened no menu"
@@ -933,6 +1010,33 @@ def market_price(t, name, extra):
 
 # The catalog of the market: the nine rows (x 35 to 365, y 37 to 365)
 MKLIST = (35, 37, 330, 328)
+
+
+def test_market_single_names(t):
+    """Single items use the translated singular, including the English fallback."""
+    user = os.path.join(t.tmp, "mk_single", "user")
+    os.makedirs(user, exist_ok=True)
+    with open(os.path.join(user, "GELDOR.DAT"), "wb") as f:
+        f.write(struct.pack("<iBBi", 1, 15, 31, -1))
+    s, _ = t.run("mk_single", ["wait 60", "key a", "wait 5", "shot buy", "key s", "wait 5",
+                               "key m", "wait 5", "shot sell"],
+                 extra=["-testmarket", "-testmarketitem", "17.16.1", "-language", "en"], level="")
+    missing = []
+    for mode, img in s.items():
+        px = region(img, 100, 37, 190, 32)
+        green = sum(1 for r, g, b in zip(px[::3], px[1::3], px[2::3]) if g > 160 and r < 100 and b < 100)
+        if green < 100:
+            missing.append(mode)
+    assert not missing, "missing single item name in " + ", ".join(missing)
+
+
+def test_race_description(t):
+    """The race description is light against the dark page of the book."""
+    s, _ = t.run("race_description", ["wait 60", "key down", "wait 3", "key enter", "wait 90", "shot book"],
+                 extra=["-fixedfps", "30"], level="")
+    px = region(s["book"], 460, 136, 170, 80)
+    white = sum(1 for r, g, b in zip(px[::3], px[1::3], px[2::3]) if min(r, g, b) > 200)
+    assert white > 500, "race description is dark (%d white pixels)" % white
 
 
 def test_market_row(t):

@@ -173,6 +173,19 @@ int plat_set_frame_size(int w, int h)
 	return 0;
 }
 
+#ifdef __linux__
+// Let the compositor place the window above desktop panels.
+static void set_fullscreen(int on)
+{
+	if (!SDL_SetWindowFullscreen(Window, on != 0))
+		plat_log("Cannot change full screen state: %s", SDL_GetError());
+}
+
+int plat_is_fullscreen(void)
+{
+	return Window && (SDL_GetWindowFlags(Window) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+#else
 // ASCENT: the full screen form is a borderless window that covers its
 // monitor exactly. It does not use the SDL full screen state: with that
 // state some graphics drivers treat the OpenGL window as exclusive full
@@ -213,6 +226,15 @@ int plat_is_fullscreen(void)
 {
 	return Borderless;
 }
+
+static void set_fullscreen(int on)
+{
+	if (on)
+		enter_borderless();
+	else
+		leave_borderless();
+}
+#endif
 
 // ASCENT: SDL3 makes a test context of GLX with no X11 error handler
 // (X11_GL_InitExtensions). If the X server refuses the context (a system
@@ -301,7 +323,7 @@ static int open_gl_window(const char *title, int ww, int wh)
 	if (!Window)
 		return -1;
 	if (!Start_hidden && !Start_windowed)
-		enter_borderless();
+		set_fullscreen(1);
 	Gl_context = SDL_GL_CreateContext(Window);
 	if (!Gl_context || !SDL_GL_MakeCurrent(Window, Gl_context) || gpu_init(Window) != 0) {
 		if (Gl_context)
@@ -373,7 +395,7 @@ int plat_init(const char *title, int w, int h, int scale)
 	}
 	x_errors_release();
 	if (!Start_hidden && !Start_windowed)
-		enter_borderless();
+		set_fullscreen(1);
 	apply_window_icon();
 	SDL_SetRenderVSync(Renderer, 1);
 	SDL_HideCursor();
@@ -612,15 +634,9 @@ void plat_mouse_warp_frame(int x, int y)
 // Alt+Enter: full screen or window.
 static void toggle_fullscreen(void)
 {
-	int fs;
-
 	if (!Window)
 		return;
-	fs = Borderless;
-	if (fs)
-		leave_borderless();
-	else
-		enter_borderless();
+	set_fullscreen(!plat_is_fullscreen());
 	plat_input_window_changed();
 }
 

@@ -32,8 +32,9 @@ the Activate button of the key table, but the mouse items other than Attack
 and Immersive Mode act only in the immersive mode (0x52E19), and the
 inventory screen has no mouse cursor in that mode.
 
-The gamepad has no way to choose an entry of the inventory screen, so the
-window has no gamepad button. The catalog of the market has no keys in 1.3.
+On the gamepad, X inspects the selected inventory entry or the market row
+under the pointer. LT inspects the item under the pointer on either screen.
+Press B to close the description.
 
 ## Look
 

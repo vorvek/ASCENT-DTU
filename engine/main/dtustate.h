@@ -42,6 +42,7 @@ void dtustate_close_doors(void);
 // 0xBC1EC: the level table and the level files of save slot S (the slot
 // of the menu plus 1). Returns 1 if successful.
 int dtustate_save_slot(int s);
+int dtustate_slot_ready(int s, unsigned level);
 
 // 0xBC51D: the state of save slot S becomes the state of the running
 // game. Returns 1 if the slot has a level table.

@@ -1311,6 +1311,22 @@ id: port.load_game
 en: Load Game
 tr: Cargar partida
 
+id: port.quicksave
+en: Quicksave
+tr: Guardado rápido
+
+id: port.quickload
+en: Quickload
+tr: Carga rápida
+
+id: port.game_saved
+en: Game saved.
+tr: Partida guardada.
+
+id: port.no_quicksave_found
+en: No quicksave found.
+tr: No hay guardado rápido.
+
 id: port.save_game
 en: Save Game
 tr: Guardar partida

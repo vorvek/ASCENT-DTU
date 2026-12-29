@@ -598,9 +598,12 @@ int nm_pointer_held(void)
 	return Nm_ptr_depth > 0;
 }
 
+static int Nm_pad_mode;
+
 static void nm_pointer_begin()
 {
 	if (Nm_ptr_depth++ == 0)	{
+		Nm_pad_mode = plat_pad_set_mode(PLAT_PAD_MENU);
 		Nm_ptr_was_relative = plat_mouse_get_relative();
 		Nm_ptr_wheel = 0;
 		plat_mouse_wheel();
@@ -617,8 +620,10 @@ static void nm_pointer_begin()
 
 static void nm_pointer_end()
 {
-	if (Nm_ptr_depth > 0 && --Nm_ptr_depth == 0)
+	if (Nm_ptr_depth > 0 && --Nm_ptr_depth == 0) {
+		plat_pad_set_mode(Nm_pad_mode);
 		mouse_set_relative(Nm_ptr_was_relative);
+	}
 }
 
 static void nm_pointer_poll( nm_ptr *p )

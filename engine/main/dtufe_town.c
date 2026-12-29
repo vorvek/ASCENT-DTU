@@ -12,6 +12,7 @@
  */
 
 #include "dtulang.h"		// ASCENT: the language of the text
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -857,8 +858,7 @@ static void mk_insert(mk_list *l, int type, int id, int cond, int qty, int equip
 	if (!e->name[0] && type == OBJ_WEAPON && it->record >= 0)
 		bm_tbl_get(it->record, "weapon_name", e->name, sizeof(e->name));
 	snprintf(e->name_en, sizeof(e->name_en), "%s", dtu_item_shown_name(type, id, e->name));	// ASCENT: the corrected item names (dtuitemfix.h)
-	snprintf(e->name, sizeof(e->name), "%s", e->name_en);
-	snprintf(e->name, sizeof(e->name), "%s", dtu_tr_name(e->name));		// ASCENT: the language (dtulang.h)
+	snprintf(e->name, sizeof(e->name), "%s", dtu_tr_name(e->name_en));
 	e->sell_price = mk_price(type, id, cond, 1);
 	e->buy_price = mk_price(type, id, cond, 0);
 	l->n++;
@@ -1292,16 +1292,16 @@ int fe_market_name_check(grs_font *medium, grs_font *large)
 			types[t] == OBJ_MISC ? N_misc_types : N_spell_types;
 		for (i = 0; i < n; i++) {
 			item_info *it = mk_item(types[t], i);
-			char en[40];
+			char name[40], *en;
 			const char *form[2];
 			int price, room, cut;
 
 			if (!it || it->record < 0 || it->value < 1 || mk_plot_item(types[t], i))
 				continue;
-			snprintf(en, sizeof(en), "%s", it->name);
-			if (!en[0] && types[t] == OBJ_WEAPON)
-				bm_tbl_get(it->record, "weapon_name", en, sizeof(en));
-			snprintf(en, sizeof(en), "%s", dtu_item_shown_name(types[t], i, en));
+			snprintf(name, sizeof(name), "%s", it->name);
+			if (!name[0] && types[t] == OBJ_WEAPON)
+				bm_tbl_get(it->record, "weapon_name", name, sizeof(name));
+			en = dtu_item_shown_name(types[t], i, name);
 			price = mk_price(types[t], i, -1, 0);
 			if (!dtu_script_gflag(107))
 				price *= 2;
@@ -1795,8 +1795,11 @@ void fe_market_store(int s, int write)
 	if (!write)
 		remove(MK_STORE_FILE);					// 0x87BFB
 	in = fopen(write ? MK_STORE_FILE : mk_user_file(name), "rb");
-	if (!in)
+	if (!in) {
+		if (write && errno == ENOENT)
+			remove(mk_user_file(name));
 		return;
+	}
 	out = fopen(write ? mk_user_file(name) : MK_STORE_FILE, "wb");
 	if (!out) {
 		fclose(in);

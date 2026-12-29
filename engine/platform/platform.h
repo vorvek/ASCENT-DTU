@@ -183,11 +183,9 @@ int plat_pad_axis(int axis);
 int plat_pad_button_presses(int button);
 void plat_input_pad_button(int button, int down);
 void plat_input_pad_axis(int axis, int value);
-// The menus: while no game frame was seen for 0.1 s, the d-pad and the
-// left stick give the arrow keys, A Enter and B Escape (as key events).
-// Start gives Escape in the game and in the menus. The game calls
-// plat_pad_game_frame in each frame that reads its controls.
-void plat_pad_game_frame(void);
+enum { PLAT_PAD_MENU, PLAT_PAD_GAME, PLAT_PAD_INVENTORY, PLAT_PAD_POINTER };
+int plat_pad_set_mode(int mode);
+int plat_pad_mode(void);
 
 // ---------------------------------------------------------------------
 // Audio (audio.c). One output device and a software mixer that runs on

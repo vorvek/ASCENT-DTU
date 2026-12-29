@@ -2716,12 +2716,48 @@ static fix pad_binding_amount(int b, int invert)
 	return (fix) (((int64_t) (v - dz) << 16) / (32767 - dz));
 }
 
+void dtu_pad_pointer(int *x, int *y, fix elapsed, int width, int height)
+{
+	static fix rem[2];
+	int i, moved = 0;
+
+	if (!plat_pad_present())
+		return;
+	if (elapsed < 0 || elapsed > F1_0 / 15)
+		elapsed = F1_0 / 30;
+	for (i = 0; i < 2; i++) {
+		int axis = PLAT_PAD_RIGHTX + i, *p = i ? y : x, limit = i ? height : width;
+		fix v = pad_binding_amount(PAD_POS(axis), 0) - pad_binding_amount(PAD_NEG(axis), 0);
+		if (!v && plat_pad_mode() == PLAT_PAD_POINTER) {
+			axis = PLAT_PAD_LEFTX + i;
+			v = pad_binding_amount(PAD_POS(axis), 0) - pad_binding_amount(PAD_NEG(axis), 0);
+			if (!v)
+				v = (plat_pad_button(i ? PLAT_PAD_DPAD_DOWN : PLAT_PAD_DPAD_RIGHT) -
+					plat_pad_button(i ? PLAT_PAD_DPAD_UP : PLAT_PAD_DPAD_LEFT)) * F1_0 / 2;
+		}
+		if (!v) {
+			rem[i] = 0;
+			continue;
+		}
+		rem[i] += fixmul(v, elapsed) * width;
+		if (rem[i] / F1_0) {
+			*p += rem[i] / F1_0;
+			rem[i] %= F1_0;
+			if (*p < 0) *p = 0;
+			if (*p >= limit) *p = limit - 1;
+			moved = 1;
+		}
+	}
+	if (moved)
+		mouse_set_pos(*x, *y);
+}
+
 fix dtu_pad_amount(int act)
 {
 	fix a = 0, b;
 	int w, inv;
 
-	if (act < 0 || act >= DTU_N_ACTIONS || !plat_pad_present())
+	if (act < 0 || act >= DTU_N_ACTIONS || !plat_pad_present() || plat_pad_mode() != PLAT_PAD_GAME)
 		return 0;
 	inv = Dtu_pad_invert_look && (act == DTU_ACT_LOOK_UP || act == DTU_ACT_LOOK_DOWN);
 	for (w = 0; w < 2; w++) {
@@ -2739,7 +2775,7 @@ static int pad_down(int act)
 {
 	int w;
 
-	if (act < 0 || act >= DTU_N_ACTIONS || !plat_pad_present())
+	if (act < 0 || act >= DTU_N_ACTIONS || !plat_pad_present() || plat_pad_mode() != PLAT_PAD_GAME)
 		return 0;
 	for (w = 0; w < 2; w++) {
 		int b = Dtu_pad_settings[act][w];
@@ -2758,7 +2794,6 @@ static int Kc_args_pending;
 
 void dtu_pad_frame(void)
 {
-	plat_pad_game_frame();
 	if (Kc_args_pending)
 		dtu_kconfig_args();		// -keyconfig needs the text table
 }

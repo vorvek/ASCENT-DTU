@@ -16,7 +16,8 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
 
 ## New features
 
-* Gamepad support
+* Gamepad support for gameplay, menus and inventory
+* Quicksave and quickload
 * A new 32-bit color GPU based renderer allowing for higher resolutions, alongside a depth buffer (no more enemies clipping through walls!).
 * Upscaled textures and movies.
 * Content-id-safe streaming and gameplay recordings. Originally, the Yawning Portal uses "Return From The Hunt" as a theme. It's been replaced with the "Seedy Tavern" theme by Jeremy Soule, from Neverwinter Nights.
@@ -33,6 +34,17 @@ On Windows, run the setup program; on Linux, unpack the release tarball and run 
   <a href="docs/screenshots/graphics.png"><img src="docs/screenshots/thumbs/graphics.jpg" width="32%" alt="The Graphics menu"></a>
   <a href="docs/screenshots/khelben_es.png"><img src="docs/screenshots/thumbs/khelben_es.jpg" width="32%" alt="Khelben's first speech in Spanish"></a>
 </p>
+
+## Quicksave and gamepad controls
+
+In the dungeon, **F6** overwrites a dedicated quicksave and **F9** loads it immediately.
+The ten manual slots stay separate. You can also use Quicksave and Quickload in the
+pause menu (**Esc** or **Start**), or choose the quicksave under Load Game after restarting.
+
+* **Menus** - Move with the D-pad or left stick. A confirms, B goes back and X toggles options. Use the keyboard to enter names.
+* **Inventory** - Open with D-pad Up by default. Move with the D-pad or left stick. A equips, removes or readies the selection, X inspects it and Y uses an item. RB cycles spell lists, LB returns to items and B closes the inventory.
+* **Inventory pointer** - Move with the right stick. Hold RT to drag an item and release to drop it. LT inspects what's under the pointer.
+* **Shops and other pointer screens** - Move with either stick or the D-pad. A or RT clicks, X or LT inspects, LB and RB scroll, and B goes back.
 
 ## Rules & game fixes
 

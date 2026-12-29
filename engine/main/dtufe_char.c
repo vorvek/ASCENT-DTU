@@ -256,9 +256,8 @@ static void s1_draw(fe_screen *s)			// 0x88004
 		fe_blit(Book_bm, Book_bm->bm_x, Book_bm->bm_y, -1);
 	if (Figure_bm)
 		fe_blit(Figure_bm, Figure_bm->bm_x, Figure_bm->bm_y, -1);
-	// the text of the race: FETXT entry "race", small font, black
 	if (Book_open)
-		fe_string(Fe_font_s, 455 + 5, 131 + 5, FE_HUE_BLACK, -1, fe_fetxt(Race));
+		fe_string(Fe_font_s, 455 + 5, 131 + 5, FE_HUE_1, FE_HUE_BLACK, fe_fetxt(Race));
 }
 
 static void s1_init(fe_screen *s)			// 0x881B5

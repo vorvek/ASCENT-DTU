@@ -1201,10 +1201,8 @@ static int dtu_run_level(char *level_name)
 			game();
 		}
 
-		// ASCENT: after a death in a direct start, the death screen and the
-		// front end take over.
-		// ASCENT: the same after the test command load of -chartest.
-		if (level_name && (Dtu_player_dead || dtufe_test_load_pending()))
+		// The front end takes over after death or a load in a direct start.
+		if (level_name && (Dtu_player_dead || dtufe_load_pending()))
 			level_name = NULL;
 	} while (!level_name && dtufe_game_ended());
 

@@ -258,6 +258,10 @@ The load (0xBB780): 0xBC51D(S): read `sg<S>.ls`, delete the running state
 (54, 16 and 40 bytes per record) and 0x5AA75(level - 1). The player
 object, with its position, comes from the state file.
 
+The port reserves S = 11 for the dungeon quicksave (F6 to save, F9 to load).
+It uses `SG10.SG`, `SG11.LS`, `SG11_<L>.*` and `THESTORE.11`. Only the load menu
+lists this extra slot.
+
 ## 8. New game and end (V)
 
 - A new character (0x87EB9, 0x87EBE): 0x5AC6F("CSUF.ls") and 0x5ABC6.
