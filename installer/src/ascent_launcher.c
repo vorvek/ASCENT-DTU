@@ -181,8 +181,10 @@ static unsigned __stdcall check_thread(void *arg)
 	int ok = 0, found = 0;
 
 	(void) arg;
-	snprintf(args, sizeof(args), "update-check%s%s%s", Releases_arg[0] ? " --releases \"" : "", Releases_arg,
-		Releases_arg[0] ? "\"" : "");
+	if (Releases_arg[0])
+		snprintf(args, sizeof(args), "--releases \"%s\" update-check", Releases_arg);
+	else
+		strcpy(args, "update-check");
 	if (start("ascent-content.exe", args, &rd)) {
 		while (n < sizeof(buf) - 1 && ReadFile(rd, buf + n, sizeof(buf) - 1 - n, &got, NULL) && got)
 			n += got;
