@@ -55,6 +55,9 @@ def T(name, level, script, expect, reject=(), frames=400, dlg=ONES, extra=(), in
                 before=before)
 
 
+KHELBEN_KEYS = ("2:mission=15,3:mflag=5,4:khelben,5:give=16.23,6:khelben,"
+                "7:mission=24,8:give=16.17,9:khelben,10:quest")
+
 # The quest order of the campaign. Each test names the script, trigger or
 # DTU.WRP line that it checks in its comment.
 TESTS = [
@@ -766,6 +769,37 @@ TESTS = [
     T("drowslayer_warp", "DROW1", "10:give=5.13,15:current=5.13,30:warp=20.1,31:quest,60:warp=21.1,100:quest",
       [r"warp with WEAPON 13 in the hand: script 0x1FD"], frames=120),
 
+    # One spent key in HUB2, one locked door in the same hub and a key for an unvisited hub.
+    T("hub_key_old_save", "HUB2", "2:load=2,45:quest,50:warp=8.238,85:wall=273.5,86:wall=248.4,"
+      "90:goside=273.5,93:activate,100:wall=273.5,110:save=3,125:load=3,165:quest",
+      [r"f45 +quest: level 15 ", r"f45 +quest: items \[ .* 16\.110 16\.111 16\.114 16\.115 \]",
+       r"f85 +wall 273\.5: type 2 flags 0x10 ", r"f86 +wall 248\.4: type 2 flags 0x18 ",
+       r"f100 +wall 273\.5: type 2 flags 0x1[02] state [12]", r"f165 +quest: items \[ .* 16\.110 16\.111 16\.114 16\.115 \]"],
+      [r"quest: items .* 16\.109\b"], frames=175, extra=["-noattack"],
+      before=("2:give=16.109,3:give=16.110,4:give=16.111,5:give=16.114,6:give=16.115,"
+              "10:goside=273.5,13:activate,25:warp=15.7,60:save=2", 75, ONES, ["-noattack", "-origtrig"])),
+    T("hub_key_repeat", "HUB3",
+      "2:give=16.111.2,5:goside=29.4,8:activate,12:dump,18:goseg=21,215:goside=29.4,218:activate,228:wall=29.4,229:dump",
+      [r"f12 +entry \d+: type 16 id 111 .* count 1", r"f228 +wall 29\.4: type 2 flags 0x1[02] state [12]",
+       r"f229 +entry \d+: type 16 id 111 .* count 1"], frames=235, extra=["-noattack"]),
+    T("hub_key_floor", "DROW2", "2:give=16.115,3:give=16.43,5:goseg=481,15:wall=481.2,16:wall=481.0,17:quest",
+      [r"wall 481\.2: type 2 flags 0x1[02] ", r"wall 481\.0: type 2 flags 0x1[02] ",
+       r"quest: items \[ .* 16\.115 16\.43 \]"], frames=25, extra=["-noattack"]),
+    T("khelben_keys", "YPINN", KHELBEN_KEYS,
+      [r"mission 16, rewards gold 0 .* item -1 xp 1000 market 6", r"mission 27, rewards gold 0 .* item -1 xp 1400",
+       r"mission 29, rewards gold 2000 .* item -1 xp 1600 market 8", r"quest: level 0 .* mission 29 gold 5300 ",
+       r"quest: items \[ .* 16\.23 16\.114 16\.115 16\.118 \]"],
+      [r"Khelben gives MISC (113|119|120)\b"], frames=20, extra=["-noattack"]),
+    T("khelben_keys_orig", "YPINN", KHELBEN_KEYS + ",12:save=2,22:load=2,70:quest",
+      [r"f10 +quest: items \[ .* 16\.113 16\.23 16\.114 16\.115 16\.118 16\.119 16\.120 \]",
+       r"f70 +quest: items \[ .* 16\.23 16\.113 16\.114 16\.115 16\.118 16\.119 16\.120 \]"],
+      frames=80, extra=["-noattack", "-origscript"]),
+    T("khelben_keys_old_save", "YPINN", "2:load=2,50:quest,55:save=3,65:load=3,110:quest",
+      [r"f50 +quest: level 0 .* mission 29 gold 5300 ", r"f50 +quest: items \[ .* 16\.23 16\.71 16\.114 16\.115 16\.118 16\.121 \]",
+       r"f110 +quest: items \[ .* 16\.23 16\.71 16\.114 16\.115 16\.118 16\.121 \]"],
+      [r"quest: items .* 16\.(113|119|120)\b"], frames=120, extra=["-noattack"],
+      before=(KHELBEN_KEYS + ",11:give=16.71,12:give=16.121,14:save=2", 25, ONES, ["-noattack", "-origscript"])),
+
     # Save and load in the middle of a quest (the test commands save and
     # load are the keys Alt+F2 and Alt+F3 with no menu). The state after
     # the save is changed before the load, so the load must bring the saved
@@ -1259,6 +1293,15 @@ TESTS = [
     T("class_mirt_fighter", "YPINN", "6:gold=30000,7:mission=14,10:talkscript=2,100:talkscript=2",
       [r"script: goto 0\s+(?:script: \w+ global flag \d+\s+)*script: goto 6\s"], [r"So you work alone"], frames=200, dlg="esc,esc,esc,esc"),
 ]
+
+for hub, key, face in [(2, 109, "273.5"), (2, 110, "248.4"), (3, 111, "29.4"), (3, 112, "74.4"),
+                       (3, 116, "177.0"), (4, 117, "71.4"), (4, 118, "68.4"), (4, 121, "40.0")]:
+    TESTS.append(T(f"hub_key_{key}", f"HUB{hub}",
+                   f"2:give=16.71,4:goside={face},7:activate,10:wall={face},12:give=16.{key},14:quest,"
+                   f"26:activate,32:wall={face},33:quest",
+                   [rf"f10 +wall {re.escape(face)}: type 2 flags 0x18 ", rf"f14 +quest: items .* 16\.{key}\b",
+                    rf"f32 +wall {re.escape(face)}: type 2 flags 0x1[02] ", r"f33 +quest: items .* 16\.71 \]"],
+                   frames=40, extra=["-noattack"]))
 
 DIE = {0: 8, 1: 4, 2: 10, 3: 6}       # 0x13FDF3: cleric, mage, fighter, thief
 

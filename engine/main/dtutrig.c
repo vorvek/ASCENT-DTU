@@ -86,6 +86,7 @@ int Dtu_fix_touch_use = 1;
 int Dtu_fix_say_repeat = 1;
 int Dtu_fix_say_text = 1;
 int Dtu_fix_key_lock = 1;
+int Dtu_fix_hub_keys = 1;
 int Dtu_fix_cell_doors = 1;
 int Dtu_trig_log = 0;
 
@@ -825,6 +826,24 @@ static int trig_say_allowed(int trigger_num, dtu_trigger *t, int type)
 	return 1;
 }
 
+// ASCENT: use the keyed face, since the reverse face starts unlocked.
+static int locked_hub_wall(const dtu_trigger *t)
+{
+	const dtu_hub_key *k;
+
+	if (t->need_item_class != OBJ_MISC || t->take_item || !side_ok(t->seg, t->side))
+		return -1;
+	for (k = dtu_hub_keys(); k && k->id; k++) {
+		if (k->id == t->need_item_id && k->level_index == Level_index && k->seg == t->seg && k->side == t->side) {
+			int w = get_side(k->seg, k->side)->wall_num;
+
+			if (w >= 0 && w < Num_walls && Walls[w].type == WALL_DOOR && (Walls[w].flags & WALL_DOOR_LOCKED))
+				return w;
+		}
+	}
+	return -1;
+}
+
 // 0x93B29
 void dtu_trig_fire(int trigger_num, int type, object *obj)
 {
@@ -1027,9 +1046,13 @@ void dtu_trig_fire(int trigger_num, int type, object *obj)
 	}
 
 	if (t->first_trap != -1) {
+		int w = type == DTU_ACT_USE ? locked_hub_wall(t) : -1;
+
 		Key_trigger_runs = t->need_item_class >= 0 && t->need_item_id >= 0 && !t->take_item;
 		dtu_trap_run(t->first_trap, obj);
 		Key_trigger_runs = 0;
+		if (w >= 0 && !(Walls[w].flags & WALL_DOOR_LOCKED))
+			dtu_hook_player_take_item(OBJ_MISC, t->need_item_id);
 	}
 }
 
@@ -2293,10 +2316,25 @@ static void read_options(void)
 		Dtu_fix_trigger_table = Dtu_fix_trap_seconds = Dtu_fix_trap_close_door = Dtu_fix_trigger_repeat = Dtu_fix_disable_trap = 0;
 	if (FindArg("-origtrig"))
 		Dtu_fix_warp_overlap = Dtu_fix_trap_pause = Dtu_fix_thief2_cache = Dtu_fix_keep_triggers = Dtu_fix_touch_use = Dtu_fix_say_repeat = Dtu_fix_trigger_side = Dtu_fix_bane_cyric = Dtu_fix_say_text = Dtu_fix_key_lock = 0;
+	if (FindArg("-origtrig"))
+		Dtu_fix_hub_keys = 0;
 	if (FindArg("-trapseconds"))
 		Dtu_fix_trap_seconds = 1;
 	if (FindArg("-origobj") || FindArg("-origcelldoors"))
 		Dtu_fix_cell_doors = 0;
+}
+
+const dtu_hub_key *dtu_hub_keys(void)
+{
+	static const dtu_hub_key keys[] = {
+		{109, 8, 273, 5}, {110, 8, 248, 4},
+		{111, 15, 29, 4}, {112, 15, 74, 4}, {116, 15, 177, 0},
+		{117, 24, 71, 4}, {118, 24, 68, 4}, {121, 24, 40, 0},
+		{0}
+	};
+
+	read_options();		// the first save can load before the first level
+	return Dtu_fix_hub_keys ? keys : NULL;
 }
 
 static void make_name(char *dest, char *level_name, char *ext)

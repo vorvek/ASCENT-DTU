@@ -150,6 +150,10 @@ void dtu_mission_check(int k);
 // the mission changed. Returns the new mission number.
 int dtu_mission_advance(int mission, int *blurb);
 
+// ASCENT: 0x844ED gives three keys with no lock. -origscript keeps them.
+extern int Dtu_fix_script_unused_keys;
+int dtu_mission_skip_key(int id);
+
 // MakePlayer (0x8BEBC): a new character. Clears the mission flags
 // (0x5ADC9), and the global flags with Dtu_fix_script_new_char.
 void dtu_mission_new_character(void);

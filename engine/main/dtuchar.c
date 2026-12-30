@@ -3805,6 +3805,9 @@ static int load_list(ubyte *p, int count_off, int list_off, int max, int *map)
 	if (n > max) n = max;
 	for (i = 0; i < n; i++) {
 		memcpy(&rec, p + list_off + 16 * i, 16);
+		// ASCENT: skip obsolete Khelben keys before assigning inventory indices.
+		if (rec.type == OBJ_MISC && dtu_mission_skip_key(rec.id))
+			continue;
 		// The Scroll (misc 102) has count 0 and a key item -1 in the
 		// executable; the port counts them as 1.
 		e = dtu_inventory_append(rec.type, rec.id, rec.count > 0 ? rec.count : 1);

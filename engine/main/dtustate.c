@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <limits.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #ifdef _WIN32
@@ -1076,41 +1077,66 @@ static void state_kill_log(int i, object *obj, int segnum)
 			dtu_object_name(obj), segnum);
 }
 
+// ASCENT: inspect a saved hub without restoring its objects into the current level.
+typedef struct level_layout {
+	int n, nw, nd, nseg;
+	const ubyte *objects, *walls, *doors, *sides;
+} level_layout;
+
+static int level_tables(const ubyte *d, int size, int header, int obj_size, int wall_size, int door_size, level_layout *l)
+{
+	int o = header;
+
+	if (size < o + 4)
+		return 0;
+	l->n = gs32(d + o);
+	if (l->n < 1 || l->n > MAX_OBJECTS || o + 4 + l->n * obj_size + 4 > size)
+		return 0;
+	l->objects = d + o + 4;
+	o += 4 + l->n * obj_size;
+	l->nw = gs32(d + o);
+	if (l->nw < 0 || l->nw > MAX_WALLS || o + 4 + l->nw * wall_size + 4 > size)
+		return 0;
+	l->walls = d + o + 4;
+	o += 4 + l->nw * wall_size;
+	l->nd = gs32(d + o);
+	if (l->nd < 0 || l->nd > MAX_DOORS || o + 4 + l->nd * door_size > size)
+		return 0;
+	l->doors = d + o + 4;
+	l->sides = l->doors + l->nd * door_size;
+	return 1;
+}
+
+static int dgss_layout(const ubyte *d, int size, level_layout *l)
+{
+	int rest;
+
+	if (size < 12 || memcmp(d, "DGSS", 4) || gs32(d + 4) != STATE_VERSION_DGSS ||
+			!level_tables(d, size, 8, IMG_SIZE, 24, 16, l))
+		return 0;
+	rest = size - (l->sides - d) - 4 - AI_BLOCK_SIZE - AUTOMAP_SIZE;
+	if (rest <= 0 || rest % 42)
+		return 0;
+	l->nseg = rest / 42;
+	return l->nseg <= MAX_SEGMENTS && gs32(l->sides + l->nseg * 36) == l->nseg - 1;
+}
+
 static int read_lvl_dgss(const char *name, ubyte *d, int size)
 {
-	int o = 8, n, nw, nd, nseg, rest, i, s, segnum, ok = 1;
-	const ubyte *objs, *sides, *flags, *ai, *am;
+	level_layout l;
+	int i, s, segnum, ok = 1;
+	const ubyte *sides, *flags, *ai, *am;
 
-	// The layout (the counts tell the sizes; the number of segments is
-	// known only from the size of the rest)
-	n = gs32(d + 8);
-	if (gs32(d + 4) != STATE_VERSION_DGSS || n < 1 || n > MAX_OBJECTS || o + 4 + n * IMG_SIZE > size)
+	if (!dgss_layout(d, size, &l))
 		return 0;
-	objs = d + o + 4;
-	o += 4 + n * IMG_SIZE;
-	nw = gs32(d + o);
-	if (nw < 0 || nw > MAX_WALLS || o + 4 + nw * 24 + 4 > size)
+	if (l.nseg != Highest_segment_index + 1) {
+		SLOG("State: %s has %d segments, the level %d\n", name, l.nseg, Highest_segment_index + 1);
 		return 0;
-	o += 4;
+	}
+	sides = l.sides;
 	{
-		int wo = o;
+		int n = l.n, nw = l.nw, nd = l.nd, nseg = l.nseg;
 
-		o += nw * 24;
-		nd = gs32(d + o);
-		if (nd < 0 || nd > MAX_DOORS || o + 4 + nd * 16 > size)
-			return 0;
-		o += 4;
-		rest = size - o - nd * 16 - 4 - AI_BLOCK_SIZE - AUTOMAP_SIZE;
-		if (rest <= 0 || rest % 42)
-			return 0;
-		nseg = rest / 42;
-		if (nseg != Highest_segment_index + 1) {
-			SLOG("State: %s has %d segments, the level %d\n", name, nseg, Highest_segment_index + 1);
-			return 0;
-		}
-		sides = d + o + nd * 16;
-		if (gs32(sides + nseg * 36) != Highest_segment_index)
-			return 0;
 		flags = sides + nseg * 36 + 4;
 		ai = flags + nseg * 6;
 		am = ai + AI_BLOCK_SIZE;
@@ -1134,7 +1160,7 @@ static int read_lvl_dgss(const char *name, ubyte *d, int size)
 		Object_next_signature = 0;
 		for (i = 0; i < n; i++) {
 			object *obj = &Objects[i];
-			const ubyte *b = objs + i * IMG_SIZE;
+			const ubyte *b = l.objects + i * IMG_SIZE;
 
 			obj_from_image(obj, b);
 			memcpy(Img[i], b, IMG_SIZE);
@@ -1174,7 +1200,7 @@ static int read_lvl_dgss(const char *name, ubyte *d, int size)
 		// The walls and the moving doors
 		Num_walls = nw;
 		for (i = 0; i < nw; i++) {
-			const ubyte *r = d + wo + i * 24;
+			const ubyte *r = l.walls + i * 24;
 			wall *w = &Walls[i];
 
 			w->segnum = gs32(r);
@@ -1191,7 +1217,7 @@ static int read_lvl_dgss(const char *name, ubyte *d, int size)
 		}
 		Num_open_doors = nd;
 		for (i = 0; i < nd; i++) {
-			const ubyte *r = d + o + i * 16;
+			const ubyte *r = l.doors + i * 16;
 			active_door *ad = &ActiveDoors[i];
 
 			ad->n_parts = gs32(r);
@@ -1643,6 +1669,63 @@ int dtustate_slot_ready(int s, unsigned level)
 	return 1;
 }
 
+static int hub_layout(const ubyte *d, int size, level_layout *l)
+{
+	state_header h, want;
+
+	if (dgss_layout(d, size, l))
+		return 6;
+	if (size < (int) sizeof(h) || memcmp(d, "ASLS", 4))
+		return 0;
+	memcpy(&h, d, sizeof(h));
+	header_init(&want, "ASLS");
+	want.n_segments = h.n_segments;
+	if (memcmp(&h, &want, sizeof(h)) || h.n_segments < 1 || h.n_segments > MAX_SEGMENTS ||
+			!level_tables(d, size, sizeof(h), sizeof(object), sizeof(wall), sizeof(active_door), l))
+		return 0;
+	l->nseg = h.n_segments;
+	return size - (l->sides - d) == l->nseg * (6 * 7 + 1) ? 7 : 0;
+}
+
+// ASCENT: only the selected slot can prove that a Khelben key has been used.
+static void remove_used_hub_keys(int slot, const ls_record *levels)
+{
+	const dtu_hub_key *k;
+	level_layout l;
+	ubyte *data = NULL;
+	int level = -1, stride = 0;
+
+	for (k = dtu_hub_keys(); k && k->id; k++) {
+		const ls_record *r = &levels[k->level_index];
+		const ubyte *w;
+		int index;
+
+		if (!r->saved || r->slot != slot || !dtu_char_has(OBJ_MISC, k->id))
+			continue;
+		if (level != k->level_index) {
+			char name[32];
+			int size;
+
+			if (data)
+				free(data);
+			level = k->level_index;
+			slot_name(name, slot, level, 0);
+			data = load_state_file(name, &size);
+			stride = data ? hub_layout(data, size, &l) : 0;
+		}
+		if (!stride || k->seg >= l.nseg)
+			continue;
+		index = gs16(l.sides + (k->seg * 6 + k->side) * stride);
+		if (index < 0 || index >= l.nw)
+			continue;
+		w = l.walls + index * 24;
+		if (gs32(w) == k->seg && gs32(w + 4) == k->side && w[16] == WALL_DOOR && !(w[17] & WALL_DOOR_LOCKED))
+			dtu_char_take(OBJ_MISC, k->id, INT_MAX);
+	}
+	if (data)
+		free(data);
+}
+
 int dtustate_load_slot(int s)
 {
 	ls_record r[LS_LEVELS];
@@ -1665,7 +1748,10 @@ int dtustate_load_slot(int s)
 		r[i].temp = 0;
 		Dtu_level_has_state[i] = r[i].saved != 0;
 	}
-	return ls_write(CSUF_NAME, r);
+	if (!ls_write(CSUF_NAME, r))
+		return 0;
+	remove_used_hub_keys(s, r);
+	return 1;
 }
 
 //------------------------------------------------------------------------

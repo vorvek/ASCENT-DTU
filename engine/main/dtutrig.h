@@ -223,6 +223,12 @@ extern int Dtu_fix_bane_cyric;
 // (default): the lock action of the traps of a trigger that needs an item
 // and does not take it only takes the lock off. 0 (-origtrig): as 1.3.
 extern int Dtu_fix_key_lock;
+// ASCENT: 0x93B29 keeps eight single-door keys. -origtrig keeps them on load too.
+extern int Dtu_fix_hub_keys;
+typedef struct dtu_hub_key {
+	int id, level_index, seg, side;
+} dtu_hub_key;
+const dtu_hub_key *dtu_hub_keys(void);
 // DROW3 has two rows of cells whose doors are opened by traps: the trolls
 // 105 to 108 (traps 7 to 10, trigger 8 of seg 393 side 1, fired by the
 // script 221 of the mind flayer 59 at the first talk) and the ghouls and

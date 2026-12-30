@@ -42,7 +42,7 @@
   #define APPID "{{6C2E9A57-3B1D-4E8F-9A40-5D1E0C7A2B13}"
 #endif
 #ifndef APPVERSION
-  #define APPVERSION "1.2"
+  #define APPVERSION "1.3"
 #endif
 #ifndef TEXTURES_MB
   #define TEXTURES_MB "520"

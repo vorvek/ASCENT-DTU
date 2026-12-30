@@ -75,6 +75,7 @@
 #define DTU_WEAK __attribute__((weak))
 
 int Dtu_fix_script_new_char = 1;
+int Dtu_fix_script_unused_keys = 1;
 int Dtu_script_log = 0;
 
 // 1 (default): the corrected rule. Statements 99, 9A and 9B change the
@@ -368,7 +369,7 @@ void dtu_script_init(void)
 	if (FindArg("-origscript"))
 		Dtu_fix_script_run_mode = Dtu_fix_script_wait = Dtu_fix_script_devlin = Dtu_fix_script_names = 0;
 	if (FindArg("-origscript"))
-		Dtu_fix_script_daland = Dtu_fix_script_guard_key = Dtu_fix_script_xabash = 0;
+		Dtu_fix_script_daland = Dtu_fix_script_guard_key = Dtu_fix_script_xabash = Dtu_fix_script_unused_keys = 0;
 	if (FindArg("-origscript") || FindArg("-origemptysay"))
 		Dtu_fix_script_empty_say = 0;
 	// 0xA6467: "gabe.rlh", the fourth letter is the language. The port
@@ -795,6 +796,15 @@ DTU_WEAK void dtu_hook_market_add_stock(int n)
 	dtu_log("Khelben: market stock %d (no market in this build)\n", n);
 }
 
+// ASCENT: use the same rule for rewards and saved inventories.
+int dtu_mission_skip_key(int id)
+{
+	if (id != 113 && id != 119 && id != 120)
+		return 0;
+	dtu_script_init();		// a save can load before the first visit
+	return Dtu_fix_script_unused_keys;
+}
+
 // 0x844ED: the rewards of mission m
 static void mission_rewards(int m)
 {
@@ -830,6 +840,8 @@ static void mission_rewards(int m)
 	case 30: xp = 1600; break;
 	case 31: case 32: item = 0x79; xp = 1400; break;
 	}
+	if (dtu_mission_skip_key(item))
+		item = -1;
 	Dtu_gold += gold;
 	Dtu_char.pa.gold = Dtu_gold;
 	if (item >= 0) give_misc(item);

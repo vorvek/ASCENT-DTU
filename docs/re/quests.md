@@ -85,7 +85,7 @@ MISC ids, names as the item tables of the levels give them:
 | 0x11 (17) | Crystal Rose | mission 24 (taken) |
 | 0x12 to 0x1A (18 to 26) | Spider Pieces | 0x12 BONES, 0x13 MINE, 0x14 IBBALAR, 0x16 DROW2, 0x17 DROW1 and DROW4, 0x18 DROW3, 0x1A DROW5; 0x15 lies in FLAME (object 5). The triggers 10 to 16 of FLAME take the seven others. 0x19 (25) is the "Assembled Spider", FLAME object 4 |
 | 0x26 (38) | Skull Key | reward of mission 1; the Cassalanter tomb of HUB1 (trigger 8) |
-| 0x6B to 0x79 | the keys of Khelben | rewards of the missions (scripts.md section 8); needed by the triggers of the hubs (section 9) |
+| 0x6B to 0x79 | the keys of Khelben | Mission rewards for the hubs, DROW1 and DROW2. [Three have no matching trigger](key-doors.md#why-khelben-gives-three-spare-keys) (113, 119 and 120). |
 | 0x7F (127) | thief scroll | mission 3 to 6. Carried by THIEF2 object 93; script 70 also gives it |
 
 The places of the items are in section 11.
@@ -274,9 +274,9 @@ See [../audit/quests.md](../audit/quests.md).
 ## 8. The levels: warps and mission commands
 
 From DTU.MSN and DTU.WRP. A warp inside a level and the music and sound
-commands are left out. MADLANDS and PLAYGRND have no level file; CLAN2,
-BEHOLDR2 and IBBALAR2 have no TIG file. IBBALAR2 is reached only by a
-script teleport (script 511).
+commands are left out. MADLANDS and PLAYGRND have no level file. The
+installed 1.3 data includes TIG files for CLAN2, BEHOLDR2 and IBBALAR2.
+IBBALAR2 is reached only by a script teleport (script 511).
 
 | Level | File | In the data | Warps to other levels (segment: level segment, DTU.WRP line) | Mission commands (command at segment, line) |
 |---|---|---|---|---|
@@ -315,6 +315,9 @@ script teleport (script 511).
 | 32 | FLAME | yes | 520: HUB4 40 (852); 1: HUB4 40 (853) | 17 at 2 (871); 17 at 519 (872) |
 
 ## 9. The triggers that need or lack an item
+
+See also [keys and doors in ASCENT-DTU 1.2](key-doors.md) for shared keys,
+the locks in the level files and tests of a second use.
 
 From the TIG and TAP files. "Takes": the item leaves the inventory. Side 3
 is the floor (the player enters the segment); another side is used with
@@ -377,6 +380,7 @@ the use action or touched.
 | HUB4 | 5 | 71.4 | 1 | MISC 117 |  |  | trap 0 (71.4: opens the door, lock) |
 | HUB4 | 6 | 68.4 | 1 | MISC 118 |  |  | trap 1 (68.4: opens the door, lock) |
 | BEHOLDER | 48 | 786.4 | 1 | MISC 27 (MISC 28 with `Dtu_fix_script_guard_key`) | yes |  | trap 17 (786.4: opens the door, lock) |
+| BEHOLDR2 | 8 | 422.4 | 1 | MISC 48 |  |  | trap 1 (422.4: lock, already unlocked at the start) |
 | DROW5 | 9 | 369.3 | 1 | MISC 57 | yes |  | trap 2 (426.4: opens the door, lock) |
 | DROW5 | 17 | 146.3 | 1 | MISC 48 | yes |  | trap 3 (147.4: lock) |
 | FLAME | 10 | 229.4 | 1 | MISC 18 | yes |  | trap 0 (229.4: wall open); message 10 |
@@ -393,15 +397,17 @@ the use action or touched.
 | FLAME | 30 | 291.4 | 1 | MISC 25 |  |  | trap 26 (291.4: opens the door, lock) |
 | FLAME | 31 | 292.4 | 1 | MISC 25 |  |  | trap 27 (292.4: opens the door, lock) |
 
-The Violet Gem Keys (Data, the tables and the saves of 2026-11-26): misc 107 to
-124 all have the name `Violet Gem Key`, and each one opens its own lock (the
-table above: 109 and 110 in HUB2, 111 and 112 in HUB3, 114 in DROW1, 115 in
-DROW2, 116 to 118 and 121 later). Khelben gives them with his missions (the
-log of the port: misc 113 with mission 16, 114 and 115 with mission 17), and no
-trigger takes them. The key list holds each number once (0xB65BB, code 7). So a
-player in the middle of the game has several keys with the same name, each
-needed for its door: the user's save after mission 17 has the seven keys 109 to
-115, one of each. The level-file key misc 71 (also named `Violet Gem Key`) goes
+MISC 107 to 124 all have the name `Violet Gem Key`. HUB1 takes 107 and 108.
+The original locks for 109 to 112, 114 to 118 and 121 leave the key in
+the inventory. The port now spends [eight hub keys](key-doors.md#hub-keys-after-12)
+on unlock. The floor triggers for 114 and 115 still keep the key.
+No door in the campaign checks 113, 119, 120 or 122 to 124. In 1.3 Khelben
+gives 113 with mission 16, 114 and 115 with mission 17, 119 with mission 27
+and 120 with mission 29. `Dtu_fix_script_unused_keys` skips 113, 119 and
+120 in mission rewards and when loading a save. `-origscript` keeps them.
+The key list of the original holds each number once (0xB65BB, code 7).
+The original save after mission 17 has the seven keys 109 to 115, one of each.
+The level-file key MISC 71 (also named `Violet Gem Key`) goes
 to the item list, and HUB1 trigger 7, DROW1 trigger 22 and DROW4 triggers 5 and 9
 take it.
 

@@ -174,7 +174,8 @@ All **V**. The order is the order of the code.
      test returns. **G**: class (two bytes for a character with two classes) and
      race or alignment. **D** 9 triggers have a `mask_a` and 3 have a `mask_b` that is not 0xFF
    - item conditions: `need_item` must be in the inventory and `lack_item` must not
-     be. **D** 63 triggers need an item, most of class 16
+     be. **D** 64 triggers need an item in the installed 1.3 data,
+     including BEHOLDR2 trigger 8. See [keys and doors](key-doors.md).
    - the three condition fields (stub, always true)
    - `say_index != -1`: the message (section 5)
    - `object_num > 1` and below the object count: 0xABBE5(object, 3), then return if
@@ -246,10 +247,13 @@ All **V**. A trap that is off is skipped (the chain goes on).
      1, 2, 0) and DROW1 trigger 15 (MISC 114, trap 6). The door of the temple of
      Clangeddin (HUB3 segment 29 side 4, wall 84, trigger 11, trap 2) says "This door
      is locked." on the second use and opens on the third (the use action fires the
-     trigger before the door function 0x7E859, decompilation of 0x95050). The other
-     key doors that keep the item have traps of one charge (HUB2 traps 0 and 1, HUB4
-     traps 0 to 2, DROW1 traps 7 and 8, DROW2 trap 15), so they open once and stay
-     open. A defect of 1.3: `Dtu_fix_key_lock` (section 9)
+     trigger before the door function 0x7E859, decompilation of 0x95050).
+     One-charge traps (HUB2 traps 0 and 1, HUB4 traps 0 to 2, DROW1 traps 7
+     and 8, DROW2 trap 15) leave the lock off even after the door closes.
+     `Dtu_fix_key_lock` (section 9) protects doors whose trigger has
+     `take_item` clear. This includes the eight hub keys deducted after
+     unlocking. Triggers with `take_item` set can still spend a second
+     copy and lock the door again.
    - at the end 0x200 is inverted, for each trap with a flag
 9. `robot_type != -1`: `gate_in_robot(type, seg, 1)` at 0x1374D, or 0xAC141 if
    `robot_arg < 4`. **D** 49 traps.
@@ -485,7 +489,8 @@ stations of type 4 and 5 (0x5A42C). **G**: the code of the types 4 and 5 does no
 | `Dtu_fix_trap_close_door` | 1 | Trap flag 2 calls `wall_close_door` with a wall number | The door of the trap starts to close. Off: no action |
 | `Dtu_fix_disable_trap` | 1 | `disable_trap` clears the side flags 0x28 of the trap with the number of the firing trigger (0x94231) | The side of the trap that is switched off |
 | `Dtu_fix_trap_seconds` | 0 | A trap time of N seconds is 0.182 * N seconds | The time is N seconds. Off by default: the levels were tested with the times of 1.3 (section 4, DROW3 trap 11). Option `-trapseconds`. Test: DROW3 `-testpos 260,-28,30,180 -testmove forward:45,wait:950 -noattack -triglog`: the delay is 273 clock units, 1500 with `-trapseconds` |
-| `Dtu_fix_key_lock` | 1 | The lock action of a trap (flag 8) puts the lock on again on each second run, so a key door whose trigger keeps the key (HUB3 triggers 10 to 12, DROW1 trigger 15) is locked on each second use (section 4) | The lock action of the traps of a trigger that needs an item and does not take it only takes the lock off. A door that a save left locked opens at the next use with the key. Test: HUB3 `-testpos 58,0,80,90 -chartest 5:give=16.111 -testmove wait:30,use:1,wait:400,use:1,wait:400,use:1 -triglog`: opens three times; with `-origtrig`: opens, locked, opens |
+| `Dtu_fix_hub_keys` | 1 | Eight single-use keys stay in the inventory after unlocking their doors | Spend one on a successful manual unlock. On load, drop the [matching keys](key-doors.md#hub-keys-after-12) for unlocked doors in the selected slot. Tests `hub_key_*` |
+| `Dtu_fix_key_lock` | 1 | The lock action of a trap (flag 8) puts the lock on again on each second run, so a key door whose trigger keeps the key (HUB3 triggers 10 to 12, DROW1 trigger 15) is locked on each second use (section 4) | The lock action of the traps of a trigger that needs an item and does not take it only takes the lock off. A door that a save left locked opens at the next use with the key. Test: HUB3 `-testpos 58,0,80,90 -chartest 5:give=16.111 -testmove wait:30,use:1,wait:400,use:1,wait:400,use:1 -triglog`: unlocks once and opens three times; with `-origtrig`: opens, locked, opens |
 | `Dtu_fix_cell_doors` | 1 | DROW3 has two rows of cells with doors that traps open: the trolls 105 to 108 (segments 399, 394, 401, 408; traps 9, 10, 8, 7; trigger 8 of segment 393 side 1, mask 0xF2, which the TRIGGER statement of script 221 of the mind flayer 59 fires at the first talk: "Are you worthy to treat with me? Let us test the issue.") and the ghasts and ghouls 92 to 95 (segments 490, 495, 493, 492; traps 14, 17, 16, 15; the floor trigger 20 of segment 475). The doors have no key and no lock. The trolls, ghouls and ghasts have no door bit in 1.3 and stay in their cells | The port lets a hostile person (troll, ghoul) open a door (docs/re/ai.md). The wall of each cell door on the side of the cell (walls 52, 34, 20, 30, 76, 80, 72, 68) gets the key value 4, as the key doors of the levels, so no creature opens it; the player and the traps open it as before. Options `-origobj`, `-origcelldoors`. Test: DROW3 `-testpos -100,-25,-35,0 -noattack -objlog F`: no troll opens a door in 30 s; with `-origcelldoors` the four trolls open their doors in 2.1 s |
 | `Dtu_fix_thief2_cache` | 1 | THIEF2: trigger 46 is a copy of trigger 43 and the triggers 43 and 46 open the doors of segments 609 and 607 (section 2). The wall of the cache never opens | With `Dtu_fix_trigger_table` the chain of segment 224 is 43, 44, 45 and these rules are not applied: the symbol of Mask opens the wall of the cache. A level state with the copy (a save of 1.3 or of an older port) gets trigger 46 and the texture of its side of the level file back |
 | `Dtu_fix_keep_triggers` | 1 | 0x5A855 runs at each load of a level (0x49C38) and switches off KOBOLDS trigger 1 (message 2 of segment 167, "This room is strangely quiet") and THIEF1 trigger 34 (the ladder of segment 281 side 4, trap 12: 6 hit points back, `stat_delta` 6). Neither ever fires, and no trigger switches them on again | The rule leaves them on. A level state where the rule switched one off (off, `fire_count` 0, not found by the thief search: byte 0x0F below 0xFE) gets it back on; a trigger that fired (KOBOLDS trigger 1 switches itself off) or that a thief removed stays off |

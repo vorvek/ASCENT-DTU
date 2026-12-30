@@ -360,7 +360,7 @@ installer/build-linux.sh
 It configures `build-rel-linux` (Release, `ASCENT_RELEASE=ON`), builds `ascent` and
 `ascent-import`, stages the files and packs
 `build-rel-linux/ascent-dtu-<version>-linux-x86_64.tar.gz`. The variables:
-`ASCENT_VERSION` (default 1.2), `ASCENT_BUILD_DIR`, and `SDL3_SOURCE_DIR` (an SDL
+`ASCENT_VERSION` (default 1.3), `ASCENT_BUILD_DIR`, and `SDL3_SOURCE_DIR` (an SDL
 checkout of the tag in `CMakeLists.txt`, to build without the download).
 
 - SDL3 is built from the source and linked statically

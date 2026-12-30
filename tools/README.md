@@ -25,6 +25,7 @@ an input file unless you name it as the output.
 - `check_items.py`: the item effects (potions, wands, rings, armor sets, the Sword of W'hin, misc items) with `-chartest`. See `docs/audit/gear.md`.
 - `check_desc.py`: the texts of the description window and their numbers against the game. See `docs/description_window.md`.
 - `questtest.py`: the quests of the campaign, with a save and a load. See `docs/re/quests.md`.
+- `key_doors.py` lists item-operated doors, both wall faces and the triggers that use them. Run `python -I tools/key_doors.py PATH/TO/data` for CSV. See [the key and door table](../docs/re/key-doors.md).
 - `priestcheck.py`: the priest spells and turn undead. See `docs/audit/spells-priest.md`.
 - `check_saveload.py`: a save and a load with a level change, the spell slots and the hot key boxes.
 - `check_hotkeys.py`: the key of the hot key box that was chosen last after a new weapon or spell goes into it (`Dtu_fix_hot_key_refresh`).
