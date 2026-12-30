@@ -639,7 +639,7 @@ The files (the names must be exact, with the version of the tag without the `v`)
 
 Windows: `ascent-content update-program` (or the button "Update program" of its
 window) downloads the setup program to `%TEMP%\ASCENT-DTU-update`, checks it, and
-runs it with `/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1
+runs it with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1
 /RUNLAUNCHER=1 /DIR="<installation>" /LOG=...`, then ends. The setup program keeps
 the game files, the packs, `default.cfg` and the folder of the player (an update,
 see "The setup program"), closes the launcher and the game if they run (Restart
@@ -722,8 +722,11 @@ The content tool is installed with the game ("ASCENT-DTU Content" in the Start m
   install, each file is checked against `_files.txt`. The state of an installed pack
   is `content/installed/<name>.txt` (version and file list).
 - The program: the line at the top shows the installed version and the newest
-  release (Program updates); "Update program" downloads, checks and runs its setup
-  program, then the window closes. `update-check [--pre]` prints `INSTALLED
+  release (Program updates). Both "Update program" and "Update all" start
+  without a second confirmation. Once the download passes verification, the
+  installer closes the game and launcher, updates the program in place and
+  reopens the launcher. Save any progress before clicking Update.
+  `update-check [--pre]` prints `INSTALLED
   <version>` and `RELEASE <version> <page> <file> <size>` or `NOUPDATE`;
   `update-program [--pre] [--version V] [--no-launcher]` updates (exit 0 the setup
   program runs, 2 no release or download failed, 3 no SHA-256 or not https, 4

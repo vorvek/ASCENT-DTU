@@ -889,11 +889,13 @@ static int program_update(void)
 	// /UPDATE=1: an update in place (no disc, no import, no new downloads);
 	// /RUNLAUNCHER=1: the launcher starts again at the end (not with
 	// --no-launcher, for a scripted update).
-	snprintf(args, sizeof(args), "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=%d "
+	snprintf(args, sizeof(args), "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP- /UPDATE=1 /RUNLAUNCHER=%d "
 		"/DIR=\"%s\" /LOG=\"%s\"", No_launcher ? 0 : 1, Root, log);
 	progress(0, LN("Downloading ASCENT-DTU %s"), Release.release.version);
 	make_io(&io, &Release);
 	rc = upd_install(&io, &Release, path, args, err, sizeof(err));
+	if (Gui && (rc == 3 || rc == 4))
+		return fail(rc, LN("The update could not be verified. Please try again later."));
 	if (rc)
 		return fail(rc, "%s", err);
 	out("INFO the setup program of %s runs (SHA-256 %s)", Release.release.version, Release.asset.sha256);
@@ -1128,18 +1130,9 @@ static void start_job(int cmd)
 		return;
 	if (cmd == ID_UPDATE_ALL && !update_all_due())
 		return;
-	if (cmd == ID_UPDATE || (cmd == ID_UPDATE_ALL && Release_rc == 0 && Release.found)) {
-		char q[600];
-		if (!Release.found)
-			return;
-		snprintf(q, sizeof(q), T(LN("Download and install ASCENT-DTU %s (now %s)?\n\n"
-			"The setup program of the release is checked (SHA-256) and then updates this installation in place. "
-			"Your settings, saves, game files and downloaded packs stay.\n\n"
-			"Save and close the game first: the setup program closes ASCENT-DTU and this window.")),
-			Release.release.version, program_version());
-		if (MessageBoxA(Main_wnd, q, T(LN("ASCENT-DTU Content")), MB_YESNO | MB_ICONQUESTION) != IDYES)
-			return;
-	} else if (cmd != ID_REFRESH && cmd != ID_UPDATE_ALL) {
+	if (cmd == ID_UPDATE && (Release_rc != 0 || !Release.found))
+		return;
+	if (cmd == ID_INSTALL || cmd == ID_REMOVE || cmd == ID_REPAIR) {
 		if (sel < 0)
 			return;
 		memset(&it, 0, sizeof(it));

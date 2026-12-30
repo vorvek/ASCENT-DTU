@@ -3804,10 +3804,6 @@ id: port.done
 en: Done.
 tr: Hecho.
 
-id: port.download_and_install_ascent_dtu_s_now_s_
-en: Download and install ASCENT-DTU %s (now %s)?\n\nThe setup program of the release is checked (SHA-256) and then updates this installation in place. Your settings, saves, game files and downloaded packs stay.\n\nSave and close the game first: the setup program closes ASCENT-DTU and this window.
-tr: ¿Descargar e instalar ASCENT-DTU %s (ahora %s)?\n\nSe comprueba el programa de instalación de la versión (SHA-256) y después actualiza esta instalación en su sitio. Tu configuración, tus partidas, los archivos del juego y los paquetes descargados se conservan.\n\nGuarda y cierra antes el juego: el programa de instalación cierra ASCENT-DTU y esta ventana.
-
 id: port.download
 en: Download
 tr: Descarga
@@ -3947,6 +3943,10 @@ tr: La dirección de %s no es https.
 id: port.the_address_of_the_releases_is_not_https
 en: The address of the releases is not https: %s
 tr: La dirección de las versiones no es https: %s
+
+id: port.the_update_could_not_be_verified_please_
+en: The update could not be verified. Please try again later.
+tr: No se pudo verificar la actualización. Vuelve a intentarlo más tarde.
 
 id: port.the_download_of_s_is_damaged_or_not_the_
 en: The download of %s is damaged or not the file of the release (size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.

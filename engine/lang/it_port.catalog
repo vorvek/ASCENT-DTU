@@ -3675,10 +3675,6 @@ id: port.the_pack_is_damaged_and_the_server_canno
 en: The pack is damaged, and the server cannot be reached to repair it.
 tr: Il pacchetto è danneggiato e il server non è raggiungibile per ripararlo.
 
-id: port.download_and_install_ascent_dtu_s_now_s_
-en: Download and install ASCENT-DTU %s (now %s)?\n\nThe setup program of the release is checked (SHA-256) and then updates this installation in place. Your settings, saves, game files and downloaded packs stay.\n\nSave and close the game first: the setup program closes ASCENT-DTU and this window.
-tr: Scaricare e installare ASCENT-DTU %s (ora %s)?\n\nIl programma di installazione della versione viene controllato (SHA-256) e poi aggiorna questa installazione sul posto. Le impostazioni, i salvataggi, i file del gioco e i pacchetti scaricati restano.\n\nPrima salva e chiudi il gioco: il programma di installazione chiude ASCENT-DTU e questa finestra.
-
 id: port.ascent_dtu_content
 en: ASCENT-DTU Content
 tr: Contenuti di ASCENT-DTU
@@ -3798,6 +3794,10 @@ tr: La versione %s non ha uno SHA-256 per %s: non si può controllare, quindi no
 id: port.the_address_of_s_is_not_https
 en: The address of %s is not https.
 tr: L'indirizzo di %s non è https.
+
+id: port.the_update_could_not_be_verified_please_
+en: The update could not be verified. Please try again later.
+tr: Impossibile verificare l'aggiornamento. Riprova più tardi.
 
 id: port.the_download_of_s_is_damaged_or_not_the_
 en: The download of %s is damaged or not the file of the release (size %lld, SHA-256 %s; the release has size %lld, SHA-256 %s): it was deleted and not run.
